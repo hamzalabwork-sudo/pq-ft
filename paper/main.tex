@@ -1,0 +1,923 @@
+% IEEE Internet of Things Journal -- regular paper draft
+% Build: latexmk -pdf main.tex   (needs IEEEtran.cls, available in MiKTeX/TeX Live/Overleaf)
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{orcidlink}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\algnewcommand\Reject[1]{\State \Return $\bot$ \Comment{#1}}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{xurl}
+
+% \res marks numbers produced by the prototype (typeset plainly for submission)
+\newcommand{\res}[1]{#1}
+% result numbers and table bodies generated from results/*.csv by results_macros.py
+\input{results_macros}
+
+% references into the supplementary document (Table~S\ref{...})
+\usepackage{xr}
+\externaldocument[S-]{supplement}
+
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\sysname}{PQ-FT} % working name of the system
+
+\begin{document}
+
+\title{Post-Quantum Firmware Transparency for IoT Fleets Without a Blockchain}
+
+\author{Hamza Ibrahim\orcidlink{0009-0003-6388-9249}, Jae-Min Lee\orcidlink{0000-0001-6885-5185}, \textit{Member, IEEE}, and Dong-Seong Kim\orcidlink{0000-0002-2977-5964}, \textit{Senior Member, IEEE}
+
+\thanks{Manuscript received Month XX, 2026; revised Month XX, 2026; accepted Month XX, 2026. Date of publication Month XX, 2026; date of current version Month XX, 2026.}
+
+\thanks{This work was supported in part by the Innovative Human Resource Development for Local Intellectualization Program through the Institute for Information and Communications Technology Planning and Evaluation (IITP) funded by the Korea Government Ministry of Science and ICT (MSIT) under Grant IITP-2026-RS-2020-II201612 (25\%); in part by the Priority Research Centers Program through the National Research Foundation of Korea (NRF) funded by the Ministry of Education, Science and Technology (MEST) under Grant 2018R1A6A1A03024003 (25\%); in part by MSIT, South Korea, through the Information Technology Research Center (ITRC) Support Program under Grant IITP-2026-RS-2024-00438430 (25\%); and in part by the Basic Science Research Program through NRF funded by the Ministry of Education under Grant RS-2026-25431637 (25\%). (Corresponding author: Dong-Seong Kim.)}
+
+\thanks{Hamza Ibrahim and Jae-Min Lee are with the Department of IT Convergence Engineering, Kumoh National Institute of Technology, Gumi 39177, South Korea (e-mail: hamza@kumoh.ac.kr; ljmpaul@kumoh.ac.kr).}
+\thanks{Dong-Seong Kim is with the Department of IT Convergence Engineering and NSLab Company Ltd., Kumoh National Institute of Technology, Gumi 39177, South Korea (e-mail: dskim@kumoh.ac.kr).}}
+
+\markboth{IEEE Internet of Things Journal,~Vol.~XX, No.~X, Month~2027}%
+{Ibrahim \MakeLowercase{\textit{et al.}}: Post-Quantum Firmware Transparency for IoT Fleets Without a Blockchain}
+
+\maketitle
+
+% ======================================================================
+% ABSTRACT
+% ======================================================================
+\begin{abstract}
+Firmware updates are the most security-critical operation of an Internet of Things (IoT) fleet. Blockchain-based update schemes promise integrity, an append-only history and non-equivocation, but constrained devices cannot run ledger nodes, and today's ledgers authenticate with signatures that quantum adversaries will forge. We present \sysname{}, which keeps these properties without a ledger by composing a Merkle transparency log, post-quantum $k$-of-$n$ witness cosigning and witness-checked sparse-Merkle revocation. The operator signs each checkpoint with the stateful hash-based one-time key that the checkpoint's epoch selects, so a lost signer state becomes an equivocation that witnesses refuse and record as evidence, and forgeries it enables stay confined to that epoch. Migration needs one post-quantum-cosigned checkpoint and, critically, new operator and vendor keys; earlier entries then stay authenticated by hash-only proofs. Against twelve attacks by an operator colluding with two of five witnesses (eleven executed on the prototype, one holding by construction; the Ethereum and post-quantum BFT baselines are reasoned), \sysname{} prevented eight, including quantum forgery of all classical keys, and detected the other four: a stolen operator key, censorship of all updates or of one patch, and withholding witnesses, which a ledger can prevent. In our cost model (not hardware measurements), an update check with four ML-DSA-44 witnesses costs a device \res{\RbthreePqftMlCheckKB~kB} and \res{\RchkMsExpMldsaA~ms} of Cortex-M4 verification (\res{\RchkMsMaxMldsaA~ms} worst case). Delivery is the binding constraint: on LoRaWAN at the lowest data rate, a logged commitment to the new anchors (\res{\RcommitBytes}~B with its inclusion proof) reaches 1{,}000 devices in \res{\RcommitMcH~h} by multicast, and keeping 1{,}000 ML-DSA-44-witnessed devices per gateway fresh there takes an on-demand Class~B session per refresh, which supports a 90-day freshness bound for \res{\RfbPctDRzeroBodNinety\%} of a battery per decade; at DR3 and DR5, unicast supports \res{\RfbRecDRthreeAThousand} and \res{\RfbRecDRfiveAThousand} within a fifth of the gateway's downlink budget. Among gateways, Raft plus one cosigning round suffices.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Internet of Things, firmware updates, transparency logs, post-quantum cryptography, hash-based signatures, Merkle trees, blockchain, consensus.
+\end{IEEEkeywords}
+
+% ======================================================================
+% INTRODUCTION
+% ======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{O}{ver-the-air} firmware updates are both the main defence of an IoT fleet and its largest attack surface. A single malicious update, correctly signed with a stolen, coerced or misused vendor key, can compromise every device that installs it. Code signing alone cannot stop this: it proves \emph{who} signed an image, not that the same image was offered to everyone. A vendor or an attacker controlling the update infrastructure can serve a targeted image to a few devices, a \emph{split view}, and leave no public trace.
+
+Transparency logs address exactly this gap. Certificate Transparency (CT)~\cite{rfc6962,rfc9162}, Go's checksum database~\cite{go_sumdb}, Sigstore~\cite{sigstore} and Sigsum~\cite{sigsum} publish every artefact in an append-only Merkle tree. Signed checkpoints are cosigned by independent witnesses~\cite{c2sp_witness,c2sp_cosignature}, and clients accept only artefacts with an inclusion proof against a widely witnessed checkpoint. Several systems bring the same idea to firmware~\cite{google_ft,chainiac,fotiou2025,lins2026}.
+
+A parallel line of work secures IoT updates with blockchains. Blockchains offer integrity, an append-only history and resistance to equivocation, but they come with consensus, ledger replication, fees and node software that constrained devices cannot run. Wüst and Gervais~\cite{wust_gervais} asked whether such deployments need a blockchain at all. Recent ledger-database benchmarks~\cite{ruan2021,glassdb,veribench} quantify the overhead of blockchain machinery relative to verifiable databases. More importantly for long-lived devices, today's blockchains authenticate with elliptic-curve signatures. Post-quantum update schemes built on Ethereum~\cite{qrfota2025,sie2026} therefore still inherit a quantum-vulnerable ledger.
+
+\textbf{The quantum deadline.} NIST's transition plan deprecates ECDSA and EdDSA after 2030 and disallows them after 2035~\cite{nist_ir8547}. An IoT device shipped in 2027 with a ten-year service life will cross that deadline. Post-quantum (PQ) signatures are standardised~\cite{fips204,fips205,rfc8554,sp800_208}, and CNSA~2.0 names the stateful hash-based schemes LMS and XMSS for software and firmware signing~\cite{cnsa2}. Two practical obstacles remain:
+\begin{enumerate}
+\item \emph{Cost in bytes.} PQ signatures are one to two orders of magnitude larger than Ed25519 signatures, for example 2{,}420~B for ML-DSA-44 versus 64~B (Table~\ref{tab:schemes}). On low-power links every byte costs airtime and energy, and a witness quorum multiplies the cost.
+\item \emph{Fragile state.} Stateful hash-based signatures become insecure if a one-time key is ever reused, for instance after a signer is restored from a backup; two signatures under one Winternitz key typically suffice for a forgery~\cite{bruinderink2017}.
+\end{enumerate}
+
+\textbf{Research question.} Can a fleet keep the blockchain properties that matter for updates by composing lighter abstractions, here a Merkle log and a quorum of witnesses, instead of running a ledger? We study one demanding instance, \emph{post-quantum firmware transparency for IoT fleets}, and ask:
+\begin{itemize}
+\item \textbf{RQ1} Which blockchain properties does a witnessed PQ transparency log keep or lose under attack, compared with a minimal chain and, by reasoning from its design, Ethereum, and at what complexity?
+\item \textbf{RQ2} How can a fleet whose history is Ed25519-signed migrate to PQ security without losing that history?
+\item \textbf{RQ3} What do PQ guarantees cost a constrained device in bytes, airtime, energy and verification time, and how far can that cost be amortised?
+\item \textbf{RQ4} How do PQ signatures change the cost of agreement among gateways?
+\end{itemize}
+
+\textbf{Contributions.}
+\begin{itemize}
+\item \textbf{C1 -- Architecture.} \sysname{} composes an RFC~9162 Merkle log of firmware manifests, post-quantum $k$-of-$n$ witness cosigning, sparse-Merkle revocation whose completeness witnesses check, signed inclusion promises, and Raft replication among gateways (Section~\ref{sec:design}). It requires no blockchain; anchoring checkpoints in a public chain is optional and outside the trust argument.
+\item \textbf{C2 -- Accountability and confinement for the operator's stateful key.} Binding a one-time-key index to an external counter is known~\cite{rfc10033,eip8310,drake2025,ahn2010sync}. We bind it to the \emph{witnessed checkpoint epoch} with an equality check: a reuse of signer state becomes a checkpoint equivocation that witnesses refuse and record as transferable evidence (Lemma~\ref{lem:reuse}), and forgeries it enables are confined to that epoch, also against witnesses and devices that never saw the reuse, which a monotone index rule does not give (Lemma~\ref{lem:confine}). This matters for duplicated, restored or misbehaving signers; non-equivocation itself (Theorem~\ref{thm:noneq}) does not depend on C2, and C2 does not cover the vendor's code-signing key.
+\item \textbf{C3 -- Migration requirement and delivery.} Hash-only protection of old entries by one post-quantum checkpoint is standard. We show that it is insufficient unless the operator and vendor keys migrate with the witness keys (Theorem~\ref{thm:reanchor}, attack A9 and its ablations), specify and test a commitment-first migration whose device state machine needs no clock, and quantify delivery before Q-day over LoRaWAN.
+\item \textbf{C4 -- Device cost and freshness budget.} Devices verify $k$ post-quantum signatures once per adopted checkpoint and only hash-based proofs otherwise. We give the full update-check cost, a flash and RAM budget, boot-chain placement, and the steady-state cost of freshness per radio and data rate, with a recommended freshness bound for each.
+\item \textbf{C5 -- Evaluation.} Twelve attacks, executed against the prototype except where a cell holds by construction or is reasoned, compare \sysname{} with a centralised registry, a proof-of-authority chain with classical and with PQ validators, Ethereum, and a PQ BFT chain at equal fault tolerance (Section~\ref{sec:eval}). All device and radio figures are modelled from exact byte and hash counts and published measurements, not measured on hardware.
+\end{itemize}
+The supplement gives full proofs, per-cell attack notes, extended results, and a classical patch-compliance extension built on the same log.
+
+The rest of the paper is organised as follows. Section~\ref{sec:related} reviews background and related work. Section~\ref{sec:design} presents the system model, the design of \sysname{} and its security analysis. Section~\ref{sec:setup} describes the prototype, the experimental configuration and the baselines. Section~\ref{sec:eval} reports the results, Section~\ref{sec:discussion} discusses deployment choices and limitations, and Section~\ref{sec:conclusion} concludes.
+
+% ======================================================================
+% RELATED WORK
+% ======================================================================
+\section{Related Work}
+\label{sec:related}
+\label{sec:background}
+This section introduces the building blocks of \sysname{} and reviews the work closest to each.
+
+\subsection{Transparency Logs and Witnesses}
+A transparency log stores entries $d_0,\dots,d_{n-1}$ as the leaves of a Merkle tree, with leaf hashes $H(\texttt{0x00}\,\|\,d_i)$ and interior hashes $H(\texttt{0x01}\,\|\,l\,\|\,r)$, where $H$ is SHA-256~\cite{rfc6962,rfc9162}. Two kinds of proof are logarithmic in~$n$:
+\begin{itemize}
+\item an \emph{inclusion proof} shows that $d_i$ is in the tree of size~$n$ with root~$r_n$;
+\item a \emph{consistency proof} shows that the tree of size~$m$ with root $r_m$ is a prefix of the tree of size $n \ge m$, so history was only appended.
+\end{itemize}
+The operator periodically signs a \emph{checkpoint} $(\text{origin}, n, r_n)$~\cite{c2sp_checkpoint}. Proofs alone cannot stop a malicious operator from showing different checkpoints to different clients (a split view). Deployed systems therefore add \emph{witnesses}. A witness verifies that each new checkpoint is consistent with the last one it cosigned, and only then adds its cosignature~\cite{c2sp_witness,c2sp_cosignature,sigsum}. Clients require cosignatures from a quorum of witnesses. Earlier designs instead used gossip~\cite{coniks,chuat2015gossip}, collective signing~\cite{cosi}, or anchoring in a blockchain~\cite{catena}. Treitz and Künnemann recently showed formally that such mechanisms detect equivocation but cannot, on their own, force a log to include an entry: omission requires signed inclusion promises that are later audited~\cite{treitz2026}. In CT these promises are signed certificate timestamps, and Meiklejohn \emph{et al.}~\cite{meiklejohn2022sct} systematise how clients can audit that a promised certificate was in fact logged, finding privacy shortcomings in most proposals; in \sysname{} the vendor, which receives the promises, audits them itself, so this privacy problem does not arise.
+
+CT~\cite{rfc6962,rfc9162} and its successors~\cite{sigsum,sigstore,go_sumdb} establish witnessed Merkle logs, building on tamper-evident logging~\cite{crosby2009} and collective signing~\cite{cosi}. Key transparency~\cite{coniks,parakeet} and configurable logs~\cite{legolog} extend the idea. CTng~\cite{ctng2026} and Treitz and Künnemann~\cite{treitz2026} analyse revocation and accountability in CT. Revocation Transparency~\cite{laurie2012revocation} already proposed logging revocations in a sparse Merkle tree; W6 adds witness-checked add-only evolution of its root. Contour~\cite{contour} provides binary transparency by anchoring logs in Bitcoin, ArmoredWitness~\cite{armoredwitness}, a hardware witness, verifies firmware-transparency proofs in its own bootloader, and Sigsum's sign-if-logged application verifies Sigsum proofs and cosignatures on a Tillitis TKey in 20~s or more~\cite{moller2026signiflogged}. These use classical keys, and none addresses post-quantum migration or delivery over low-power radios. Post-quantum witnessing is now practical: the C2SP cosignature specification defines ML-DSA-44 cosignatures and recommends them for new deployments~\cite{c2sp_cosignature}, Tessera logs~\cite{tessera} accept ML-DSA keys, and TrustFabric's staging witnesses return ML-DSA-44 cosignatures~\cite{trustfabric_pq}. \sysname{} builds on this ecosystem rather than replacing it; what it adds is the epoch and revocation rules (W2, W4, W6), the device side, and migration. The IETF SCITT architecture~\cite{rfc9943} registers signed statements, including statements about firmware~\cite{scitt_iot_draft}, with a transparency service that returns COSE Receipts~\cite{rfc9942}, which carry RFC~9162 inclusion and consistency proofs. SCITT standardises the envelope and the registration flow but leaves witnessing, revocation and post-quantum migration to deployments; \sysname{}'s checkpoint, cosignatures and proofs could travel as receipts (\S\ref{sec:integration}). Table~\ref{tab:position} positions \sysname{} against the closest systems.
+
+\begin{table}[t]
+\centering
+\caption{Positioning. yes / part.\ (partially) / no / --: not addressed}
+\label{tab:position}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+System & PQ ckpt. & Witness & Stateful & Revoc. & Device & Migr.\ \& & No \\
+ & sigs & quorum & key rules & (checked) & cost & delivery & ledger \\
+\midrule
+CT~\cite{rfc9162} & no & no (gossip) & -- & no & -- & -- & yes \\
+Sigsum~\cite{sigsum,moller2026signiflogged} & no & yes & -- & no & part. & -- & yes \\
+C2SP/Tessera, ML-DSA~\cite{c2sp_cosignature,tessera} & yes & yes & -- & no & -- & -- & yes \\
+SCITT/COSE Receipts~\cite{rfc9943,rfc9942} & alg.-agile & no & -- & no & -- & -- & yes \\
+MTC~\cite{mtc_draft} & yes & yes & -- & -- & -- & -- & yes \\
+CHAINIAC~\cite{chainiac} & no & yes (CoSi) & -- & -- & -- & -- & part. \\
+Fotiou et al.~\cite{fotiou2025} & no & -- & -- & -- & -- & -- & part. \\
+PQ FOTA on Ethereum~\cite{qrfota2025,sie2026} & manifests & -- & -- & -- & part. & -- & no \\
+\sysname{} & yes & yes & yes (C2) & yes (W6) & yes & yes (C3) & yes \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{\columnwidth}{\scriptsize Fotiou et al.\ build both a log and a permissioned-blockchain variant; CHAINIAC uses skipchains. Device cost: whether constrained-device verification is costed; part.: Sigsum's sign-if-logged token checks logging proofs on a small device without a cost analysis, and the Ethereum works cost manifest verification but not chain-state verification. No ledger, part.: a skipchain, or a ledger variant beside the log.}
+\end{table}
+
+\subsection{Secure Firmware Updates}
+The IETF SUIT architecture~\cite{rfc9019,rfc9124} describes updates through signed manifests that carry the image digest, a sequence number for rollback protection, and device-class conditions. The SUIT mandatory-to-implement profiles include an HSS/LMS profile for post-quantum signing~\cite{suit_mti}. Firmware transparency adds one requirement: before installing, a device must check that the manifest is included in a public log whose checkpoint is witnessed~\cite{google_ft,fotiou2025}.
+
+The Update Framework (TUF)~\cite{tuf} and Uptane~\cite{uptane,uptane_std} protect update repositories against key compromise through role separation, thresholds of signing keys and expiring metadata; they do not make the set of released images publicly auditable, which is what a transparency log adds. Banegas \emph{et al.}~\cite{banegas2022} measured PQ signatures inside SUIT updates on Cortex-M, RISC-V and ESP32 boards; their per-image costs complement our per-checkpoint costs. Prior work on firmware transparency and IoT updates falls into four groups:
+\begin{itemize}
+\item CHAINIAC~\cite{chainiac} and Google's firmware-transparency design~\cite{google_ft} log software releases with classical signatures.
+\item Fotiou \emph{et al.}~\cite{fotiou2025} build firmware transparency both as a Merkle log and as a permissioned blockchain, again with classical signatures. Lins \emph{et al.}~\cite{lins2026} study transparency for update infrastructures.
+\item Quantum-resistant FOTA~\cite{qrfota2025} and Sie~\cite{sie2026} combine PQ signatures with Ethereum, inheriting its classical account keys and fees. IoT-venue designs likewise distribute firmware metadata through Ethereum smart contracts: Tsaur \emph{et al.}~\cite{tsaur2022} record each image's storage address and checksum, which devices obtain by querying a blockchain node; Solomon \emph{et al.}~\cite{solomon2023} deliver encrypted updates through smart contracts; and RASSIFAB~\cite{akkaoui2024} stores image hashes on a private Ethereum chain that smart inverters follow as light nodes with ECDSA keys. These designs rest on a full or light node and on the chain's classical keys, whereas a \sysname{} device checks only Merkle proofs and $k$ post-quantum cosignatures.
+\item EdgeChainDB~\cite{edgechaindb2026} composes signed hash chains and Merkle blocks at the edge, without PQ or a blockchain comparison.
+\end{itemize}
+On LoRaWAN, FUOTAsim~\cite{fuotasim} and its multi-gateway extension~\cite{fuotasim2021} simulate firmware delivery by multicast, and recent work balances the energy and latency of image delivery~\cite{borkotoky2025fuota} or shrinks images with incremental updates~\cite{desimone2025incremental}; we model the delivery of trust anchors rather than images. Bootloaders such as MCUboot~\cite{mcuboot} and Trusted Firmware-M~\cite{tfm} enforce rollback protection with security counters, which our sequence-number check (P4) assumes, and recent IETF guidance covers how constrained devices hold and use PQ keys~\cite{pquip_hsm}.
+
+\subsection{Post-Quantum Signatures}
+Shor's algorithm breaks RSA, ECDSA and EdDSA. NIST has standardised ML-DSA (lattice-based)~\cite{fips204} and SLH-DSA (stateless hash-based)~\cite{fips205}; FN-DSA (Falcon) is in progress~\cite{fndsa}. The stateful hash-based schemes LMS~\cite{rfc8554} and XMSS~\cite{rfc8391} are approved in SP~800-208~\cite{sp800_208}. They rely only on properties of the hash function, which make them the most conservative choice, and CNSA~2.0 selects them for firmware signing~\cite{cnsa2}. Their weakness is \emph{state}. An LMS key of height~$h$ consists of $2^h$ one-time (LM-OTS) keys. If one one-time key signs two different messages, it leaks enough secret material to enable forgeries~\cite{rfc8554}; for Winternitz keys, two messages typically suffice~\cite{bruinderink2017,fluhrer2023}. LMS has security proofs in the random-oracle and quantum random-oracle models~\cite{katz2016lms,eaton2017lms}. NIST notes that stateful schemes are not intended for general use, because preventing reuse requires careful state management~\cite{nist_ir8547,sp800_208}.
+
+Hash-based structures are far more robust against quantum attacks. Grover's algorithm~\cite{grover} reduces preimage search to $2^{n/2}$. The Brassard--H{\o}yer--Tapp algorithm finds collisions in an $\ell$-bit hash with $O(2^{\ell/3})$ queries~\cite{bht}, and Aaronson and Shi showed that no generic quantum algorithm does better~\cite{aaronson_shi}: about $2^{85}$ for SHA-256. This bound is conservative, because the algorithm also needs about $2^{\ell/3}$ quantum-accessible memory, and with that cost counted it is no faster than classical parallel collision search~\cite{bernstein2009cost}. Merkle inclusion and consistency proofs therefore remain secure; what breaks is every \emph{signature} on a checkpoint. Hybrid signatures that combine a classical and a PQ component are standardised for the transition period~\cite{rfc10073}.
+
+Merkle Tree Certificates~\cite{mtc_draft} amortise PQ signatures over Merkle batches for the WebPKI. Kao~\cite{kao2025} studies PQ migration of audit logs through re-signing or root anchoring, without witnesses or consistency proofs. Our re-anchoring (C3) differs in both respects and targets devices.
+
+\emph{State management.} McGrew \emph{et al.}~\cite{mcgrew2016ssr} classify state-synchronisation failures and propose reserving state ranges; Blömer \emph{et al.}~\cite{blomer2025} synchronise state across HSMs with a UC-secure protocol, SHRINCS~\cite{shrincs} adds a stateless fallback, and re-randomised hashing limits the damage of a single state reuse~\cite{duif2026signingtwice}. RFC~10033~\cite{rfc10033} surveys the options. Two of them are close to C2: \emph{pre-assigning} one-time indices to objects numbered in increasing order, such as software versions (its \S5.7), and the observation that anyone holding all signatures can detect a reused index, for example in a transparency log (its \S4). Its \S5.8 discusses selecting indices from the time of signing, which requires accurate clocks that never move backwards; C2 instead derives the index from an epoch that witnesses check. \emph{Synchronised} signatures, in which signers share a time period and sign at most once per period~\cite{gentry2006sync,ahn2010sync,squirrel,chipmunk}, use the same index discipline. Drake \emph{et al.}~\cite{drake2025} build hash-based multi-signatures for Ethereum in which each validator signs epoch $e$ with one-time key $e$ and double-signing is excluded by the protocol, and the draft EIP-8310~\cite{eip8310} makes the validator's slashing-protection database the authoritative XMSS state, noting that ``never reuse a leaf'' and ``never double-sign a slot'' become one invariant. A Cisco patent~\cite{cisco_patent} records each one-time-key state in an immutably ordered log and reports reuse, and a DigiCert patent~\cite{digicert_patent} tracks one-time-key use on a distributed ledger. C2 differs from all of these in where the counter lives and who checks it. The index is the epoch of a \emph{publicly witnessed} checkpoint; independent witnesses enforce one checkpoint per epoch, refuse a second one, and keep it as evidence that anyone can verify; and devices check the index themselves. We claim this combination, and the damage-confinement property it gives (Lemma~\ref{lem:confine}), not the idea of an externally assigned index.
+
+\subsection{Consensus and Witnessing}
+Crash-fault-tolerant protocols such as Raft~\cite{raft} replicate a log among $2f{+}1$ nodes but are unsafe if even one node is Byzantine. Byzantine-fault-tolerant protocols tolerate $f$ Byzantine nodes among $3f{+}1$: PBFT~\cite{pbft} with a quadratic number of messages, HotStuff~\cite{hotstuff} with a linear number, because the leader forwards quorum certificates. The quorum-intersection argument behind witness cosigning is that of dissemination quorum systems~\cite{malkhi1998}: two sets of $k$ out of $n$ intersect in at least $2k-n$ members, which must include an honest one. Consensus is not always required. Guerraoui \emph{et al.}~\cite{guerraoui2019} showed that asset transfer has consensus number~1, and broadcast-based systems~\cite{astro,fastpay} exploit this. Witness cosigning resembles consistent (echo) broadcast~\cite{reiter1994rampart,cachin2011book}: it prevents two conflicting checkpoints from both gathering a quorum, but does not guarantee progress against a log that stops publishing. Classical quorum certificates shrink with BLS aggregation. No equally compact PQ quorum signature is known~\cite{kniep2026}, so PQ certificates grow linearly with the quorum~\cite{liemarsh2026}, unless threshold ML-DSA~\cite{celi2026,quorus2026} is used. Concurrent work proposes hash-based quorum attestations of pre-validated statements~\cite{ioffe2026quasi} and consensus whose safety does not rest on signatures~\cite{jalalzai2026quantumcadence}.
+
+CFT-Forensics~\cite{cftforensics} adds accountability to crash-tolerant protocols, which complements our use of Raft among gateways that only need availability. Threshold ML-DSA~\cite{celi2026,quorus2026} and the lattice-based threshold scheme Ringtail~\cite{ringtail} would shrink PQ quorum certificates to one signature, at the cost of distributed key generation among witnesses; we evaluate plain $k$-of-$n$ cosignatures and leave threshold variants to future work.
+
+\subsection{Blockchains Versus Verifiable Databases}
+Wüst and Gervais~\cite{wust_gervais} question the need for blockchains. Some blockchains already use PQ or hash-based signatures: QRL~\cite{qrl} uses XMSS for accounts, and Algorand's state proofs~\cite{micali2021compact,algorand_stateproofs} certify its history for light clients with Falcon signatures. Ruan \emph{et al.}~\cite{ruan2021}, GlassDB~\cite{glassdb} and VeriBench~\cite{veribench} compare ledger databases, and VeriBench also tests tamper detection. These works measure performance under one trust model. They do not measure non-equivocation, censorship or quantum attacks across architectures, including a public chain.
+
+\subsection{Research Gap}
+Three gaps remain. First, firmware-transparency designs either use classical signatures throughout~\cite{chainiac,google_ft,fotiou2025} or obtain post-quantum security by moving to a blockchain whose own keys remain classical~\cite{qrfota2025,sie2026}. Second, state-management work for stateful hash-based signatures prevents reuse at the signer~\cite{rfc10033,eip8310,blomer2025} or records it in a log the signer's organisation runs~\cite{cisco_patent}; none specifies how independent witnesses of a public log check the index and turn a reuse into evidence that devices can rely on. Third, comparisons of ledgers and verifiable databases~\cite{ruan2021,glassdb,veribench} measure performance, not which security properties survive classical and quantum attacks, and none considers what a constrained device can verify. \sysname{} addresses all three for firmware updates, and we compare it with chains whose validators use classical and PQ keys.
+
+% ======================================================================
+% SYSTEM DESIGN
+% ======================================================================
+\section{System Design}
+\label{sec:design}
+This section defines the system and threat model (\S\ref{sec:model}), presents the architecture of \sysname{} (\S\ref{sec:arch}--\S\ref{sec:integration}), and analyses its security (\S\ref{sec:security}).
+
+\subsection{System Model, Threat Model and Goals}
+\label{sec:model}
+\subsubsection{Entities}
+\begin{itemize}
+\item \textbf{Vendor.} Builds firmware and signs SUIT-style manifests.
+\item \textbf{Log operator.} Appends manifests and revocations to the transparency log, signs checkpoints, and returns a signed inclusion promise for every accepted entry. The log may be replicated across several \emph{gateways} or operator sites with Raft or PBFT.
+\item \textbf{Witnesses.} $n$ independent parties, such as the vendor, the fleet operator, an auditor, a regulator or edge gateways that do not replicate the log. Each holds a witness key and cosigns checkpoints that extend its view consistently.
+\item \textbf{Devices.} Constrained nodes, for example Cortex-M4-class microcontrollers on LoRaWAN, BLE, NB-IoT or IEEE~802.15.4. Each stores one trusted checkpoint, the witness public keys, a threshold~$k$, and a monotonic firmware sequence number.
+\item \textbf{Monitors.} Download the full log, alert on unexpected entries, as in CT, and audit inclusion promises. The vendor runs at least one monitor.
+\end{itemize}
+
+\subsubsection{Adversary}
+The adversary may:
+\begin{enumerate}
+\item fully control the log operator, including its signing key and its state (it can roll back, fork or equivocate);
+\item corrupt up to $f$ witnesses or gateways; a witness whose signing state is rolled back (e.g.\ restored from an old backup) counts as corrupted;
+\item control the network between the infrastructure and devices (drop, delay, replay, reorder);
+\item obtain a valid vendor manifest signature for a malicious image, for example through a stolen or coerced key. We aim to make such an image \emph{publicly visible}, not to prevent it from being signed;
+\item at some future time ("Q-day"), run a cryptographically relevant quantum computer that forges any ECDSA/EdDSA signature and opens discrete-log commitments arbitrarily. Hash functions are assumed to suffer only generic quantum attacks~\cite{grover,bht}.
+\end{enumerate}
+The following are out of scope: physical attacks on devices, flaws in the firmware itself, and denial of service against the radio.
+
+\subsubsection{Properties}
+Following the blockchain properties that motivate this work, we define:
+\begin{itemize}
+\item \textbf{P1 Integrity:} a device installs only images whose manifests are included in a checkpoint it accepted.
+\item \textbf{P2 Append-only history:} the checkpoints a device accepts over time form a chain of prefixes.
+\item \textbf{P3 Non-equivocation:} no two devices accept conflicting checkpoints, meaning two different checkpoints for the same epoch or two checkpoints whose histories are not prefixes of one another.
+\item \textbf{P4 Rollback resistance:} a device never installs a manifest with a lower sequence number than the installed one, and never adopts an older checkpoint.
+\item \textbf{P5 Revocation:} a device installs no manifest that is revoked in an accepted checkpoint, and a revocation, once in a checkpoint that a device accepted, is in every later checkpoint the device accepts.
+\item \textbf{P6 Censorship evidence:} if the operator withholds all checkpoints, a device detects it within a freshness bound~$T=\Delta_{\max}+\delta+\delta_w$ (Lemma~\ref{lem:fresh}); if it withholds one entry it promised to log, the submitter obtains transferable evidence. Prevention is not claimed (cf.~\cite{treitz2026}).
+\item \textbf{P7 Long-term security:} P1--P5 continue to hold after Q-day for devices that migrated before it (C3).
+\end{itemize}
+
+\subsubsection{Trust Assumptions}
+Witness keys are provisioned at manufacture or by an earlier authenticated update, and all devices of a fleet use the same witness set and threshold~$k$. Fewer than $2k-n$ witnesses misbehave (Theorem~\ref{thm:noneq}); for example, $k=4$ of $n=5$ stays safe with two corrupted witnesses, but stays live only if at most $n-k=1$ witness withholds its cosignature or is unreachable (A12). Honest witnesses keep their state (last cosigned checkpoint, per-epoch cosignatures, evidence) on durable storage; a witness that loses it is treated as corrupted.
+
+\emph{Clock model.} For P6 a device needs a clock within $\delta$ of real time whose source the network adversary cannot set: a real-time clock, or time authenticated end to end. LoRaWAN Class~B beacons carry no message integrity code and \texttt{DeviceTimeAns} is authenticated only by the network server, so they qualify only if the network server is trusted for time. Honest witnesses' clocks are within $\delta_w$. Devices without a trusted clock use challenge-response freshness (\S\ref{sec:discussion}), which needs a monotonic counter and a device secret but no clock. All other properties need no clock. Table~\ref{tab:notation} summarises the notation.
+
+\begin{table}[t]
+\centering
+\caption{Notation}
+\label{tab:notation}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+$C=(\mathit{origin},s,r,e,\rho)$ & checkpoint: tree size, root, epoch, revocation root \\
+$n$, $k$, $f$ & witnesses; quorum; tolerated faults ($f<2k-n$) \\
+$e_0$; $e_{0,w}$ & first epoch of operator key; of stateful witness key \\
+$h$, $w$ & LMS tree height; Winternitz parameter \\
+$C_d$, $\tau_d$, $v_d$ & device's checkpoint, view time, installed version \\
+$\Delta_{\max}$; $\delta$, $\delta_w$ & maximum view age; clock error (devices, witnesses) \\
+$C^\star$, $N^\star$ & first PQ-cosigned checkpoint and its size (C3) \\
+$D$, $R$ & revocation-tree depth; number of revoked images \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Architecture Overview}
+\label{sec:arch}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/architecture.pdf}
+\caption{\sysname{} overview. Only hash-based proofs and $k$ post-quantum cosignatures reach the device; no blockchain node runs anywhere. Sizes are for the default configuration ($s=2^{20}$, $k=4$, ML-DSA-44 witnesses, log-indexed LMS $w{=}8$; Table~\ref{tab:bundle}); the bottom row is the C3 migration of \S\ref{sec:c3} and \S\ref{sec:rq2}.}
+\label{fig:arch}
+\end{figure}
+
+Fig.~\ref{fig:arch} shows the architecture. We describe checkpoints and witness rules (\S\ref{sec:ckpt}), log-indexed signing (\S\ref{sec:c2}), re-anchoring (\S\ref{sec:c3}), device verification (\S\ref{sec:c4}), revocation (\S\ref{sec:revocation}), replication (\S\ref{sec:replication}) and device integration (\S\ref{sec:integration}).
+
+\subsection{Checkpoints and Witness Rules}
+\label{sec:ckpt}
+A checkpoint is $C=(\mathit{origin}, s, r, e, \rho)$: an origin (a single line naming the log), tree size~$s$, root~$r$, \emph{epoch}~$e$, a counter that increases by one with every checkpoint for a larger tree, and revocation root~$\rho$ (\S\ref{sec:revocation}). The operator signs $M_L(C)=\texttt{"checkpoint/v1"}\,\|\,\mathrm{enc}(C)$, where $\mathrm{enc}$ is injective. A witness $w$ cosigns $M_W(C,t,\pi)=\texttt{"cosignature/v1"}\,\|\,t\,\|\,\pi\,\|\,\mathrm{enc}(C)$ for a time~$t$, where the policy line $\pi$ names the hashes of the witness policy in force for epoch $e$ and of any policy that $C$ announces (\S\ref{sec:c2}); $\pi$ is empty while the provisioned policy is in force and no change is pending, and we then write $M_W(C,t)$. Witnesses follow these rules:
+\begin{description}
+\item[W1] the operator signature on $M_L(C)$ is valid;
+\item[W2] (log-indexed mode) the operator's one-time-key index equals $e-e_0$, where $e_0$ is the first epoch of the operator's current key ($e_0=0$ until the first rotation, \S\ref{sec:c2});
+\item[W3] $e$ is not smaller than the epoch $e_w$ of the last checkpoint $C_w$ that $w$ cosigned;
+\item[W4] $w$ never cosigns two different checkpoints with the same epoch. A second, different operator-signed checkpoint for a seen epoch is kept as transferable \emph{evidence} of misbehaviour;
+\item[W5] if $e > e_w$, then $s > s_w$ and a consistency proof from $(s_w, r_w)$ to $(s, r)$ verifies;
+\item[W6] the revocation root $\rho$ is obtained from the last cosigned root $\rho_w$ by inserting exactly the keys of the revocation entries logged in $[s_w,s)$, each once; the witness reads these entries and checks that they extend its last cosigned tree to $(s,r)$ (\S\ref{sec:revocation}).
+\end{description}
+Rules W7--W11 cover operator-key rotation, origin succession, witness-policy changes, Poseidon roots and clockless freshness (supplement~\S\ref{S-sec:proofs}). Rules W3--W5 make each honest witness's cosigned checkpoints a single append-only chain, and W6 makes its revocation roots an add-only chain that contains every logged revocation. Rule W4 additionally makes every epoch \emph{unique} per honest witness. Only a W4 pair, or two signed checkpoints of one size with different roots, is self-contained, transferable evidence; a failed consistency proof is a suspicion until a monitor obtains inclusion proofs of two different leaves at one index. Algorithm~\ref{alg:witness} gives the witness procedure. A witness with a stateful (LMS) key signs epoch $e$ once, at index $e-e_{0,w}$, where $e_{0,w}$ is the first epoch of the policy that introduced its key, and returns that cosignature for every later request (line~\ref{line:cached}) instead of re-signing it with a fresh time, which would reuse the index.
+
+\begin{algorithm}[t]
+\caption{Witness $w$: cosigning a checkpoint}
+\label{alg:witness}
+\small
+\begin{algorithmic}[1]
+\Require signed checkpoint $(C, \sigma_L)$ with $C = (\mathit{origin}, s, r, e, \rho)$; consistency proof $\pi$; new entries $d_{s_w}..d_{s-1}$ with insertion proofs $\Delta_\rho$; $t$ is read from $w$'s own clock
+\Statex \textbf{State:} last cosigned $C_w = (s_w, r_w, e_w, \rho_w)$; map $\mathit{Seen}$: epoch $\to$ signed checkpoint; list $\mathcal{E}$ of evidence and fork suspicions
+\If{$\neg\,\mathrm{Vf}_L(pk_L, M_L(C), \sigma_L)$} \Reject{W1} \EndIf
+\If{log-indexed \textbf{and} $\mathrm{idx}(\sigma_L) \neq e-e_0$} \Reject{W2: one-time key $\neq$ epoch} \EndIf
+\If{$\mathit{Seen}[e] = (C', \cdot)$ \textbf{and} $C' \neq C$}
+  \State $\mathcal{E} \gets \mathcal{E} \cup \{(\mathit{Seen}[e], (C, \sigma_L))\}$ \Comment{transferable evidence}
+  \Reject{W4: equivocation}
+\EndIf
+\If{$C_w \neq \bot$}
+  \If{$e < e_w$} \Reject{W3: stale} \EndIf
+  \If{$e = e_w$} \State \Return $\textsc{Cosig}(C, t)$ \Comment{same checkpoint} \EndIf
+  \If{$s \le s_w$} \textbf{if} $s = s_w$ \textbf{and} $r \neq r_w$: record fork evidence; \Reject{W5: tree did not grow} \EndIf
+  \If{$\neg\,\mathrm{VerifyConsistency}(s_w, s, r_w, r, \pi)$}
+    \State $\mathcal{E} \gets \mathcal{E} \cup \{(C_w, (C, \sigma_L))\}$ \Comment{fork suspicion}
+    \Reject{W5: fork}
+  \EndIf
+\EndIf
+\If{$\neg\,\textsc{Complete}(\rho_w, \rho, d_{s_w..s-1}, \Delta_\rho)$} record evidence; \Reject{W6} \EndIf
+\State $\mathit{Seen}[e] \gets (C, \sigma_L)$; \ $C_w \gets C$
+\State \Return $\textsc{Cosig}(C, t)$
+\Statex \textsc{Cosig}$(C,t)$: stateless key: $\mathrm{Sign}_w(M_W(C,t))$; stateful key: the cosignature cached for epoch $e$, else sign at index $e-e_{0,w}$ and cache it\label{line:cached}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Log-Indexed Stateful Signatures (C2)}
+\label{sec:c2}
+Let the operator hold an LMS key with $2^h$ one-time keys. Conventionally, the signer keeps a private counter~$q$, signs with key~$q$ and increments it. If this counter is ever lost, for example through restoration from a backup, cloning, or a crash between signing and persisting, a one-time key is reused \emph{silently}: nothing outside the signer can tell.
+
+\sysname{} removes the private counter. The checkpoint of epoch~$e$ is signed with one-time key $q=e$ (or $q=e-e_0$ after a key rotation at epoch $e_0$, see below), and verifiers (witnesses and devices) reject any operator signature whose index differs from the epoch (W2). The signing state is now the epoch counter: part of the replicated log state (\S\ref{sec:replication}) and observed by every witness. Two further rules complete the construction:
+\begin{itemize}
+\item \textbf{Idle logs} create no new epoch. A checkpoint request for an unchanged tree returns the existing signed checkpoint.
+\item \textbf{Signing-module interface.} The signer must sign at a caller-chosen index above the last one it used, leaving gaps. RFC~8554 does not forbid this, and our prototype implements it; a module that only signs at its next index can be advanced by signing dummy messages at the skipped indices, at one one-time key each. This is an assumption about the module, not a property we verified for a validated product.
+\end{itemize}
+Algorithm~\ref{alg:publish} summarises checkpoint publication. The only signer state it reads is the replicated epoch counter.
+
+\begin{algorithm}[t]
+\caption{Operator: publishing a checkpoint with log-indexed LMS}
+\label{alg:publish}
+\small
+\begin{algorithmic}[1]
+\Require replicated log state: entries $d_0..d_{s-1}$, revocation root $\rho$, last published $(C_{\mathrm{last}}, \sigma_{\mathrm{last}})$
+\Ensure signed checkpoint
+\If{$C_{\mathrm{last}} \neq \bot$ \textbf{and} $C_{\mathrm{last}}.s = s$ \textbf{and} $C_{\mathrm{last}}.\rho = \rho$}
+  \State \Return $(C_{\mathrm{last}}, \sigma_{\mathrm{last}})$ \Comment{idle: no new epoch, no one-time key}
+\EndIf
+\State $e \gets C_{\mathrm{last}}.e + 1$ (or $0$) \Comment{epoch from replicated state}
+\If{$e - e_0 \ge 2^h$} \State \textbf{abort}: rotate key through the log (\S\ref{sec:c2}) \EndIf
+\State $C \gets (\mathit{origin}, s, \mathrm{MTH}(d_0..d_{s-1}), e, \rho)$
+\State commit $C$ to the replicated state \Comment{Raft/PBFT, \S\ref{sec:replication}; before signing}
+\State $\sigma_L \gets \mathrm{LMS.Sign}(sk_L, q{=}e-e_0, M_L(C))$ \Comment{module refuses $q$ at or below its last index}
+\State record $\sigma_L$ with $C$; \Return $(C, \sigma_L)$ \Comment{sent to witnesses with a consistency proof}
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Consequence.} A one-time key can only be reused if the operator signs two \emph{different} checkpoints with the same epoch, which is precisely an equivocation (Lemma~\ref{lem:reuse}). Witnesses refuse the second checkpoint (W4) and retain evidence of the reuse. Devices that require $k$ cosignatures never accept it (Theorem~\ref{thm:noneq}). Section~\ref{sec:eval} reproduces both behaviours (attack A8).
+
+\textbf{Why equality, not a monotone index.} A simpler rule would accept any operator index above the last one a verifier saw. It stops replays at a verifier that saw the reused index, but not elsewhere: a witness added by a policy change, a witness that skipped epochs (W3 allows it) or a device returning from a long sleep has seen no index near~$q$, and would accept a forgery at the reused index $q$ on a checkpoint of \emph{any} later epoch. Under equality, a forgery at $q$ can name only epoch $e_0+q$, which honest witnesses have closed (W3, W4) and which a device past it refuses as a rollback. Attack A8 executes this: a forgery for a later epoch was refused as an index mismatch.
+
+\textbf{When C2 changes outcomes.} A conformant SP~800-208 module keeps its own counter and refuses reuse; then a crash leaves only an epoch gap, and C2 adds a public check of the index. C2 matters when signer state can be duplicated or rolled back: copies of the key at several sites, restored backups or VM snapshots, software signers, or a module that misbehaves. Why make the checkpoint signer stateful at all? LMS rests on hash functions alone, has \res{\RschSigLmsEight}-B signatures against \res{\RschSigMldsaA}~B for ML-DSA-44, and signs fast; a stateless ML-DSA or SLH-DSA operator key works too, since Theorem~\ref{thm:noneq} does not depend on the operator's scheme. CNSA~2.0's preference for LMS and XMSS concerns the vendor's code-signing key, which C2 does not protect: witnesses do not check vendor signatures, so a vendor LMS key would need its own index discipline, for example by manifest sequence number (RFC~10033, \S5.7), which we do not evaluate.
+
+\textbf{Key lifecycle.} Each epoch consumes one one-time key, so a key lasts $L = 2^h \cdot \Delta$ for a checkpoint interval~$\Delta$. An idle log consumes no keys: witnesses with stateless keys keep devices fresh by re-cosigning the unchanged checkpoint with a new time. Only witnesses with stateful keys, which re-serve a cached cosignature, need periodic heartbeat entries for freshness, and each heartbeat consumes an epoch; this couples freshness, cadence and key lifetime. CNSA~2.0 permits only single-tree LMS/XMSS~\cite{cnsa2}, so $h \le 25$~\cite{sp800_208}. With $\Delta = 1$~min, $h=20$ lasts $1.99$ years and $h=25$ lasts $63.8$ years; with $\Delta = 1$~h, $h=15$ already lasts $3.7$ years. A larger $h$ costs devices little: each level adds \res{\RlmsSigBytesPerLevel~B} to a signature and \res{\RlmsBlocksPerLevel} SHA-256 blocks to its verification, measured at $h=5$ and $10$ (Table~\ref{S-tab:s-lms}). Device results in Section~\ref{sec:eval} use $h=10$; at $h=20$ the operator signature is \res{\RlmsSigExtraHtwenty~B} larger and costs \res{\RlmsBlocksExtraHtwenty} more blocks (about \res{\RlmsMsExtraHtwenty~ms}). The cost is key generation, which an operator runs once, offline: $2^h(p\,2^w+2)+2^h-1$ SHA-256 calls, \res{$\RlmsKeygenHashesHtwenty$} for $h=20$, $w=4$. With liboqs~0.17.0 on one core of an Intel Core i5-12400F (OpenSSL SHA-256), it took \res{\RkeygenMeasWfourS~s} at $h=20$, $w=4$ and \res{\RkeygenMeasWeightMin~min} at $w=8$ for the SHA-256/256 sets that liboqs offers; scaled per SHA-256 compression to our SHA-256/192 sets, this is about \res{\RkeygenScaledWfourMin} and \res{\RkeygenScaledWeightMin~min}, and \res{\RkeygenScaledWfourHtwentyfiveH~h} and \res{\RkeygenScaledWeightHtwentyfiveH~h} at $h=25$. Leaves are independent, so the work parallelises. The operator rotates its key through the log: from a published epoch $e_0$ on, checkpoints are signed by the new key at index $e-e_0$ (Algorithm~\ref{alg:publish} and Algorithm~\ref{alg:adopt} take $e_0$ into account); the announcement is itself a logged, witnessed entry, included at the latest in the checkpoint signed with the old key's last index, $2^h-1$. Like a stateful witness key, the operator's LMS key serves one origin, because its index is that origin's epoch. Witnesses learn the new key only from a rotation entry in a checkpoint they cosigned, and devices accept it only with an inclusion proof against that announcing checkpoint. A device that was offline across a rotation must therefore also adopt the announcing checkpoint: \res{\RrotExtraKB~kB} extra with ML-DSA-44 witnesses, of which \res{\RrotPackageBytes~B} are the rotation entry and its proof. The same mechanism performs the PQ migration of C3. A stateless scheme (SLH-DSA, or the limited-use parameter sets of SP~800-230~\cite{sp800_230}) can serve as fallback.
+
+\textbf{Operating the signer.} Four rules make log-indexed signing safe to operate.
+\begin{itemize}
+\item \emph{Commit before signing.} Algorithm~\ref{alg:publish} commits the unsigned checkpoint to the replicated state before signing it. A leader that crashes after signing leaves that checkpoint committed; its successor re-obtains the recorded signature or, since a conformant module refuses a second use of the index, skips the epoch. Signing first would let the successor sign a \emph{different} checkpoint for the epoch, which witnesses refuse as an equivocation (W4).
+\item \emph{Optional derived randomiser (a deviation from RFC~8554).} RFC~8554 draws the LM-OTS randomiser $R_{\mathrm{OTS}}$ at random. Deriving it from the secret seed, $q$ and the message, as for XMSS~\cite{rfc8391}, makes re-signing an identical checkpoint reproduce the identical signature, and keeps $R_{\mathrm{OTS}}$ unpredictable if the seed-keyed hash is a PRF. Without it, a non-conformant signer that re-signs the committed checkpoint after a crash produces a reuse, which Lemma~\ref{lem:confine} still confines to that epoch. Our prototype derives it; the conformant construction does not need it.
+\item \emph{Where $sk_L$ lives.} SP~800-208 requires the private key and its state to stay inside a cryptographic module that does not export them~\cite{sp800_208}. Such a module keeps its own monotonic counter; it can still sign index $e-e_0$ whenever that index is above the last one it used, and a signature lost in a crash then leaves an epoch gap. It needs only the tree-traversal state, not the $2^{h+1}$ tree nodes (50~MB at $h=20$): Szydlo's traversal keeps fewer than $3h$ node values~\cite{szydlo2004}, under 1.5~kB at $h=20$ with 24-B nodes. A conformant deployment holds $sk_L$ in one module; gateway replication then makes the log available. Losing that module is not a rotation, which the lost key would have to announce, but an origin succession (below): the vendor signs a succession entry, witnesses cosign the successor's first checkpoint, and devices follow it at their next refresh, so the log stalls from the loss until the vendor acts plus one cosigning round, and devices learn of the successor within $\Delta_{\max}/2$. Copies of $sk_L$ at several sites fall outside SP~800-208, but under C2 a copy can reuse an index only by equivocating.
+\item \emph{Epoch gaps.} W3 lets a witness skip epochs, since it may have been offline. A gap wastes one-time keys but cannot cause a reuse; witnesses may alert on gaps above a policy bound, which our prototype does not enforce.
+\end{itemize}
+
+\textbf{Witness keys.} Witnesses may use stateless ML-DSA, which C2SP recommends~\cite{c2sp_cosignature}. A witness may also use LMS in the same log-indexed fashion: it signs once per epoch at index~$e-e_{0,w}$ and re-serves that cosignature, and devices count it only at that index; $e_{0,w}$ is the first epoch of the policy entry that introduced the key, so a witness added later starts at index~0; a key that is removed and re-added keeps its first $e_{0,w}$, so its indices continue and are never reused. Its key covers epochs $[e_{0,w}, e_{0,w}+2^h)$. Because the index is one log's epoch, a stateful witness needs a separate LMS key per log; an ML-DSA key can serve many logs. Off-the-shelf C2SP witnesses check consistency by tree size, which yields P1, P2 and the history clause of P3 (\S\ref{sec:discussion}), but not the epoch rules W2--W4 that C2 relies on, nor W6; \sysname{} witnesses extend them with these checks. Indexing one-time keys by tree size instead of epoch would let unmodified witnesses enforce uniqueness, but would consume a key per entry, and W6 would still need modified witnesses.
+
+\textbf{Reconfiguration and recovery.} Changes of the witness set, of $k$ and of the operator or vendor key are logged policy entries authenticated by the current keys; in our prototype, operator-key rotations are logged by the operator and checked by witnesses, while changes of the witness set and of $k$, and the succession entry below, are signed by the vendor and checked by witnesses and devices. A witness-set entry names the new set $W'$, the threshold $k'$ and the first epoch $e_0$ under them; the checkpoint of epoch $e_0-1$ announces it, a witness that it removes stops cosigning at $e_0$, and one that it adds starts from that checkpoint. Each cosignature also names the policy in force and the announced one, which devices reconstruct rather than download; a device applies an entry only with its announcing checkpoint, whose $k$ cosignatures under its current policy must name it, so it applies changes in order, and it refuses a new policy unless $2k'-|W'|>f$ (\S\ref{sec:security}).
+
+\emph{Recovery by succession.} If the operator equivocates and the witnesses split so that neither checkpoint of an epoch gathers $k$ cosignatures, the log cannot progress, because honest witnesses refuse the other branch. Recovery retires the origin: a vendor-signed policy entry names a successor origin whose first checkpoint extends the last checkpoint that gathered $k$ cosignatures, and witnesses initialise the successor from it. Because the stalled log cannot include new entries, the succession entry is the first entry of the successor log, signed by the vendor's current key; a device accepts the successor's first checkpoint only with $k$ cosignatures from its current witness set and a consistency proof from its trusted checkpoint, and then applies the entry. The same procedure recovers from a restore of the whole operator. The entry also names the successor's first epoch, after every epoch of the retired origin, so that no stateful key signs an epoch twice; afterwards witnesses and devices refuse all checkpoints of the retired origin, and a witness keeps a second, different succession of the same origin as evidence. Our prototype implements all three through the log; its tests execute a succession after a quorum split and after a lost signer state, add a witness, remove a compromised one, refuse a device that skips a change, and bring a device that was offline across each change up to date; one Byzantine witness cannot split a device that missed two changes from an up-to-date one.
+
+\subsection{Quantum-Safe Re-Anchoring (C3)}
+\label{sec:c3}
+Consider a fleet whose checkpoints, cosignatures and manifests were Ed25519-signed for years. After Q-day, any of those signatures can be forged. \sysname{} migrates in three steps:
+\begin{enumerate}
+\item The operator rotates to a log-indexed LMS key from epoch $e_0$ on (\S\ref{sec:c2}), and the vendor generates a PQ signing key. Both public keys and the PQ witness keys reach devices in one update authenticated by the current keys, or as a commitment first (below).
+\item Witnesses cosign one checkpoint $C^\star$ (size $N^\star$, epoch $e_0$) with PQ keys.
+\item Devices adopt $C^\star$ and switch on a \emph{cut-over rule}: for checkpoints of size $\ge N^\star$, only PQ cosignatures count towards~$k$, the operator signature must verify under the LMS key, and manifests must carry a PQ vendor signature.
+\end{enumerate}
+\emph{All three keys must migrate.} With PQ witness keys alone, an adversary who forges the classical operator key builds a \emph{consistent} extension of the log, and honest PQ witnesses cosign it; the forgery is public, as in a stolen-key attack, but not prevented. Migrating the operator key makes honest witnesses refuse it (W1), and migrating the vendor key stops forged manifests, which witnesses do not check (A9 executes both ablations).
+\emph{What ``protects history'' means.} No old entry needs a new signature: any entry with index $<N^\star$ is authenticated by an inclusion proof against $C^\star$, and any later checkpoint by a consistency proof from $C^\star$, both hash-only; this is the standard Merkle argument, at $O(1)$ new signatures and no re-hashing~\cite{kao2025}. For auditors and monitors the whole history stays verifiable. For devices, the vendor-key migration is global: after the cut-over an Ed25519-signed manifest is no longer installable, so an old image that devices must still install needs a PQ re-signature.
+\emph{Witness initialisation.} Honest PQ witnesses start at $C^\star$, which our prototype trusts on first use. This is safe because devices accept only a $C^\star$ at the epoch $e_0$ that their authenticated update or commitment names, with $k$ cosignatures under the keys it names. An honest witness cosigns at most one checkpoint per epoch (W3), and its start counts as its first cosignature, so two different checkpoints at $e_0$ would need $f\ge 2k-n$, as any equivocation does; from $C^\star$ on W5 holds. Hybrid keys~\cite{rfc10073} count as PQ for the cut-over. Our composite binds both components to a label, so its ML-DSA part cannot be counted separately.
+
+\emph{Commitment-first migration.} The update in step~1 is authenticated by classical keys, so it must arrive before Q-day. Only a commitment needs to. The vendor logs it as an entry signed with its current key (\res{\RcommitEntryBytes}~B): the epoch $e_0$ of $C^\star$, the quorum policy and a SHA-256 digest over the new witness, operator and vendor keys. A device accepts it only with an inclusion proof against a checkpoint it already trusts, so the commitment is as public as any release, and monitors see a pre-Q-day misuse of the vendor key; with its index and proof, the delivery is \res{\RcommitBytes}~B in a $2^{20}$-entry log. The size and root of $C^\star$ are not committed: its $k$ PQ cosignatures under the committed keys authenticate them. A device moves through three states:
+\begin{itemize}
+\item \emph{classical}: it operates as before;
+\item \emph{committed}: on accepting a logged commitment it freezes classical checkpoint adoption and installation, and refuses any later commitment, so recovery from a wrong commitment is out of band (reprovisioning); alternatively, it freezes at a provisioned date, which needs a trusted clock;
+\item \emph{anchored}: it accepts anchors only if the keys hash to the commitment and $C^\star$ has epoch $e_0$ and $k$ valid PQ cosignatures under them. If its trusted checkpoint $C_d$ is older than $C^\star$, it adopts $C^\star$ with a consistency proof from $C_d$; if $C_d$ is newer, Algorithm~\ref{alg:adopt} would reject $C^\star$ as a rollback, so the device instead requires a consistency proof from $C^\star$ to $C_d$ and keeps $C_d$, but installs nothing until it adopts a checkpoint with a PQ quorum that extends $C_d$. Without this confirmation, a $C_d$ on a branch that only classical witnesses cosigned would keep serving installs after Q-day. The device then applies the cut-over rule and migrates the vendor key.
+\end{itemize}
+The anchors may then take any route and any time; the price is a frozen interval in which the device installs nothing (\S\ref{sec:rq2}). Our prototype implements this state machine (\texttt{migration.py}), and its tests refuse an unlogged commitment, freeze a device, deliver the anchors after Q-day, adopt a $C^\star$ older than $C_d$, hold installs on a kept $C_d$ until a PQ-cosigned checkpoint extends it, refuse a kept view on a branch the PQ witnesses never cosigned, refuse a second commitment, and freeze at a provisioned date.
+
+\subsection{Device Verification and Amortisation (C4)}
+\label{sec:c4}
+A device stores one trusted checkpoint $C_d$. Installing a manifest~$m$ proceeds in three steps:
+\begin{enumerate}
+\item \textbf{Adopt} a newer checkpoint $C$, if needed. Verify the operator signature (and $q=e-e_0$); verify at least $k$ valid, fresh cosignatures from distinct trusted witnesses, stopping after the $k$-th; check $e > e_d$; and verify a consistency proof from $C_d$. The time of the view, $\tau_d$, is the \emph{oldest} of the $k$ cosignature times; cosignatures dated more than $\delta$ in the future are ignored.
+\item \textbf{Check} that the view is fresh (P6), then the cheap checks of device class and sequence number (P4).
+\item \textbf{Prove:} verify an inclusion proof of the log entry (manifest and vendor signature) against $C_d$ and its non-revocation (\S\ref{sec:revocation}), then the vendor signature on~$m$; then install.
+\end{enumerate}
+Algorithms~\ref{alg:adopt} and~\ref{alg:install} order the checks from cheapest to costliest, so that a flood of invalid packages costs a device little; devices also rate-limit failed adoptions, for example to one per uplink period, so that crafted packets cannot drain the battery. Our prototype runs the same checks in the same order but raises $v_d$ at installation, because it does not model booting (\S\ref{sec:integration} places the checks in the boot chain). An urgent patch is not blocked by a stale view when its package carries a fresh checkpoint.
+Algorithms~\ref{alg:adopt} and~\ref{alg:install} give the exact procedures, including the C3 cut-over and the freshness check that makes censorship evident (P6). Taking the oldest of $k$ times, rather than the newest, matters: since $f < 2k-n \le k$, at least one of the $k$ cosigners is honest and vouched for the view at or after~$\tau_d$, whereas with the newest time a single Byzantine witness that signs a far-future time would keep devices ``fresh'' forever (Lemma~\ref{lem:fresh}). Only adoption involves PQ signatures, and it stops after the $k$-th valid cosignature. A checkpoint adoption costs, in bytes,
+\begin{equation}
+B_{\mathrm{adopt}} = |\mathrm{enc}(C)| + (4 + |\sigma_L|) + k\,(12 + |\sigma_W|) + 32\,\gamma,
+\label{eq:badopt}
+\end{equation}
+with $\gamma \le \lceil \log_2 s \rceil + 1$ consistency hashes: the SUBPROOF recursion of RFC~9162 descends at most $\lceil \log_2 s \rceil$ levels and emits at most one hash per level, plus at most one more (we also checked the bound exhaustively for $s \le 1{,}024$). Each inclusion check costs $32\lceil \log_2 s\rceil$~bytes and as many hash evaluations. Devices adopt a new checkpoint only when they need one, for an update or to refresh freshness. This amortises the $k$ PQ verifications over all inclusion and revocation checks against the same checkpoint, much like the landmark mechanism of Merkle Tree Certificates~\cite{mtc_draft}.
+
+\begin{algorithm}[t]
+\caption{Device: adopting a checkpoint}
+\label{alg:adopt}
+\small
+\begin{algorithmic}[1]
+\Require signed checkpoint $(C, \sigma_L, \{(w_i, t_i, \sigma_i)\})$; consistency proof $\pi$; current time $\mathit{now}$
+\Statex \textbf{State:} trusted $C_d$ and view time $\tau_d$; policy: operator keys, witness keys $W$, threshold $k$, cut-over size $N^\star$, maximum age $\Delta_{\max}$, clock bound $\delta$
+\If{$C = C_d$} \Comment{refresh freshness only}
+  \If{$\textsc{CountCosigs}(C) \ge k$} $\tau_d \gets \max(\tau_d, t_{\min})$ \EndIf
+  \State \Return accepted
+\EndIf
+\If{$e \le e_d$ \textbf{or} $s < s_d$} \Reject{rollback} \EndIf
+\State $(pk_L, e_0) \gets$ operator key for epoch $e$ \Comment{C3 rotation}
+\If{$\mathrm{idx}(\sigma_L) \neq e - e_0$} \Reject{operator index} \EndIf
+\If{$C_d \neq \bot$ \textbf{and} $\neg\,\mathrm{VerifyConsistency}(s_d, s, r_d, r, \pi)$} \Reject{fork} \EndIf
+\If{$\textsc{CountCosigs}(C) < k$} \Reject{quorum} \EndIf
+\If{$\neg\,\mathrm{Vf}_L(pk_L, M_L(C), \sigma_L)$} \Reject{operator signature} \EndIf \Comment{costliest check last}
+\State $C_d \gets C$; \ $\tau_d \gets t_{\min}$
+\Statex
+\Function{CountCosigs}{$C$}
+  \State $G \gets \emptyset$; \ $t_{\min} \gets \bot$
+  \For{each $(w_i, t_i, \sigma_i)$ with $w_i \in W \setminus G$}
+    \If{$s \ge N^\star$ \textbf{and} $W[w_i]$ not PQ} \textbf{continue} \Comment{C3} \EndIf
+    \If{$\mathit{now} - t_i > \Delta_{\max}$ \textbf{or} $t_i > \mathit{now} + \delta$} \textbf{continue} \EndIf
+    \If{$W[w_i]$ stateful \textbf{and} $\mathrm{idx}(\sigma_i) \neq e - e_{0,w_i}$} \textbf{continue} \EndIf
+    \If{$\mathrm{Vf}(W[w_i], M_W(C, t_i), \sigma_i)$}
+      \State $G \gets G \cup \{w_i\}$; \ $t_{\min} \gets \min(t_{\min}, t_i)$
+      \If{$|G| = k$} \textbf{break} \Comment{no more PQ verifies} \EndIf
+    \EndIf
+  \EndFor
+  \State \Return $|G|$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Device: installing a firmware update}
+\label{alg:install}
+\small
+\begin{algorithmic}[1]
+\Require update package: optional $(C, \sigma_L, \mathit{cosigs}, \pi_{\mathrm{cons}})$; signed manifest $(m, \sigma_V)$ with $m = (c, v, \mathit{digest})$; log index $i$; inclusion proof $\pi_{\mathrm{inc}}$; non-revocation proof $\pi_{\mathrm{rev}}$
+\Statex \textbf{State:} trusted $C_d$ (with revocation root $\rho_d$) and $\tau_d$; own class $c_d$; installed sequence number $v_d$; vendor key $pk_V$ (PQ after the C3 cut-over)
+\If{a checkpoint is included \textbf{and} Algorithm~\ref{alg:adopt} rejects it} \Reject{checkpoint} \EndIf
+\If{$\mathit{now} - \tau_d > \Delta_{\max}$} \Reject{stale view: possible censorship (P6)} \EndIf
+\If{$c \neq c_d$} \Reject{wrong device class} \EndIf
+\If{$v \le v_d$} \Reject{rollback (P4)} \EndIf
+\State $x \gets \mathrm{enc}(m) \,\|\, \sigma_V$ \Comment{the log entry}
+\If{$\neg\,\mathrm{VerifyInclusion}(x, i, s_d, \pi_{\mathrm{inc}}, r_d)$} \Reject{not logged (P1)} \EndIf
+\If{$\neg\,\mathrm{VerifyNonMember}(\mathrm{key}_D(\mathit{digest}), \pi_{\mathrm{rev}}, \rho_d)$} \Reject{revoked (P5)} \EndIf
+\If{$\neg\,\mathrm{Vf}_V(pk_V, m, \sigma_V)$} \Reject{vendor signature} \EndIf
+\State install image with digest $\mathit{digest}$; \ $v_d \gets v$ after it confirms a successful boot
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Revocation}
+\label{sec:revocation}
+Revoked images are keys in a sparse Merkle tree (SMT) of depth $D$ whose root $\rho$ is an extension line of every checkpoint. The key $\mathrm{key}_D(\mathit{digest})$ is the first $D$ bits of a domain-separated hash of the image digest: it names the \emph{image}, not the manifest or the log entry, so a re-signed copy of a revoked manifest (ML-DSA signatures are randomised) and a new manifest for the same image are both revoked; attack A3 executes the re-signed case. A revocation is itself a log entry, $\texttt{"revoke/v1"}\,\|\,\mathrm{key}$, so it grows the tree, and a revocation-only checkpoint is an ordinary new epoch under W5.
+
+\emph{Complete W6.} For each revocation the operator supplies the non-membership proof of the key under the root just before the insertion; because an insertion changes only the nodes on the key's path, the same siblings recompute the root with the key present. A witness reads the entries in $[s_w,s)$, checks that they extend its last cosigned tree to $(s,r)$ by recomputing the root from a compact range of at most $\lceil\log_2 s\rceil$ hashes that it keeps, and checks that the insertions are exactly the logged revocations, each once. A dropped revocation and a logged but uninserted one both break the check, and the witness keeps evidence. Attack A11 executes both variants: honest witnesses refused both, a log without witnesses (B1) served the revoked image, and witnesses running only the add-only check of the previous design cosigned the uninserted revocation. The price is that witnesses read the log: per checkpoint they download the new entries (\res{\RentryBytes~B} per manifest) and one insertion proof per revocation (about \res{\RrevProofTenKilo~B} at $R=10^4$), and keep $O(\log s)$ hashes of state.
+
+\emph{Device cost.} A device proves \emph{non-membership} of its manifest key against $\rho_d$. Proofs carry a $D$-bit bitmap plus the non-default siblings, about $\log_2 R$ hashes for $R$ revoked entries. The verifier stores the $D$ default hashes of empty subtrees as a constant table ($32D$ bytes of flash) and skips every level where both the running hash and the sibling are defaults, so it hashes only the $\approx\log_2 R$ levels above the first non-default sibling, independently of~$D$.
+
+\subsection{Replication Among Gateways}
+\label{sec:replication}
+To avoid a single point of failure, the log state, including the epoch counter that drives C2, is replicated among gateways or operator sites. Raft~\cite{raft} suffices against crashes: with Raft, a Byzantine gateway cannot break P1--P3, but it can halt the log. The safety properties that devices rely on (P1--P3) come from the witness layer (Theorem~\ref{thm:noneq}), not from replication. The signer, however, limits availability. A single SP~800-208 module is conformant but a single point of failure; copies of $sk_L$ at several replicas are not conformant, and any replica that holds one can halt the log by equivocating, although Theorem~\ref{thm:noneq} keeps it safe. Byzantine-tolerant replication of the log state (PBFT) therefore buys availability only if signing is also distributed, by threshold signing~\cite{celi2026,quorus2026}, for which no hash-based scheme is standardised. Section~\ref{sec:rq4} quantifies the cost of PQ quorum certificates among gateways.
+
+\subsection{Device Integration}
+\label{sec:integration}
+\emph{Boot chain.} The update agent receives packages, but the checks must not depend on it alone: an attacker with code execution could write a vendor-signed but unlogged image into the secondary slot. We therefore place the checks of Algorithms~\ref{alg:adopt} and~\ref{alg:install} in the bootloader, before an image in the secondary slot is marked for boot: with MCUboot~\cite{mcuboot}, the checkpoint, cosignatures and proofs travel as \emph{unprotected} TLVs after the image, since they are produced after the vendor signs and authenticate themselves (protected TLVs are covered by the image signature, and MCUboot's image trailer holds swap status), and the bootloader also commits a new $C_d$. $v_d$ is raised only after the new image confirms a successful boot, so a failed update falls back to the old image. The boot-time cost is the update check of Table~\ref{tab:energy} (about \res{\RchkMsExpMldsaA~ms}), paid only when an update is staged; freshness refreshes can be committed at the next boot. A brownfield fleet whose immutable first stage verifies only Ed25519 needs an upgradable second stage that carries these checks; otherwise only the update agent enforces them, and C3 holds only against remote attackers who do not control it.
+
+\emph{Rollback-protected storage.} $C_d$, $\tau_d$ and $v_d$ must be writable only by the bootloader. On the nRF52840, which has no TrustZone, the bootloader keeps them in an internal flash region that it write-protects with the ACL peripheral before starting the application; the protection holds until reset. The STM32F407 has no such lock-until-reset; the alternatives, and what they cost, are in supplement~\S\ref{S-sec:impl}. $\tau_d$ need only be persisted once per $\Delta_{\max}/2$: at $\Delta_{\max}=7$~d this is about 1{,}040 writes per decade, against a rated endurance of 10{,}000 erase cycles~\cite{nrf52840ps,stm32f407ds}, and fewer with a log of records in one sector.
+
+\emph{Flash and RAM.} Table~\ref{tab:budget} gives the budget. Code sizes are from pqm4 and cover whole implementations, so they are upper bounds for verify-only code; we did not measure LMS and SHA-256 code. During the C3 transition a device also keeps its classical keys (224~B for Ed25519) and the 32-B commitment digest, and verifiers for Ed25519, ML-DSA-44 and LMS.
+
+\emph{Envelope.} A SUIT manifest is a COSE-signed CBOR structure. The cosigned checkpoint and the proofs of an update check fit in it as COSE Receipts~\cite{rfc9942} or as a severable SUIT element; analytically, CBOR adds about 2~B per hash and 3~B per signature plus COSE headers of about 10~B per signature, under 0.2~kB, below 2\% of the update check. Our prototype uses its own text encodings (C2SP-style checkpoints), so this mapping is not executed.
+
+\begin{table}[t]
+\centering
+\caption{Device flash and RAM budget (ML-DSA-44 witnesses, $k{=}4$ of $n{=}5$, $D{=}256$)}
+\label{tab:budget}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Item & Source & Bytes \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Flash, code}} \\
+ML-DSA-44 verify (fast / portable)~\cite{pqm4bench} & pqm4 & $\le$19.6\,k / 8.2\,k \\
+LMS verify, SHA-256, Merkle and SMT verifiers & not measured & -- \\
+\multicolumn{3}{@{}l}{\emph{Flash, data}} \\
+Witness ($5\times1{,}312$), vendor, operator keys & exact & 7{,}920 \\
+SMT default hashes ($32D$) & exact & 8{,}192 \\
+$C_d$, $\tau_d$, $v_d$ (rollback-protected) & exact & $<$300 \\
+\multicolumn{3}{@{}l}{\emph{RAM, peak}} \\
+ML-DSA-44 stack (fast / stack-opt.)~\cite{pqm4bench} & pqm4 & 8.9\,k / 2.6\,k \\
+Streaming buffer: one cosignature & exact & 2{,}432 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Security Analysis}
+\label{sec:security}
+We give proof sketches here and full proofs in the supplement. Witness, operator and vendor signatures are assumed EUF-CMA secure for the adversary in question (against classical adversaries for every scheme, against quantum adversaries only for PQ schemes) as long as each one-time key is used once. $H$ is collision resistant. Let $\mathcal{W}$ be the $n$ witnesses, $F \subseteq \mathcal{W}$ the corrupted ones (including any whose state was rolled back), $|F| \le f$, and let devices require $k$ cosignatures. Two checkpoints \emph{conflict} if they are different checkpoints of the same epoch, or if neither is a prefix of the other (as in P3); the supplement defines conflict by the evidence that exhibits it.
+
+\begin{lemma}[Reuse implies equivocation]
+\label{lem:reuse}
+In log-indexed mode, if two LM-OTS signatures with the same index on different messages are each accepted, at some honest witness or device, by the index check of W2 or Algorithm~\ref{alg:adopt}, then there exist two different checkpoints with the same epoch.
+\end{lemma}
+\begin{proof}[Proof sketch]
+Acceptance requires the index to equal the checkpoint epoch (W2, and the device check), and the signed message to be $M_L(C)$. Since $\mathrm{enc}$ is injective, different messages imply different checkpoints $C \neq C'$. Both have epoch equal to the common index.
+\end{proof}
+
+Two valid signatures at one index on different messages show that the operator's key signed twice, even if one of them was forged after the reuse, so the evidence is attributable to the operator. A reused one-time key lets an adversary forge signatures on further messages~\cite{bruinderink2017}. With a private counter, such a forgery is a valid operator signature on \emph{any} checkpoint, including future ones. Log-indexed signing confines it.
+
+\begin{lemma}[Damage confinement]
+\label{lem:confine}
+Suppose the operator is honest but lost its signer state, so that the adversary does not hold $sk_L$; one-time key $q$ of the operator's current key (first epoch $e_0$) was used on two messages, and no other one-time key was. Then every operator signature not produced by the operator that a witness or device accepts is on a checkpoint of epoch $e = e_0 + q$. In particular, no forged checkpoint of a later epoch is accepted, and an honest witness that has cosigned epoch $e$ or later accepts none at all.
+\end{lemma}
+\begin{proof}[Proof sketch]
+An LMS signature carries its index, and verification recomputes the root from the one-time public key at that index and its authentication path. Producing a valid signature at an index $q' \neq q$ on a new message requires forging an LM-OTS signature under an unused key or a second preimage on the tree path, both excluded by the assumptions. Acceptance requires $\mathrm{idx} = e - e_0$ (W2, Algorithm~\ref{alg:adopt}), so every accepted forgery is on a checkpoint with epoch $e_0 + q$. An honest witness accepts a checkpoint of epoch $e$ only if $e \ge e_w$, and if $e = e_w$ only the one it already cosigned (W3, W4).
+\end{proof}
+So, after a reuse, honest witnesses refuse every forgery once they have cosigned epoch~$e$, and devices refuse every forgery with fewer than $k$ cosignatures. If the reuse happens while epoch $e$ is still \emph{open}, the adversary can grind a forged epoch-$e$ checkpoint (a median of \res{$\RforgeMedWeight$} attempts at $w{=}8$, \res{$\RforgeMedWfour$} at $w{=}4$) and race it to the witnesses. At most one checkpoint of epoch $e$ gathers $k$ cosignatures (Theorem~\ref{thm:noneq}); if the forged one does, devices may adopt it, but it must still extend the log consistently and pass W6, so it can add entries but not remove or rewrite any, and its manifests still need vendor signatures. When the operator's own epoch-$e$ checkpoint reaches a witness that cosigned the forgery, W4 records the two operator-signed checkpoints as evidence of the reuse, and the operator rotates its key through the log (\S\ref{sec:c2}). Where robustness to misconfigured signers matters, $w{=}4$ makes this race far costlier.
+
+\begin{theorem}[Non-equivocation and append-only history]
+\label{thm:noneq}
+If $f < 2k-n$, no two devices accept conflicting checkpoints. This holds even if the operator is fully malicious and its stateful key is reused arbitrarily.
+\end{theorem}
+\begin{proof}[Proof sketch]
+The argument is the dissemination-quorum argument of Malkhi and Reiter~\cite{malkhi1998} applied to checkpoints. Suppose devices accept conflicting $C_1, C_2$. Each carries $k$ valid cosignatures from distinct trusted witnesses. Because witness signatures are unforgeable, these were produced by the witnesses, so at least $2k-n > f$ witnesses cosigned both, and at least one of them, $w$, is honest.
+\begin{itemize}
+\item If $e_1 = e_2$, then $w$ violated W4, a contradiction.
+\item Otherwise, without loss of generality $e_1 < e_2$, and $w$ cosigned $C_1$ before $C_2$ (W3 forbids the reverse order). By W5 and transitivity of the prefix relation, $C_1$ is a prefix of $C_2$, so they do not conflict, again a contradiction.
+\end{itemize}
+Operator signatures are never used in this argument, so forgeries enabled by one-time-key reuse (Lemma~\ref{lem:reuse}) do not affect it. A stateful witness key is used once per epoch (W4 and line~\ref{line:cached} of Algorithm~\ref{alg:witness}) and devices check its index, so its cosignatures remain unforgeable.
+\end{proof}
+Theorem~\ref{thm:noneq} does not depend on C2: it holds for any operator signature scheme. C2 adds the accountability of Lemma~\ref{lem:reuse} and the confinement of Lemma~\ref{lem:confine}. The theorem assumes one witness set $W$ and threshold~$k$. A logged change to $(W',k')$ needs only $2k'-|W'|>f$, since cosignatures name the policy in force (\S\ref{sec:c2}): an honest witness in the quorum of $W$ that cosigned the announcing checkpoint and in one on a conflicting checkpoint would name the newer policy there (Remark~\ref{S-rem:g-sv}). The bound $f$ must hold for every policy a device may still hold, so a removed witness must keep its key secret until every device has passed the change. No device rule bounds how long a device may act under a superseded policy: a device offline across a change still counts cosignatures that name its old policy. A deployment that wants such a bound provisions a maximum offline time $T_{\mathrm{off}}$, after which a device refuses in-band adoption and must be re-provisioned, and removed witnesses keep their keys secret for $T_{\mathrm{off}}$ after a change; our prototype does not implement $T_{\mathrm{off}}$.
+
+\begin{corollary}
+The operator's stateful key management is not part of the trusted computing base for P2--P3: Theorem~\ref{thm:noneq} holds however one-time keys are reused. Log-indexed signing adds that every reuse an honest witness or device sees is an equivocation of which witnesses hold transferable evidence (Lemma~\ref{lem:reuse}), and that the forgeries it enables are confined to one epoch (Lemma~\ref{lem:confine}).
+\end{corollary}
+
+\begin{theorem}[Quantum-safe re-anchoring]
+\label{thm:reanchor}
+Let a device adopt a checkpoint $C^\star$ of size $N^\star$ carrying $k$ PQ cosignatures before Q-day, and apply the cut-over rule from then on. Assume fewer than $2k-n$ PQ witness keys are corrupted. Then, even if all classical keys are later forged,
+\begin{enumerate}
+\item the device never accepts a checkpoint that conflicts with $C^\star$ or with any checkpoint later accepted by another such device, and every entry with index $< N^\star$ remains authenticated by inclusion proofs against $C^\star$;
+\item if, in addition, the operator's LMS key and the vendor's PQ key are not compromised and the operator's LMS state is durable (no one-time key reused), the device installs only manifests that the vendor signed and that the operator logged. After a reuse of one-time key $q$, this holds except for checkpoints of epoch $e_0+q$, and fully if the reuse happened after that epoch closed (Lemma~\ref{lem:confine} and the open-epoch race below it).
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+(1) After the cut-over, only PQ cosignatures count. Theorem~\ref{thm:noneq} therefore applies with the PQ witness set, whose signatures remain unforgeable. Rollback to a checkpoint below $C^\star$ is rejected by the epoch check. Old entries are bound to $C^\star$ by the collision resistance of $H$. Generic quantum collision search in an $\ell$-bit hash needs $\Theta(2^{\ell/3})$ queries: the algorithm of~\cite{bht} achieves this and no algorithm does better~\cite{aaronson_shi}, so SHA-256 keeps about 85-bit collision security.
+(2) A checkpoint the device accepts carries an LMS operator signature, which only the operator can produce while no one-time key is reused, and the manifest carries a PQ vendor signature, which only the vendor can produce; with a reuse, Lemma~\ref{lem:confine} confines the forgeable checkpoints to one epoch.
+\end{proof}
+Theorem~\ref{thm:reanchor} assumes that $C^\star$ is adopted before Q-day. With commitment-first migration (\S\ref{sec:c3}) it extends to a device that accepted the commitment and froze no later than Q-day, either on accepting it or at a provisioned date with a trusted clock: from the freeze until the anchors arrive the device accepts nothing, and it then accepts only anchors that hash to the commitment, so it holds the authentic PQ policy and $C^\star$ except with the probability of a second preimage of SHA-256 (supplement, Proposition~\ref{S-prop:g-commit}). A device that keeps a $C_d$ newer than $C^\star$ installs nothing until a PQ-quorum checkpoint extends $C_d$, so the result does not depend on how $C_d$ was obtained. A device that freezes on receipt needs no clock but pays the frozen interval of \S\ref{sec:rq2}, in which it installs no patch, however urgent; a device that had not frozen by Q-day is not covered. Part~(2) needs both key migrations. With PQ witnesses alone, an adversary who forges the classical operator key creates a consistent extension containing a forged manifest; honest witnesses cosign it, and the device installs it. The forgery is public but not prevented (attack A9, Table~\ref{tab:attacks}).
+
+\begin{lemma}[Freshness]
+\label{lem:fresh}
+Let a device's clock be within $\delta$ of real time and $f < k$ (implied by $f<2k-n$). If the device's view time is $\tau_d$, then some honest witness cosigned the device's checkpoint at real time at least $\tau_d - \delta_w$, where $\delta_w$ bounds honest witnesses' clock error. Hence, if no honest witness cosigns a checkpoint that reaches the device after real time $t_0$, the device rejects every update after $t_0 + \Delta_{\max} + \delta + \delta_w$.
+\end{lemma}
+\begin{proof}[Proof sketch]
+The $k$ counted cosignatures come from distinct witnesses, and $f < k$, so one of them is honest; its time is at least $t_{\min} = \tau_d$, and an honest witness signs its own clock. Cosignatures dated beyond $\mathit{now} + \delta$ are ignored, so a Byzantine witness cannot raise $\tau_d$ above an honest time. Algorithm~\ref{alg:install} rejects once $\mathit{now} - \tau_d > \Delta_{\max}$.
+\end{proof}
+
+\begin{proposition}[Integrity, rollback and revocation]
+\label{prop:rev}
+P1 follows from inclusion proofs against an accepted checkpoint and the collision resistance of $H$. P4 follows from the epoch check on checkpoints and the monotonic manifest counter. For P5, a device installs no manifest whose key is in $\rho_d$, by the soundness of SMT non-membership proofs. If $f < 2k-n$, a revocation in a checkpoint $C_1$ that some device accepted is in every later checkpoint $C_2$ any device accepts: some honest witness cosigned both (as in Theorem~\ref{thm:noneq}), and by W6 its revocation roots form an add-only chain from $\rho_1$ to $\rho_2$. By the completeness part of W6, every revocation logged before $s(C_2)$ is in $\rho_2$.
+\end{proposition}
+
+\textbf{Censorship (P6).} Neither witnesses nor replication can force the operator to log an entry or to publish checkpoints~\cite{treitz2026}. \sysname{} makes censorship \emph{evident}:
+\begin{itemize}
+\item the operator returns, for every accepted entry, a promise $\mathrm{Sign}_P(H(x), \mathit{deadline})$ under a separate stateless key; a submitter or monitor that finds no checkpoint including $x$ after the deadline holds the promise and the later checkpoint as transferable evidence (attack A10);
+\item devices whose view is older than $T$ refuse updates and raise an alarm instead of silently running stale firmware (Lemma~\ref{lem:fresh}).
+\end{itemize}
+Censorship of an entry that was never promised, for example by refusing a submission, remains undetectable to third parties, as in CT. If the vendor colludes with the operator, nobody holds a promise for a withheld patch; withholding it is then indistinguishable from not releasing it, which no transparency mechanism can detect. A blockchain baseline makes censorship harder, but not impossible. We measure this difference in attacks A7 and A10 rather than claim parity.
+
+\textbf{Scope of the analysis.} The properties are defined in prose and proved on paper (supplement~\S\ref{S-sec:proofs}). We also mechanised the core argument in the Tamarin prover~1.12.0 for the default quorum $n=5$, $k=4$, $f=2$, with statically or dynamically corrupted witnesses, a fully malicious operator and arbitrary reuse of its one-time keys. For unboundedly many epochs, checkpoints and acceptance events, Tamarin verifies same-epoch non-equivocation (Theorem~\ref{thm:noneq}), Lemma~\ref{lem:reuse} with the attribution of every reuse to the operator, and Lemma~\ref{lem:confine} for witnesses and devices; in a variant that models W5 as abstract history extension, it also verifies that no two accepted checkpoints lie on a fork (its executability rests on the lemmas \texttt{exec\_honest\_accept} and \texttt{exec\_two\_epochs}). With $f=3$ it finds the expected equivocation attack. The model is symbolic: signatures are perfect, and hashes, Merkle trees and consistency proofs are abstract; freshness, revocation (W6), key rotation and the C3 migration are not modelled, and $n$, $k$, $f$ are fixed. The supplement (\S\ref{S-sec:games}) therefore also gives game-based definitions and explicit reductions with concrete bounds for general $n$, $k$, $f$: a split view requires forging an honest witness's cosignature or finding a SHA-256 collision (advantage at most $n\,\varepsilon_\Sigma+\mathrm{Adv}^{\mathrm{cr}}_H$, or $(n-f)\,\varepsilon_\Sigma+\mathrm{Adv}^{\mathrm{cr}}_H$ under static corruption), and log-indexed LMS confines forgeries to reused indices under LM-OTS, PRF and hash assumptions even if every reused one-time key is revealed; time-based freshness, revocation and the C3 migration, including the commitment-first variant, reduce to the same assumptions, while clockless freshness (W11) is argued in prose only. The reductions are straight-line, so they also hold against quantum adversaries under the post-quantum instances of these assumptions; they do not prove the security of ML-DSA, LMS or SHA-256 themselves, and they do not cover liveness, rotation or succession. The per-witness index offsets $e_{0,w}$ are part of the games; policy changes are argued in prose (Remark~\ref{S-rem:g-sv}), not in a game.
+
+\textbf{Security levels.} We make no system-wide NIST category claim. ML-DSA-44 witnesses target category~2. The log and revocation proofs rest on SHA-256 collision resistance, for which generic quantum search needs $\Theta(2^{\ell/3})$ queries for random functions~\cite{zhandry2015collision}, about $2^{85}$. LMS security reduces to properties of the hash function~\cite{rfc8554,katz2016lms,eaton2017lms}; the SP~800-208 SHA-256/192 sets that CNSA~2.0 recommends~\cite{sp800_208,cnsa2} are assigned no category, and their weakest term in our reduction is a multi-target second preimage of prefix-separated tree nodes (supplement, Theorem~\ref{S-thm:g-lix}).
+
+% ======================================================================
+% EXPERIMENTAL SETUP
+% ======================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+\subsection{Prototype Implementation}
+\label{sec:impl}
+We implemented \sysname{} as an open research prototype in Python (\res{4{,}627} lines of library code and \res{5{,}349} for experiments, excluding blank lines, comments and docstrings; code and data at \url{https://github.com/hamzalabwork-sudo/pq-ft}). Its layers share one signature interface, so any scheme can serve any role: RFC~9162 Merkle trees; sparse Merkle trees with a skipping verifier and insertion-chain checking for W6; the log protocol (checkpoints modelled on the C2SP formats~\cite{c2sp_checkpoint,c2sp_cosignature}, witnesses enforcing W1--W6 including complete W6 and per-witness index offsets, inclusion promises, logged key rotation and origin succession, and a device verifier with the clock, cut-over and commitment-first rules); a pure-Python LMS~\cite{rfc8554} with the SP~800-208 SHA-256/192 sets, log-indexed signing and a forger for reused indices; a vendor-signed firmware layer; a deterministic discrete-event simulator of the normal case of Raft~\cite{raft}, signed PBFT~\cite{pbft}, MAC-PBFT, basic HotStuff~\cite{hotstuff} and the cosigning round, in which every message is really signed and verified; and the baselines below. ML-DSA-44/65/87 and Ed25519 come from the \texttt{cryptography} library, and the hybrid follows RFC~10073~\cite{rfc10073}. Falcon-512 and SLH-DSA are \emph{size-accurate stand-ins}: they emit signatures of the correct length but provide no security, their device costs come from published Cortex-M4 benchmarks, and they are marked $^\dagger$ in all results. The supplement (\S\ref{S-sec:impl}) details each module.
+
+\textbf{Validation.} Our LMS verifies both RFC~8554 test vectors and reproduces the RFC's published public key from its private seed; Merkle roots and every inclusion and consistency proof match a direct transcription of the RFC~9162 definition for all tree sizes up to 300 (tested exhaustively) and the 8-leaf known answer used by CT implementations; of \res{281} automated tests, \res{280} pass by default (six of them need circom, Node or Foundry and are skipped without them) and a six-minute regrind of the A8 forgery runs on demand. They include property-based tests, the attack scenarios of Table~\ref{tab:attacks} and the textbook message counts of each simulated protocol.
+
+\textbf{Device cost model.} We do not run Python on devices. Device cost combines three inputs:
+\begin{enumerate}
+\item \emph{exact byte counts} of every message, from the prototype;
+\item \emph{exact counts of SHA-256 compression calls} performed by device-side verification, from an instrumented hash function;
+\item \emph{published cycle counts} for Cortex-M4 signature verification (pqm4~\cite{pqm4}) and for SHA-256.
+\end{enumerate}
+The manifest and its vendor signature are part of every log entry, so the inclusion check hashes the full entry (\res{\RentryBytes}~B for an ML-DSA-44 vendor signature); verifying the vendor signature itself is the same in every design and is not counted. Neither are the download of the entry itself (\res{\RentryBytes~B}, about \res{\RentryFramesDRzero} DR0 frames) and hashing the image against its digest (about \res{1{,}563} SHA-256 blocks for 100~kB), which every design needs. Radio airtime follows the LoRa time-on-air formula~\cite{sx1276ds} with LoRaWAN EU868 payload limits~\cite{lorawanrp002}; BLE uses measured notification throughput~\cite{nordics140}, NB-IoT the BC66 downlink rate~\cite{quectelbc66}, and 802.15.4 the secured 6LoWPAN payload~\cite{rfc4944}. Energy multiplies airtime or CPU time by datasheet currents and voltages~\cite{sx1262ds,nrf52840ps,stm32f407ds,martinez2019nbiot}. We did not calibrate the model on hardware; every device, radio and energy figure in this paper is therefore modelled, and Table~\ref{tab:evidence} states the basis of each result.
+
+\begin{table}[t]
+\centering
+\caption{Basis of the evidence per research question}
+\label{tab:evidence}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lp{0.80\columnwidth}@{}}
+\toprule
+RQ & Basis \\
+\midrule
+RQ1 & \emph{Executed:} eleven attacks against \sysname{} with real signatures and protocol code; all cells of \sysname{}-cl, B1, B2, B2-PQ. \emph{By construction:} A6 for PQ keys. \emph{Reasoned:} B3 and B4. \emph{Proved:} Section~\ref{sec:security} and the supplement. \\
+RQ2 & \emph{Simulated:} contact process, LoRaWAN cell (event simulation of duty cycle, uplinks, multicast). \emph{Analytic:} Class~B. \emph{Executed:} the commitment-first state machine (tests). \\
+RQ3 & \emph{Exact:} byte and SHA-256 block counts from the prototype. \emph{Modelled:} cycles (pqm4, calibrated LMS constant), airtime, energy, freshness budget. \\
+RQ4 & \emph{Simulated:} discrete-event normal case with real signatures; CPU times measured on a desktop. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Configuration and Baselines}
+\label{sec:config}
+We evaluate the four research questions of Section~\ref{sec:intro}. Unless stated otherwise:
+\begin{itemize}
+\item the log holds $s = 2^{20}$ manifests;
+\item the operator uses a log-indexed LMS key (SHA-256/192, $h=10$, $w=8$);
+\item $k=4$ of $n=5$ witnesses must cosign, so the log stays safe with up to $2k-n-1=2$ Byzantine witnesses;
+\item the revocation tree holds $R=1{,}000$ entries at depth $D=256$.
+\end{itemize}
+All results are reproducible with fixed seeds from the scripts in the repository.
+
+\textbf{Baselines.} We compare \sysname{} with designs that use less or more ledger machinery:
+\begin{itemize}
+\item \sysname{}-cl, the same design with Ed25519 in every role, as in deployed transparency logs;
+\item B1, a centralised signed Merkle registry: the operator's signed checkpoints, without witnesses;
+\item B2, a proof-of-authority chain of $N{=}5$ validators with Clique-style sealing~\cite{eip225}. Each block carries new manifests and the revocation root, and devices run a light client of our own design that checks every header, requires two confirmations, takes the revocation root and its freshness from the newest \emph{confirmed} block, and rejects header times beyond $\mathit{now}+\delta$. An earlier version took freshness from the head block, which Byzantine validators could keep fresh by extending a stale head (A7). Clique has no finality, and Ekparinya \emph{et al.}~\cite{ekparinya2020clones} forked it with cloned validators under network control; our B2 results therefore assume a synchronous network, and B2's revocation rests on block validation, which our chain does not model;
+\item B2-PQ, the same chain with ML-DSA-44 validator keys, to separate the effect of a ledger from that of PQ signatures;
+\item B3, an Ethereum registry with PQ-signed manifests, as proposed in~\cite{qrfota2025}. We measure its contracts on a local devnet and reason about its attack outcomes from Ethereum's design;
+\item B4, a BFT chain at \sysname{}'s fault tolerance: $N{=}7$ ML-DSA-44 validators, commits signed by $q{=}5$ ($f{=}2$), devices with a Tendermint-style skipping light client. Its attack outcomes are reasoned and its catch-up cost is computed exactly.
+\end{itemize}
+
+\subsection{Signature Schemes}
+Table~\ref{tab:schemes} lists the schemes considered. Sizes are exact. Cortex-M4 verification cycles come from pqm4~\cite{pqm4} for the lattice and SLH-DSA schemes and from Owens et al.~\cite{owens2024ed25519} for Ed25519. For LMS we multiply the exact number of SHA-256 compressions, counted by our instrumented hash, by \res{4{,}870} cycles per block. We calibrated this constant on the LMS verification cycles that Campos et al.~\cite{campos2020lms} measured on a Cortex-M4 (SHA-256, $h=10$): dividing them by our block counts for the same parameters gives \res{4{,}718} ($w=4$) and \res{5{,}029} ($w=8$) cycles per block, and we use their mean. The band these two values span moves LMS times by about $\pm$3\% (Table~\ref{S-tab:s-lms}); an optimised or hardware-assisted SHA-256 at 1{,}000--2{,}500 cycles per block would cut them by up to 5$\times$, which changes one conclusion below (Table~\ref{S-tab:s-breakeven}). Because chain lengths depend on the message, LMS verification time varies. We use one basis throughout: the exact expectation, with the 95th percentile and the largest attainable count (\res{\RlmsMaxOverExp$\times$} the expectation at $w{=}8$) where a time budget matters; counts metered on our particular checkpoint are only in the supplement. The measurements used reference C code, so the constant is conservative. The tree height matters little for verification, so we use $h=10$ throughout; a deployment would choose $h$ for key lifetime (\S\ref{sec:c2}). pqm4 counts cycles on an STM32L4R5 Cortex-M4 at 20~MHz with no flash wait states~\cite{pqm4bench}; converting them to a 168~MHz STM32F407, which needs wait states, therefore gives lower bounds on time. pqm4 also reports verification stacks of \res{8.9~kB} for the ML-DSA-44 code whose cycles we use, \res{3.0~kB} for Falcon-512 and \res{2.3~kB} for SLH-DSA-128s~\cite{pqm4bench} (Table~\ref{tab:budget}). Wait states only slow the CPU, which strengthens the conclusion below that the radio dominates; as an indication of their size, the same pairing code took 1.34$\times$ more cycles on a Cortex-M4 at 120~MHz than at 24~MHz~\cite{scott2020deployment}. A device need not buffer the whole adoption bundle (\res{\RadoptBytesMldsaA~B} with ML-DSA-44 witnesses): the checkpoint arrives first, and each signature and each consistency-proof hash can be checked as it arrives, so the largest element held at once is one ML-DSA-44 cosignature of 2{,}420~B; the device commits the new view only after all checks pass. Our prototype buffers the bundle. The time to verify a stateless PQ signature on a 168~MHz Cortex-M4 ranges from \res{\RschMsFalcon~ms} (Falcon-512) to \res{\RschMsSlh~ms} (SLH-DSA-128s). Size, however, ranges over 12$\times$, from \res{\RschSigFalcon~B} to \res{\RschSigSlh~B} per signature, and a device receives $k$ of them. Our default, ML-DSA-44, targets NIST category~2 (see \S\ref{sec:security} for the levels of the hash-based parts). CNSA~2.0 requires ML-DSA-87 for national security systems~\cite{cnsa2}, which the results below also cover. LMS with SHA-256/192 and $w=8$ yields \res{\RschSigLmsEight~B} signatures and 48~B public keys, second only to Falcon among PQ options, and relies on hash functions alone, but its verification costs \res{\RschMsLmsEight~ms}, because $w=8$ trades signature size for hash-chain length. With $w=4$ it costs \res{\RschMsLmsFour~ms}.
+
+\begin{table}[t]
+\centering
+\caption{Signature schemes: sizes (bytes) and Cortex-M4 verification cost}
+\label{tab:schemes}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcrrrr@{}}
+\toprule
+Scheme & Cat. & $|pk|$ & $|\sigma|$ & Verify (cycles) & ms @168\,MHz \\
+\midrule
+Ed25519 (classical)$^\S$ & -- & 32 & \RschSigEd & \RschCycEd & \RschMsEd \\
+ML-DSA-44 & 2 & 1{,}312 & \RschSigMldsaA & \RschCycMldsaA & \RschMsMldsaA \\
+ML-DSA-65 & 3 & 1{,}952 & \RschSigMldsaB & \RschCycMldsaB & \RschMsMldsaB \\
+ML-DSA-87 & 5 & 2{,}592 & \RschSigMldsaC & \RschCycMldsaC & \RschMsMldsaC \\
+Falcon-512$^\dagger$ & 1 & 897 & \RschSigFalcon & \RschCycFalcon & \RschMsFalcon \\
+SLH-DSA-SHA2-128s$^\dagger$ & 1 & 32 & \RschSigSlh & \RschCycSlh & \RschMsSlh \\
+LMS SHA-256/192, $h{=}10$, $w{=}4$$^\ddagger$ & $\ast$ & 48 & \RschSigLmsFour & 2{,}120{,}698 & \RschMsLmsFour \\
+LMS SHA-256/192, $h{=}10$, $w{=}8$$^\ddagger$ & $\ast$ & 48 & \RschSigLmsEight & \RschCycLmsEight & \RschMsLmsEight \\
+Hybrid Ed25519+ML-DSA-44 & 2 & 1{,}344 & \RschSigHybrid & \RschCycHybrid & \RschMsHybrid \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{\columnwidth}{\scriptsize Cat.: NIST PQ security category. $^\ast$SP~800-208 assigns no category; hash outputs are 192 bits. $^\dagger$size-accurate stand-in; cycles from pqm4~\cite{pqm4} (FN-DSA provisional). $^\S$\cite{owens2024ed25519}. $^\ddagger$exact expected SHA-256 blocks for a 158-B checkpoint $\times$ 4{,}870 cycles/block, calibrated on~\cite{campos2020lms}; the largest attainable counts give \RschMaxMsLmsFour~ms ($w{=}4$) and \RschMaxMsLmsEight~ms ($w{=}8$). Table~\ref{S-tab:s-lms} also gives metered blocks.}
+\end{table}
+
+% ======================================================================
+% RESULTS
+% ======================================================================
+\section{Results}
+\label{sec:eval}
+We now answer the four research questions of Section~\ref{sec:intro} and compare \sysname{} with the baselines. Each subsection opens with its finding.
+
+\subsection{RQ1: Property Retention Under Attack}
+\emph{Finding: a witnessed PQ log keeps P1--P5 and P7 under every executed attack within $f<2k-n$, and loses to a PQ ledger only in preventing, rather than detecting, censorship and withholding.}
+
+Table~\ref{tab:attacks} summarises the attack suite of twelve attacks. An attack harness runs every attack against \sysname{}, its classical variant \sysname{}-cl, the centralised registry B1 and the PoA chains B2 and B2-PQ, with real signatures throughout; a regression test pins the resulting matrix. For the Ethereum registry B3 and the BFT chain B4 we reason from their designs instead. Each cell records its basis: executed, true by construction, or reasoned. ``P~(D)'' means that the attack was prevented and, when the adversary also showed the conflicting checkpoint to an honest witness, detected with recorded evidence. Six results stand out:
+\begin{itemize}
+\item \textbf{A8 (stale signer state), with an executed forgery.} We restored the operator's LMS signer from a backup taken four epochs earlier, so four one-time keys were reused, and then forged a new LM-OTS signature from two published signatures at one reused index. With conventional stateful LMS and five witnesses, the witnesses cosigned both reuses without noticing. The forgery, found after \res{$\RforgeConvAttempts$} attempts (\res{\RforgeConvSeconds~s} on one core), signed a consistent checkpoint for future epoch~9 that carried a manifest the operator never logged; every witness cosigned it and the device installed it. The reuse surfaced only later, when the operator's own epoch-9 checkpoint was refused as an equivocation. With log-indexed signing:
+  \begin{itemize}
+  \item every reuse was a second checkpoint for an already-cosigned epoch: all witnesses refused it (W4) and recorded evidence (\res{\RforgeEvidence} records), and the device rejected it;
+  \item a forgery at the reused index (\res{$\RforgeSameIdx$} attempts) was refused as an equivocation, and a forgery for a later epoch (\res{$\RforgeLaterEpoch$} attempts) as an index mismatch (W2), as Lemma~\ref{lem:confine} predicts.
+  \end{itemize}
+  The forgery used $w{=}8$, where one reused index needs a median of \res{$\RforgeMedWeight$} attempts. At the $w{=}4$ parameters of the other cells, one reused index needs a median of \res{$\RforgeMedWfour$} attempts and the cheapest of four \res{$\RforgeMedWfourCheapest$} (\res{\RforgeSamplesOne} random reuse pairs; \res{\RforgeSamplesFour} groups of four), out of reach in Python but not for a determined attacker with hashing hardware.
+\item \textbf{A9 (quantum forgery of history).} The attacker held all Ed25519 keys and forged a consistent extension containing malicious firmware. A fleet that still trusts classical cosignatures accepted it. A fleet re-anchored on one PQ-cosigned checkpoint, with the operator and vendor keys migrated, rejected it, and still verified all pre-migration entries with hash-only proofs. Two ablations show why both migrations are needed. When only the witness keys migrated, the honest witnesses cosigned the forged extension and the device installed the image: the forgery was public, but not prevented (\S\ref{sec:c3}). When the attacker forged only the classical vendor key and submitted the manifest to the honest log, the log and all five witnesses accepted it, because they do not check vendor signatures; the migrated device refused it, and a device without the vendor-key migration installed it.
+\item \textbf{A10 and A11 (operator misbehaviour without equivocation).} An operator that leaves a promised patch out of its checkpoints cannot be stopped by witnesses; devices stay fresh but never see the patch. The vendor's monitor, however, holds the signed inclusion promise and the later witnessed checkpoint, which together are transferable evidence. An operator that drops a revocation from its next checkpoint, or logs a revocation but leaves it out of the root, is refused by every honest witness under W6.
+\item \textbf{A5 and A12 (Byzantine and withholding witnesses).} We also ran A5 over three epochs with the real witness and device code and every split of the honest witnesses: with two Byzantine witnesses, no split let two devices install conflicting branches; with three, two of four splits did. Two witnesses that merely \emph{withhold} cosignatures (A12) leave a patch checkpoint with three of the four required cosignatures. Devices cannot adopt it, and after $\Delta_{\max}$ their stale-view alarm fires: liveness is lost and the loss is detected, but no evidence identifies the withholding witnesses. Refusing updates on a stale view is deliberate: a device that accepted them could be held on an old view indefinitely (Lemma~\ref{lem:fresh}). Liveness returns when the withholding witnesses resume. A policy change that replaces them, and a succession, both need $k$ cosignatures under the current policy, so neither helps while more than $n-k$ witnesses withhold; devices must then be re-provisioned outside the log. A deployment can instead replace a witness that it suspects in advance, while a quorum still cosigns.
+\item \textbf{Baselines.} Against a classical adversary the PoA chain (B2) keeps the same properties as \sysname{}. With two of five validators Byzantine, a fork never reached the two confirmations a device requires (A1, A5, A11), a stalled chain was flagged as stale (A7), also when two Byzantine validators extended the stale head with present or future header times (the earlier head-time client was kept fresh by this; \sysname{} likewise detected two Byzantine witnesses re-cosigning an old checkpoint with present or future times), and with two validators withholding, the other three kept sealing and delivered the patch (A12). A stolen validator key (A4) got a malicious manifest installed, but only through a public block that the key had signed, the same detection \sysname{} gives; kept private, the block never reached two confirmations. Against a quantum adversary it loses the properties that rest on validator signatures, because forged signatures make a private chain indistinguishable from the real one (A6), unless it re-anchors (A9); this is a consequence of its signature scheme, not of the ledger. B2 re-anchors through a PQ validator-set change, in the spirit of Algorand's state proofs: before Q-day the Ed25519 validators seal a hand-over block that commits to five ML-DSA-44 keys, which devices adopt as a checkpoint after two confirmations, accepting only ML-DSA-44 seals from then on. With every Ed25519 validator and vendor key, the attacker forged histories branching before or after the hand-over or extending the PQ head; re-anchored devices rejected all three, and a device that missed the hand-over accepted those it could follow. As in \sysname{}, both keys must migrate: a device that still accepted Ed25519 seals, or kept its classical vendor key, installed a revoked or forged image. Re-anchoring costs a device 6.8~kB once; B2-PQ shows a chain that is post-quantum from genesis. The centralised registry (B1) silently served a targeted image to one victim (A1) and a revoked image (A11).
+\item \textbf{What a ledger adds.} B2-PQ, the same chain with ML-DSA-44 validators, keeps every property against the quantum adversary. Where both designs face the same attack, it differs from \sysname{} only in selective censorship (A10) and withholding (A12), which honest validators \emph{prevent} by including the patch in a later block or sealing without the withholders, whereas \sysname{} only \emph{detects} them. This is the price of dropping the ledger, and we quantify what the ledger costs in \S\ref{sec:baselines}. A BFT chain at equal fault tolerance (B4, reasoned) behaves like B2-PQ and also prevents the stolen-key attack (A4), because one key of seven cannot form a commit.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Attacks and outcomes ($k{=}4$ of $n{=}5$ witnesses; up to two Byzantine witnesses or validators). P = prevented, D = detected, \texttimes{} = undetected/accepted, -- = not applicable, P~(D) = prevented, and detected if shown to an honest witness. Upright cells were executed by the attack harness; $^c$true by construction; italic B3 and B4 cells are reasoned.}
+\label{tab:attacks}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+& Attack & \sysname{} & \sysname{}-cl & B1 & B2 & B2-PQ & B3 & B4 \\
+\midrule
+\Mtabattacks
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{\columnwidth}{\scriptsize \sysname{}-cl: same design with Ed25519. B1: centralised signed Merkle registry (no witnesses). B2: PoA chain, 5 Ed25519 validators, light-client devices; B2-PQ: the same with ML-DSA-44 validators. B3: Ethereum registry with PQ-signed manifests~\cite{qrfota2025}. B4: BFT chain, 7 ML-DSA-44 validators, $q{=}5$. part.$^\ast$: partial, manifests only; revocation and freshness rest on classical signatures. A8 for \sysname{}: D, the reuse is recorded as evidence; P, forgeries are refused once honest witnesses have cosigned the epoch, except a forged checkpoint raced to them while the epoch is still open (Lemma~\ref{lem:confine} and the text below it). $^\S$B1 with a conventional stateful LMS key: the reused index went undetected; the forgery was executed for the witnessed case (\S\ref{sec:eval}, A8). $^\P$If the withholding validators hold less than a third of the stake. dep.: depends on Ethereum's own PQ migration; after Q-day, B3's ECDSA-authorised writes also let an attacker register higher sequence numbers or revoke releases, denying legitimate updates. On B2 and B2-PQ, A4 steals the key of the validator whose turn it is to seal: the device installed the malicious manifest, but only from a block on the public chain signed by that key (D, as for \sysname{}); sealed privately, the block lacked the confirmations a device requires. On B3 a stolen vendor key likewise yields a public transaction. The harness's operator key is LMS SHA-256/192 with $h{=}5$ and $w{=}4$ ($w{=}8$ for the A8 forgery). Per-cell notes are in Table~\ref{S-tab:s-attacks} of the supplement.}
+\end{table}
+
+\subsection{RQ2: Migration}
+\label{sec:rq2}
+\emph{Finding: one PQ checkpoint suffices at the log; delivery before Q-day is the constraint. The tail of the contact distribution sets the lead time, and at LoRaWAN DR0 the full anchors need multicast, while a commitment reaches the cell by multicast in about a day but freezes devices until the anchors follow.}
+
+Re-anchoring (C3) is correct: in A9 (Table~\ref{tab:attacks}) a re-anchored device rejected forged history that a classical device accepted. It is also cheap at the log. It needs $k$ PQ cosignatures once, \res{\RcosigKBMldsaA~kB} with ML-DSA-44, whereas re-signing every entry of a $2^{20}$-entry log would produce \res{\RresignGB~GB} of ML-DSA-44 signatures. What can fail is \emph{delivery}. The update that installs the new trust anchors and $C^\star$ is authenticated by the device's current, classical keys, so it must arrive before Q-day; afterwards it can be forged like everything else. For our default configuration the update carries:
+\begin{itemize}
+\item five witness public keys;
+\item the operator's new LMS public key and the vendor's ML-DSA-44 public key;
+\item $C^\star$ with its $k$ cosignatures and a consistency proof;
+\item an Ed25519 signature on the update itself.
+\end{itemize}
+It comes to \res{\RupdKBMldsaA~kB} with ML-DSA-44 witnesses, \res{\RupdKBFalcon~kB} with Falcon-512 and \res{\RupdKBLmsEight~kB} with LMS, against \res{\RupdKBEd~kB} if the witnesses kept Ed25519 keys. We ask three questions: how long before Q-day must migration start, how long does a LoRaWAN gateway need to deliver the update, and what does receiving it cost a device?
+
+\emph{Lead time is set by the tail of the contact distribution.} If devices contact the update service as a stationary renewal process with mean gap $\mu$ and gap distribution $F$, the fraction not yet migrated a time $t$ after the rollout reaches them is the forward-recurrence tail $\bar G(t)=\mu^{-1}\int_t^\infty(1-F(u))\,du$. For exponential gaps $\bar G(t)=e^{-t/\mu}$, so 99.9\% takes $\mu\ln 1000\approx6.9\mu$ after the ramp. Our simulation of \res{\RfleetDevices} devices with a 14-day staged rollout matches this to within $3\times10^{-3}$: \res{\RleadExpSeven} and \res{\RleadExpThirty~days} for exponential means of 7 and 30~days. Periodic fleets finish within the ramp plus one gap (at most \res{\RleadPeriodicMax~days}), but log-normal gaps ($\sigma{=}1.5$) with the same means need \res{\RleadLogSevenYears} and \res{\RleadLogThirtyYears~years}, and a fleet with 0.1\% dormant devices never reaches 99.9\% (Fig.~\ref{S-fig:deadline}, Table~\ref{S-tab:s-deadline}). The gap distributions are scenario parameters, not fleet measurements. A vendor should therefore measure the tail of its fleet's contact distribution, not its mean, to plan against the 2030/2035 horizons of NIST IR~8547~\cite{nist_ir8547}, and plan out-of-band re-provisioning for devices that miss the deadline.
+
+\emph{On LoRaWAN, the full anchors need multicast or a commitment.} Table~\ref{tab:lorawan} reports, for a single gateway, the time to deliver the update. Downlinks use RX2, whose default is 869.525~MHz at DR0~\cite{lorawanrp002}, in a band with a 10\% duty cycle~\cite{erc7003}; devices uplink once an hour with $\pm$10\% jitter (Table~\ref{S-tab:s-uplink} varies the period from 15~min to 24~h). With Class~A unicast, a device receives at most one frame per uplink, and uplinks that arrive while the gateway is in its duty-cycle off-time are lost. The cell then behaves as a one-server loss system, and our event simulation matches its closed-form throughput to within 5\%. FPending would let one device pull its frames back to back (the dedicated mode of Table~\ref{tab:lorawan}), but not shorten delivery to the whole cell, which the gateway's 10\% duty cycle bounds: 1{,}000 devices $\times$ \res{\RloraFramesDRzero} frames $\times$ \res{\RloraAirDRzero~s} of airtime need at least \res{\RloraBoundDays~days} at DR0. A mix of data rates under ADR helps only if RX2 follows each device's rate: with the SF shares of a simulated single-gateway cell (43\% SF12)~\cite{vandenabeele2017}, the median falls to \res{\RadrVdaMed~days}, but with RX2 at the default DR0 it stays at \res{\RadrVdaMedRxtwoDRzero~days}. Answering also in RX1, on the uplink channel's 1\% sub-band, adds about a tenth of capacity: \res{\RadrRxoneMed~days} at DR0 (Table~\ref{S-tab:s-adr}). Delivering the ML-DSA-44 update to 1{,}000 devices at DR0 takes \res{\RloraUniMedDRzero~days} (median; \res{\RloraUniLastDRzero~days} for the last device; \res{\RloraSeedMean~$\pm$~\RloraSeedCi} over 10 seeds), against \res{\RloraUniMedEd~days} with Ed25519 witnesses; at DR3 and DR5 it takes \res{\RloraUniMedDRthree} and \res{\RloraUniMedDRfive~days}. With a Class~C multicast session~\cite{lorawan_ts005,lorawan_ts004} it takes \res{\RloraMcDRzero~hours} at DR0. Of that time, \res{\RloraMcSetupH~hours} are spent setting the session up with each device by unicast (three frames per device). The broadcast itself takes \res{\RloraMcBroadcastH~hours} with ML-DSA-44 and \res{\RloraBroadcastEd~hours} with Ed25519 witnesses, so the choice of scheme matters little for completion time, although Class~C energy still grows with the update. Setup dominates: with ten setup frames per device, multicast takes \res{\RloraMcTenSetup~hours}. Delivering the full trust anchors to a large cell before Q-day therefore needs multicast at low data rates, unless the cell runs at DR5 or better or devices receive a commitment first (below). A multicast carries one consistency proof per distinct checkpoint size that devices hold, at most 14 frames each at DR0 (supplement~\S\ref{S-sec:lorawan}).
+
+\emph{Or commit first, deliver later.} The commitment of \S\ref{sec:c3}, with its index and inclusion proof, takes \res{\RcommitFramesDRzero} frames at DR0. It reaches all 1{,}000 devices of the cell in \res{\RcommitMcH~h} by Class~C multicast, since the proof is the same for every device that trusts the same checkpoint, or in \res{\RcommitLastH~h} by unicast (median \res{\RcommitMedH~h}; Table~\ref{S-tab:s-commitment}). Composed with the contact model, it adds \res{\RcommitAddMcDays} days to the lead time by multicast and at most \res{\RcommitAddUniDays} by unicast, whereas the full ML-DSA-44 update by unicast at DR0 adds about \res{\RloraUniMedDRzero~days} (Table~\ref{S-tab:s-composed}). A device that freezes on accepting the commitment then waits for the anchors. If one Class~C session broadcasts the commitment and then the \res{\RfrozAnchorFrames}-frame anchors, each device is frozen only during the anchor broadcast: \res{\RfrozOneMaxDRzero~h} at DR0, and \res{\RfrozOneMaxDRthree} and \res{\RfrozOneMaxDRfive~h} at DR3 and DR5. A unicast commitment followed by a multicast once the last device holds it freezes devices for a median of \res{\RfrozCMedDRzero~h} at DR0 (\res{\RfrozCMaxDRzero~h} at most), and streaming the anchors by Class~A unicast for a median of \res{\RfrozStreamMedDRzero~days} (Table~\ref{S-tab:s-frozen}). Commitment-first shrinks the pre-Q-day deadline to a \res{\RcommitFramesDRzero}-frame message but not the delivery work: at DR0 the anchors still need multicast, or the freeze deferred to a provisioned date, which needs a trusted clock.
+
+\emph{What the device pays depends on how it listens.} Table~\ref{tab:lorawan} also gives the receive-side energy of one device at DR0, with SX1262 currents (RX 4.6~mA, TX 45~mA at +14~dBm, 3.3~V~\cite{sx1262ds}). If each frame rides on an application uplink the device sends anyway, only reception is extra: \res{\RloraPiggyJ~J} for ML-DSA-44. If the device sends one uplink per frame to pull the update, transmission dominates: \res{\RloraDedJ~J}, and the 1\% uplink duty cycle stretches the transfer to at least \res{\RloraDedMinH~h}. A Class~C receiver listens continuously while the gateway waits out its own duty cycle, so it spends \res{\RloraClassCJ~J}, ten times the piggybacked cost, although it receives the update fastest; with 25\% redundant frames against loss, \res{\RloraClassCRedJ~J}. Class~B multicast sits between the two: the gateway sends one frame per ping slot of the group on the same sub-band, and in our analytic model a ping slot every \res{\RcbPingS~s} delivers the ML-DSA-44 update at DR0 in \res{\RcbDelivH~h} (broadcast \res{\RcbBroadcastH} instead of \res{\RccBroadcastH~h}) for \res{\RcbJ~J}, \res{\RcbCRatio$\times$} less than Class~C and close to the piggybacked cost; at DR3, with a slot every \res{\RcbPingSDRthree~s}, it takes \res{\RcbDelivHDRthree~h} and \res{\RcbJDRthree~J} (Table~\ref{S-tab:s-classb}). Because both classes receive the same frames and a Class~C receiver listens for about their airtime divided by the duty cycle, Class~B saves at most 10$\times$ here, not the 550$\times$ reported in simulation by FUOTAsim~\cite{fuotasim} (\S\ref{S-sec:lorawan}). At DR3 the three modes cost \res{\RloraPiggyJDRthree}, \res{\RloraDedJDRthree} and \res{\RloraClassCJDRthree~J}, and at DR5 \res{\RloraPiggyJDRfive}, \res{\RloraDedJDRfive} and \res{\RloraClassCJDRfive~J}. For scale, a 1{,}000~mAh battery at 3.3~V holds \res{11.9~kJ}. Migration is a one-time cost, but at DR0 it is not negligible, and the receive mode, not only the signature scheme, decides it. Frame loss, the fragmentation header, fair-use limits of public networks and the effect on a gateway's other downlinks are quantified in the supplement (\S\ref{S-sec:lorawan}).
+
+\begin{table*}[t]
+\centering
+\caption{Delivering the PQ trust-anchor update through one LoRaWAN gateway (simulated delivery, modelled energy; EU868 RX2, 10\% duty cycle, 1{,}000 devices uplinking every 1~h; $k{=}4$), and the energy one device spends to receive it at DR0. Unicast: median days until a device holds the update; multicast: hours until all devices do (3 unicast setup downlinks per device, the minimum of TS003--TS005~\cite{lora_tr002}; 10 in Table~\ref{S-tab:s-lorawan}; no redundancy).}
+\label{tab:lorawan}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Unicast (days)} & \multicolumn{3}{c}{Multicast (h)} & \multicolumn{3}{c}{Device energy at DR0 (J)} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+Witness scheme & Bytes & Frames & DR0 & DR3 & DR5 & DR0 & DR3 & DR5 & A, piggyback & A, dedicated & C, multicast \\
+\midrule
+\Mtablorawan
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{\textwidth}{\scriptsize Frames at DR0 (51~B each). The update includes the new LMS operator key and ML-DSA-44 vendor key in every row. A: Class~A; C: Class~C. $^\dagger$size-accurate stand-in. Sensitivity to setup frames, redundancy and 100-device cells is in the supplement.}
+\end{table*}
+
+\subsection{RQ3: Device Cost}
+\emph{Finding (modelled): a PQ update check costs a Cortex-M4 device about \res{\RbthreePqftMlCheckKB~kB} and \res{\RchkMsExpMldsaA~ms} with ML-DSA-44 witnesses; on LPWANs the radio dominates, and steady-state freshness, not migration, decides feasibility at low data rates: at DR0, 1{,}000 ML-DSA-44-witnessed devices per gateway stay fresh only with on-demand Class~B sessions.}
+
+Table~\ref{tab:bundle} reports what a device downloads to adopt a new checkpoint (Eq.~\ref{eq:badopt}). The checkpoint body with its epoch and revocation-root lines, the operator signature (\res{\RopSigBytes~B}) and the consistency proof (\res{\RconsBytes~B}) are the same in every row. Checking a manifest against the adopted checkpoint costs a \res{\RinclBytes~B} inclusion proof (20 hashes; \res{\RinclBlocks} SHA-256 blocks, of which \res{\RinclEntryBlocks} hash the \res{\RentryBytes}-B log entry), and a non-revocation proof costs \res{\RnonrevBytes~B} (a 32-byte bitmap and \res{\RnonrevSiblings} siblings; \res{\RnonrevBlocks} blocks). Neither depends on the witness scheme.
+
+Witness cosignatures dominate. With $k=4$, adoption costs \res{\RadoptBytesEd~B} with Ed25519 and \res{\RadoptBytesMldsaA~B} with ML-DSA-44 (\res{\RadoptRatioMldsaA$\times$}). With LMS ($w{=}8$) witnesses it costs \res{\RadoptBytesLmsEight~B}, at the price of more hashing: \res{\RadoptBlocksLmsEight} SHA-256 blocks per adoption, versus \res{\RadoptBlocks} when only the operator signature is hash-based. Verifying the four cosignatures takes \res{\RadoptMsEd~ms} for Ed25519, \res{\RadoptMsMldsaA~ms} for ML-DSA-44, \res{\RadoptMsFalcon~ms} for Falcon-512 and \res{\RadoptMsLmsEight~ms} for LMS ($w{=}8$) on a 168~MHz Cortex-M4. CNSA~2.0's ML-DSA-87 costs \res{\RadoptBytesMldsaC~B} and \res{\RadoptMsMldsaC~ms}. The complete update check, which adds the LMS operator signature and both proofs, costs \res{\RchkMsExpMldsaA~ms} expected, \res{\RchkMsPnfMldsaA~ms} at the 95th percentile and \res{\RchkMsMaxMldsaA~ms} at the largest attainable LMS chain lengths on the STM32F407 with ML-DSA-44 witnesses (\res{\RchkMsExpEd} and \res{\RchkMsMaxEd~ms} with Ed25519 witnesses; \res{\RchkMsExpLmsEight} and \res{\RchkMsMaxLmsEight~ms} with LMS witnesses). The operator's $w{=}8$ signature is most of it; $w{=}4$ costs \res{\RwSavedBytes~B} more but hashes far less (below).
+
+\emph{Why devices check the operator signature.} Theorem~\ref{thm:noneq} does not need it, and a device that skipped it would save \res{\RskipOpSigBytes~B} (Eq.~\ref{eq:badopt}) and \res{\RopVerifyMsStm~ms} (expected) per adoption; with ML-DSA-44 witnesses its whole update check would fall from \res{\RchkStmMs} to \res{\RchkStmMsSkipOp~ms} on the STM32F407. But the index check $\mathrm{idx}(\sigma_L)=e-e_0$ would then rest on witnesses alone, and after the C3 cut-over the operator signature is what stops a checkpoint that honest witnesses cosigned for a forged classical operator key (Theorem~\ref{thm:reanchor}, part~2). We therefore keep it by default.
+
+\begin{table}[t]
+\centering
+\caption{Bytes a device downloads to adopt a checkpoint ($s{=}2^{20}$, $k{=}4$; operator: log-indexed LMS $w{=}8$; the measured 480-B consistency proof from size $2^{20}{-}64$ to $2^{20}$, against 672~B in the worst case of Table~\ref{S-tab:s-quorum}), and modelled Cortex-M4 time to verify the $k$ cosignatures}
+\label{tab:bundle}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Witness scheme & $k$ cosigs (B) & Adoption (B) & Verify (ms) \\
+\midrule
+\Mtabbundle
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{\columnwidth}{\scriptsize $^\dagger$size-accurate stand-in. $^\ddagger$time from the expected block count; the four cosignatures on our checkpoint metered \RlmsWitnessBlocksMetered{} blocks (chain lengths depend on the message).}
+\end{table}
+
+\paragraph{Radio and energy}
+Table~\ref{tab:energy} turns one complete update check into frames, airtime and energy. The check is checkpoint adoption, one inclusion proof and one non-revocation proof. Four observations follow.
+
+\emph{The radio dominates on LPWANs.} With ML-DSA-44 witnesses, a LoRaWAN SF12 device receives \res{\RchkFramesSFtwelve} frames in \res{\RchkAirSFtwelve~s} of airtime and spends \res{\RchkJSFtwelve~J} listening, against \res{\RchkCpuMJnrf~mJ} of CPU on an nRF52840 (supplement, Fig.~\ref{S-fig:energy}). Table~\ref{tab:energy} assumes that frames ride on uplinks the device sends anyway (Class~A, piggybacked); pulling them with dedicated uplinks raises the ML-DSA-44 check to \res{\RchkDedJ~J} (at least \res{\RchkDedMinH~h} under the 1\% uplink duty cycle) and Class~C reception to \res{\RchkClassCJ~J}. PQ witnesses multiply the SF12 energy of the check by \res{\RchkRatioMldsaA$\times$} (ML-DSA-44), \res{\RchkRatioFalcon$\times$} (Falcon-512) or \res{\RchkRatioLmsEight$\times$} (LMS) relative to Ed25519. On BLE, radio and CPU are comparable: with the MCU awake during reception, as Table~\ref{tab:energy} notes for LoRa, the radio costs \res{\RchkBleAwakeMJ~mJ} against \res{\RchkCpuMJnrf~mJ} of CPU, so both size and verification time matter there.
+
+\emph{The operator's Winternitz parameter is a radio-dependent choice.} Moving the operator from $w{=}4$ to $w{=}8$ saves \res{\RwSavedBytes~B} per check but adds \res{\RwCpuMJnrf~mJ} of CPU on the nRF52840 (\res{\RwCpuMsStm~ms} and \res{\RwCpuMJstm~mJ} on the STM32F407). It therefore pays off when receiving a byte costs more than \res{\RwBreakNrf~$\mu$J} (nRF52840) or \res{\RwBreakStm~$\mu$J} (STM32F407), with the blocks metered on our checkpoint (\res{\RwBreakNrfExp} and \res{\RwBreakStmExp~$\mu$J} with expected counts). LoRa (\res{\RuJBsfSeven~$\mu$J/B} at SF7, \res{\RmJBsfTwelve~mJ/B} at SF12) and NB-IoT (\res{\RuJBnbiot~$\mu$J/B}) favour $w{=}8$; BLE (\res{\RuJBble~$\mu$J/B}) and 802.15.4 (\res{\RuJBzigbee~$\mu$J/B}) favour $w{=}4$ (Fig.~\ref{S-fig:crossover}). With a SHA-256 four to five times faster (1{,}000 cycles per block), 802.15.4 on the nRF52840 flips to $w{=}8$; no other radio changes (Table~\ref{S-tab:s-breakeven}). The operator's parameter should therefore be chosen per deployment.
+
+\emph{Revocation is cheap.} With the skipping verifier, the non-revocation proof costs \res{\RnonrevBlocks} SHA-256 blocks (\res{\RnonrevMs~ms} on the STM32F407); a verifier that hashed all $D=256$ levels would need 1{,}024. Both proofs together (\res{\RproofsBlocks} blocks, \res{\RproofsMs~ms}) cost less than verifying one Ed25519 cosignature (\res{\RschMsEd~ms}).
+
+For scale, a 100~kB firmware image alone needs about \res{\RimageFramesSFtwelve} SF12 frames, so the complete ML-DSA-44-witnessed check adds about \res{\RchkOverImagePct\%} to an update that ships an image. Checkpoint refreshes without an image, however, pay the full cost (below). Two caveats apply. The NB-IoT figures count only downlink airtime at 60~mA; Martinez et al.~\cite{martinez2019nbiot} measured hundreds of mJ per message once attach and paging are included, so our NB-IoT values are lower bounds. All radio figures assume no retransmissions.
+
+\paragraph{Steady-state freshness budget}
+A device refuses updates once its view is older than $\Delta_{\max}$, so even an idle fleet must deliver $k$ fresh cosignatures to every device; we assume a refresh every $\Delta_{\max}/2$, as margin for delivery and loss. A refresh of an idle log's checkpoint carries only the $k$ re-cosignatures (\res{\RfbFramesDRzero} frames at DR0 with ML-DSA-44). Stateful witnesses re-serve their cosignature, so an idle log needs one heartbeat epoch per refresh, which devices adopt; we therefore price LMS witnesses with the adoption bundle, and at $\Delta_{\max}=7$~d an $h{=}10$ witness key lasts \res{\RfbLmsKeyYearsSeven} years. Table~\ref{tab:fresh} gives, per radio, receive class and witness scheme, the smallest $\Delta_{\max}$ from 1~h to 90~d that one gateway can serve to 1{,}000 devices within $\Delta_{\max}/2$, with the refresh traffic taking at most 20\% of the gateway's RX2 duty-cycle budget so that acknowledgements, MAC commands, joins and updates keep the rest, and that costs at most 10\% of a 1{,}000-mAh battery per decade (receive energy modelled on the radio constants above; Class~A and C rounds simulated as in \S\ref{sec:rq2}). With ML-DSA-44 witnesses at DR0, Class~A unicast needs \res{\RfbRoundDRzeroD~days} of gateway time per round and Class~C costs \res{\RfbEDRzeroC~J} per refresh, so only an on-demand Class~B session per refresh qualifies: \res{\RfbEDRzeroBod~J} per refresh including a worst-case beacon search, a \res{\RfbRoundDRzeroBodH}-h round dominated by the unicast session setup, and a 90-day bound for \res{\RfbPctDRzeroBodNinety\%} of the battery per decade. Class~A at DR0 qualifies only with at most \res{\RfbDRzeroADevMax} devices per gateway (Table~\ref{S-tab:s-freshdev}). At DR3 and DR5, Class~A supports \res{\RfbRecDRthreeAThousand} and \res{\RfbRecDRfiveAThousand} with 1{,}000 devices per gateway (\res{\RfbOccDRthreeA\%} and \res{\RfbOccDRfiveA\%} occupancy) and \res{\RfbRecDRthreeAThree} and \res{\RfbRecDRfiveAThree} with 300: occupancy, not energy, sets these bounds. A multicast adoption needs one consistency proof per distinct trusted checkpoint in the group (supplement~\S\ref{S-sec:catchup}). A standing Class~B group serves the cell fastest but costs at least \res{\RfbClassBMinPct\%} of the battery per decade in beacon tracking alone. Batching clockless freshness (\S\ref{sec:discussion}) saves gateway airtime, not device energy: the shared signatures still reach each device by multicast, \res{\RfbBatchDRzeroCJ~J} per check by Class~C at DR0. \emph{Recommendation:} at DR0, use on-demand Class~B sessions with $\Delta_{\max}$ near 90~d, cells of at most \res{\RfbDRzeroADevMax} devices per gateway, or a higher data rate. Smaller witness signatures shorten the rounds, but our Falcon-512 is a size-accurate stand-in for FN-DSA, which C2SP cosignatures do not define, and LMS witnesses need a key per log and heartbeat epochs. At DR3 use about \res{\RfbRecDRthreeAThousand} (Class~A) or \res{\RfbRecDRthreeBod} (on-demand Class~B); at DR5, about \res{\RfbRecDRfiveAThousand}; on NB-IoT, about 7~d; on 802.15.4 and BLE, hours.
+
+\begin{table}[t]
+\centering
+\caption{Recommended $\Delta_{\max}$ and the battery share it costs per decade (modelled; $k{=}4$, 1{,}000 devices per gateway, 1{,}000~mAh, refresh traffic at most 20\% of the gateway's RX2 duty-cycle budget). A: Class~A piggybacked unicast; B-od: on-demand Class~B session; C: Class~C session. --: no $\Delta_{\max}\le90$~d qualifies}
+\label{tab:fresh}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Radio, class & Ed25519 & ML-DSA-44 & Falcon-512$^\dagger$ & LMS $w{=}8$ \\
+\midrule
+\Mtabfresh
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{\columnwidth}{\scriptsize $^\ast$Receive airtime only; no cell or duty-cycle limit modelled. $^\dagger$size-accurate stand-in for FN-DSA. LMS priced with the adoption bundle (heartbeat epoch). Standing Class~B, other cell sizes and full results: Tables~\ref{S-tab:s-freshbudget} and~\ref{S-tab:s-freshdev}.}
+\end{table}
+
+\paragraph{Sensitivity to $k$, $n$, $s$ and $D$}
+Table~\ref{S-tab:s-quorum} and Fig.~\ref{S-fig:amortisation} vary one parameter at a time around the defaults. Per-signature and checkpoint sizes come from the prototype; proof sizes and hash counts are measured on real trees.
+
+\emph{The quorum trades device cost for availability.} Tolerating $f$ Byzantine witnesses requires $k > (n+f)/2$ (Theorem~\ref{thm:noneq}), and tolerating $u$ unreachable witnesses requires $k \le n-u$, or $k \le n-f-u$ if the Byzantine witnesses also withhold their cosignatures. With $k=4$ of $n=5$, two withholding Byzantine witnesses halt adoption: safety holds, but liveness does not. Table~\ref{S-tab:s-quorum} gives both tolerances, and how many Byzantine witnesses can be tolerated when they also withhold. Each additional cosignature costs a device \res{\RqCosigBytesEd~B} with Ed25519, but \res{\RqCosigBytesMldsaA~B} and \res{\RqCosigMsMldsaA~ms} with ML-DSA-44. Growing the witness set from five to seven at the same $f{=}2$ tolerates one more unreachable witness, at \res{\RqSevenAdoptKB~kB} per adoption and \res{\RqSevenKeysKB~kB} of extra witness keys in device storage. At fixed $n$, raising $k$ is the only way to tolerate more Byzantine witnesses: each additional cosignature raises the tolerated $f$ by two, costs one more PQ signature per adoption, and gives up one unreachable witness.
+
+\emph{Log size hardly matters.} An inclusion proof grows from \res{\RinclBytesSten~B} at $s{=}2^{10}$ to \res{\RinclBytesSthirtytwo~B} at $s{=}2^{32}$, and its verification from \res{\RinclMsSten} to \res{\RinclMsSthirtytwo~ms} on the Cortex-M4. We measured sizes and SHA-256 block counts on real logs up to $2^{16}$ entries; they match $32\lceil\log_2 s\rceil$ bytes and $2\lceil\log_2 s\rceil{+}1$ blocks exactly, which we use beyond that. The worst-case consistency proof never exceeded $\lceil \log_2 s\rceil{+}1$ hashes in any sampled pair. Log growth is thus negligible next to the PQ signatures.
+
+\emph{Revocation cost depends on $R$, not on $D$.} With the skipping verifier, non-revocation costs a mean of about \res{\RrevBlocksKilo} SHA-256 blocks (\res{\RrevMsKilo~ms}) for $R{=}1{,}000$ revoked entries and \res{\RrevBlocksTenKilo} blocks (\res{\RrevMsTenKilo~ms}) for $R{=}10{,}000$, for every depth $D \in \{64, 128, 192, 256\}$; $2\log_2 R$ predicts 20 and 27. Proofs grow by one byte per 8 levels of bitmap: \res{\RrevProofKilo~B} for $R{=}1{,}000$ and \res{\RrevProofTenKilo~B} for $R{=}10{,}000$. The verifier stores $32D$ bytes of default hashes (8~KiB at $D{=}256$). Keys truncated to $D$ bits resist quantum second-preimage search only up to $2^{D/2}$, and collisions, at $2^{D/3}$, only matter to a party that chooses both colliding manifests, that is, the vendor itself. Since $D$ no longer costs time, we keep $D{=}256$.
+
+\emph{Amortisation.} One adoption pays for any number $M$ of inclusion and non-revocation checks against the same checkpoint, for example the components of a multi-image update or the devices a gateway checks for. With ML-DSA-44 witnesses, adoption accounts for half of the bytes until $M \approx$ \res{\RamHalfBytes} and half of the CPU time until $M \approx$ \res{\RamHalfMs}, because the hash-only proofs are now cheap. At $M{=}100$ a check costs \res{\RamHundredBytes~B} and \res{\RamHundredMs~ms}, close to the hash-only floor of \res{\RproofsBytes~B} and \res{\RproofsMs~ms} (Fig.~\ref{S-fig:amortisation}).
+
+\begin{table*}[t]
+\centering
+\caption{Cost of one update check (modelled; adopt checkpoint + inclusion + non-revocation; $s{=}2^{20}$, $k{=}4$, $D{=}256$, operator: log-indexed LMS $w{=}8$). Radio energy is receive-only (Class~A, piggybacked on application uplinks; SX1262 only, with the host MCU asleep: an awake nRF52840 at 3.3~mA and 3~V would add about 65\%); BLE energies are airtime-based lower bounds. NB-IoT, IEEE~802.15.4 and delivery times are in Table~\ref{S-tab:s-energy-more}. The log entry carries an ML-DSA-44 vendor signature.}
+\label{tab:energy}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lr rrr rr r rr@{}}
+\toprule
+& & \multicolumn{3}{c}{LoRaWAN SF12 (DR0)} & \multicolumn{2}{c}{LoRaWAN SF7 (DR5)} & BLE 1M & \multicolumn{2}{c}{CPU} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){9-10}
+Witness scheme & Bytes & Frames & Air (s) & E (J) & Frames & E (mJ) & E (mJ) & nRF52840 (mJ) & STM32F407 (ms) \\
+\midrule
+\Mtabenergy
+\bottomrule
+\multicolumn{10}{@{}l}{\scriptsize $^\dagger$size-accurate stand-in. Currents: SX1262 RX 4.6~mA at 3.3~V~\cite{sx1262ds}; nRF52840 radio 6.26~mA and CPU 3.3~mA at 3~V~\cite{nrf52840ps}; STM32F407 40~mA at 3.3~V~\cite{stm32f407ds}.}
+\end{tabular}}
+\end{table*}
+
+\subsection{RQ4: Agreement Among Gateways}
+\label{sec:rq4}
+\emph{Finding: Raft plus one PQ cosigning round suffices among gateways; a Byzantine-tolerant consensus round moves 1.6--2.8$\times$ more bytes to the same end state and gives devices nothing they verify.}
+
+We simulated the normal case of Raft, PBFT, MAC-PBFT, basic (non-pipelined) HotStuff and the witness round among $n\in\{4,7,10,13\}$ gateways with real signatures, 25~ms delays and 1--100~Mbit/s uplinks; view changes are not modelled, so these are normal-case costs. The gateways replicate the log; the witnesses are separate parties, and the cosigning round runs between the log and them. For a like-for-like end state, a transferable certificate at every gateway, Raft plus cosigning plus shipping the \res{\RgwCosCertKB}-kB certificate to the other gateways moves \res{\RgwRaftCosDistKB~kB} per checkpoint at $n=13$ with ML-DSA-44, against \res{\RgwPbftKB~kB} for PBFT (\res{\RgwPbftAllRatio$\times$}), \res{\RgwMacKB~kB} for MAC-PBFT (\res{\RgwMacAllRatio$\times$}) and \res{\RgwHsKB~kB} for basic HotStuff (\res{\RgwHsAllRatio$\times$}), whose leader forwards unaggregated PQ quorum certificates. With the certificate at one node, collector MAC-PBFT moves \res{\RgwCollRaftCosRatio$\times$} the bytes of Raft plus cosigning; at $n=4$ it moves fewer than cosigning alone (\res{\RgwCollKBnFour} against \res{\RgwCosKBnFour~kB}). At one checkpoint per minute every option stays under 1\% of thirteen 1-Mbit/s uplinks, so the choice rests on the trust model and operations, not bandwidth. Every protocol was safe with up to its design tolerance and unsafe beyond it, for every split of the honest nodes, including uneven ones (\res{\RsplitConfigs} split configurations, \res{\RsplitRuns} runs; Tables~\ref{S-tab:s-safety} and~\ref{S-tab:s-splits}, which also report runs in which no honest node decided). Confidence intervals reflect network jitter; drawing CPU times from measured samples changed no ranking. Per-protocol results and figures are in the supplement (\S\ref{S-sec:gateway-detail}).
+
+\subsection{Baselines and Complexity}
+\label{sec:baselines}
+\emph{On-chain cost.} We deployed a firmware registry (B3) and a root-anchoring contract on a local Ethereum devnet (Anvil~1.10.1, default hardfork Bpo1) and read the gas of each transaction from its receipt. Registering a release, as a manifest hash with a rollback guard, costs \res{\RgasRegister} gas (\res{\RgasRegisterFirst} for the first release of a device class). Publishing the vendor's signature on-chain with it, so that the chain records what devices verify, raises this to \res{\RgasPublishEd} gas with Ed25519, \res{\RgasPublishMldsaA} with ML-DSA-44 and \res{\RgasPublishSlh} with SLH-DSA-128s (both PQ figures sit at the EIP-7623 calldata floor). A PQ signature thus more than doubles the cost of each release. Anchoring a \sysname{} checkpoint instead costs \res{\RgasAnchor} gas per epoch, however many releases the epoch contains, or \res{$\RgasAnchorHourYear$} gas a year at one epoch per hour (\res{$\RgasAnchorMinuteYear$} at one per minute), against \res{$\RgasWeeklyYear$} gas a year for weekly releases registered with an ML-DSA-44 signature: anchoring is cheaper only when releases outnumber anchors. Anchoring adds a public timestamp to the log, but it is optional: \sysname{}'s guarantees come from the witnesses.
+
+\emph{Catch-up after being offline.} A \sysname{} device that wakes after any period adopts one checkpoint, plus the announcing checkpoint of each operator-key rotation it missed (\res{\RrotExtraKB~kB}, \S\ref{sec:c2}): \res{\RcatchLogEd~B} with Ed25519 witnesses and \res{\RcatchLogMldsa~B} with ML-DSA-44, using the worst-case consistency proof of \res{\RconsWorstBytes~B} ($\lceil\log_2 s\rceil{+}1$ hashes, \S\ref{sec:c4}). A B2 light client must download every block header since its last sync, because each header's signature is checked against the validator set. Our PoA headers are \res{\RpoaHeaderEd~B} with Ed25519 validators and \res{\RpoaHeaderMldsa~B} with ML-DSA-44. With one block per minute, a device offline for one day downloads \res{\RpoaDayKBEd~kB} (Ed25519) or \res{\RpoaDayMBMldsa~MB} (ML-DSA-44), and after 30~days \res{\RpoaMonthMBEd~MB} or \res{\RpoaMonthMBMldsa~MB}. Chains with BFT finality avoid this. A skipping light client in the style of Tendermint~\cite{tendermint_lcspec} verifies only the newest header and its commit, signed by more than two thirds of the validators; at \sysname{}'s fault tolerance ($N{=}7$, $q{=}5$, $f{=}2$; B4) this costs \res{\RbftSkipFtwoEd~B} (Ed25519) or \res{\RbftSkipFtwoMldsa~B} (ML-DSA-44), whatever the gap, slightly more than a \sysname{} catch-up (\res{\RcatchLogMldsa~B}); with five validators ($f{=}1$) it costs \res{\RbftSkipMldsa~B}. At equal outage tolerance as well ($n{=}7$, $k{=}5$), a \sysname{} catch-up costs \res{\RcatchLogMldsaKfive~B}: the two differ only by the operator signature and the consistency proof. Validator-set changes add intermediate headers. Constant catch-up is therefore an advantage only over per-header light clients such as our B2 client and longest-chain clients; a PoA client that trusts Clique's signer-recency rule under synchrony could skip headers too; against a BFT chain, the log's advantages are that witnesses need no consensus among themselves and that its PQ security does not depend on the chain's migration (A6, A9). Ethereum's committee-based light client is compared in supplement~\S\ref{S-sec:catchup}.
+
+\emph{Complexity and trust.} Table~\ref{tab:complexity} compares what each design needs. \sysname{} adds about \res{\RlocPqftOverBone} lines over the centralised registry, for log-indexed LMS, witnesses, W6, logged key rotation, vendor-signed witness-set and threshold changes, origin succession, inclusion promises and the cosigning of compliance-proof roots, and a set of witness operators; because B1 is counted with the whole log modules it shares with \sysname{}, this difference is a lower bound. B2 needs less code than B1, but our minimal chain omits block propagation, validator-set changes and fork choice beyond the light-client rule, so its count is a lower bound. B3 needs only \res{\RlocBthree} lines of Solidity but relies on an external network and its client software, which we did not count.
+
+\begin{table}[t]
+\centering
+\caption{Code, services and trust per design. Lines exclude comments, docstrings and blank lines, and include the shared hashing, Merkle, signature and firmware modules.}
+\label{tab:complexity}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrllll@{}}
+\toprule
+Design & LoC & Services & Safe if & Live if & PQ \\
+\midrule
+\sysname{} & \RlocPqft & operator, $n$ witnesses & $f < 2k{-}n$ & $\le n{-}k$ withhold & yes \\
+B1 & \RlocBone & operator & operator honest & operator up & per key \\
+B2 & \RlocBtwo$^\ast$ & $N$ validators & $f \le \lfloor N/2 \rfloor^\ddagger$ & $\le N{-}\lfloor N/2\rfloor{-}1$ withhold & B2-PQ only \\
+B3 & \RlocBthree$^\S$ & Ethereum (external) & Ethereum honest & Ethereum live & manifests \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{\columnwidth}{\scriptsize $f$: misbehaving witnesses or validators. $^\ast$Lower bound: no block propagation, validator-set changes or general fork choice. $^\ddagger$Synchronous network and our two-confirmation light-client rule. $^\S$Solidity; client software not counted.}
+\end{table}
+
+% ======================================================================
+% DISCUSSION
+% ======================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+\textbf{Decision guide.} Table~\ref{tab:decision} summarises when each design fits, on the criteria we measured. Choose a witnessed log when devices are constrained, the fleet's vendor or operator can recruit independent witnesses, and detected censorship is acceptable, for example because the vendor monitors its own promises. Choose a PQ BFT chain when censorship or withholding must be \emph{prevented} or mutually distrustful parties must settle, and the operators can run consensus; its skipping light client costs devices about as much as \sysname{}. Avoid PoA light clients that check every header: their catch-up grows with time offline. Anchoring \sysname{}'s checkpoints in a public chain~\cite{catena} adds a public timestamp at \res{\RgasAnchor} gas per epoch (\S\ref{sec:baselines}) and is optional.
+
+\begin{table}[t]
+\centering
+\caption{Decision guide (from the measured, modelled and reasoned results)}
+\label{tab:decision}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Criterion & Witnessed log (\sysname{}) & PQ BFT chain (B4) & PQ PoA chain (B2-PQ) \\
+\midrule
+Censorship, withholding & detected & prevented & prevented \\
+Liveness & $\le n{-}k$ withhold & $<N/3$ withhold & $\le N{-}\lfloor N/2\rfloor{-}1$ \\
+Device bytes per check & \res{\RbthreePqftMlCheckKB~kB} & $\approx$ same & per header \\
+Catch-up, 30 days offline & \res{\RcatchLogMldsa~B} & \res{\RbftSkipFtwoMldsa~B} & \res{\RpoaMonthMBMldsa~MB} \\
+Agreement & none among witnesses & BFT consensus & PoA sealing \\
+Stateful keys & operator (optional) & none & none \\
+PQ dependence & own keys & own keys & own keys \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Witness operators and interoperability.} A realistic quorum for a fleet is five witnesses run by different organisations: the vendor, the fleet operator or customer, an independent auditor or certification body, a national CERT or regulator, and one member of a public witness network; $k{=}4$ then tolerates two misbehaving and one unreachable witness. Witnesses run by the vendor and its contractors do not satisfy $f<2k-n$ in spirit. Unmodified C2SP witnesses check consistency by tree size and refuse a second root for a size they cosigned~\cite{c2sp_cosignature}. With ML-DSA-44 cosignatures this gives P1, P2, the history clause of P3, the manifest clause of P4, and these after Q-day (part of P7). It does not give the epoch clause of P3 or the checkpoint clause of P4, which need W3 and W4, nor Lemmas~\ref{lem:reuse} and~\ref{lem:confine}, which need W2 and W4, nor P5, which needs W6. Moreover, C2SP's ML-DSA-44 checkpoint cosignature signs only origin, size and root, not extension lines, so it does not bind our epoch and revocation-root lines at all; our $M_W$ binds $\mathrm{enc}(C)$ whole, as C2SP's Ed25519 cosignature binds extension lines. Since W2 and W4 are a few comparisons on the checkpoint's extension lines, we see them as a candidate C2SP extension; W6 is heavier, because witnesses must read the new entries (\S\ref{sec:revocation}). Indexing one-time keys by tree size would let unmodified witnesses enforce uniqueness, but would consume a key per entry. A witness needs durable state: its last cosigned checkpoint (with its cosignature, if its key is stateful), a compact range for W6, and its evidence; a witness restored from a stale backup counts as faulty. Split views are \emph{prevented} for devices; their \emph{detection} is opportunistic, when a conflicting checkpoint reaches an honest witness or monitor, unless gateways forward sub-quorum checkpoints to monitors.
+
+\textbf{What \sysname{} does not provide.} Compared with a ledger whose validators use PQ keys, \sysname{} does not provide (i) prevention of censorship by the log operator, which it only detects (A7, A10); (ii) validation of entries beyond the revocation root, since witnesses check consistency, not content; (iii) liveness against a Byzantine operator or against more than $n-k$ withholding witnesses (A12); (iv) settlement between mutually distrustful parties; (v) protection of a stateful vendor key (\S\ref{sec:c2}); and (vi) flexible migration: a device accepts one logged commitment, recovery from a wrong one is out of band, and a frozen device installs no patch until the anchors arrive. Inclusion promises make selective censorship detectable only for entries that were submitted and promised; they are signed with a stateless ML-DSA-44 key (2{,}420~B per promise), and their privacy argument assumes the vendor is the sole submitter, which receives and audits its own promises.
+
+\textbf{Clocks.} Without a trusted clock, timestamps cannot keep a device from being held on an old view, although it still never installs a forked, rolled-back or revoked image. Such a device uses challenge-response freshness, as Uptane's time server signs device nonces~\cite{uptane}: it sends an unpredictable 16-B nonce $N$, a PRF of a device secret and a monotonic counter, and each witness signs $(C_w,N)$ with a stateless key under rule \textbf{W11}: it answers only with its latest cosigned checkpoint $C_w$. The device accepts its view only with $k$ such signatures over one checkpoint, its own or a newer one it adopts first; a response that names another checkpoint does not count. With $f<2k-n$, no checkpoint newer than the device's view had $k$ cosignatures when the device drew $N$, since an honest witness in both quorums would have answered with an older checkpoint than its latest, violating W11. Executed variants of A7 (checkpoint withheld, two Byzantine signatures over the old checkpoint, replays) were detected; three Byzantine witnesses froze the device. A check costs \res{\RfreshBytes~B} and \res{\RfreshMs~ms}, like a time-based refresh; batching 1{,}000 nonces in a Merkle tree cuts gateway airtime at DR0 \res{\RfreshAirtimeRatio}-fold but not device energy (\S\ref{sec:eval}, Table~\ref{S-tab:s-fresh}).
+
+\textbf{Hash-chain heartbeats.} For an idle log, NOVOMODO-style hash chains~\cite{micali2002novomodo} could replace the $k$ re-cosignatures of a refresh by $k$ 32-B chain values, about 3 frames at DR0 instead of \res{\RfbFramesDRzero}; supplement~\S\ref{S-sec:catchup} sketches the construction and its limits. We have not implemented it, so Table~\ref{tab:fresh} excludes it, but it is the most promising way around the DR0 freshness constraint.
+
+\textbf{Key budget.} Log-indexed LMS turns key lifetime into a function of the checkpoint cadence (\S\ref{sec:c2}): $h{=}20$ costs devices only \res{\RlmsSigBytesPerLevel~B} and \res{\RlmsBlocksPerLevel} hash blocks per extra level but costs the operator \res{$\RlmsKeygenHashesHtwenty$} hash calls of key generation ($w{=}4$). A stateful witness key covers $2^h$ epochs from $e_{0,w}$, and with one heartbeat per refresh it lasts $2^h\Delta_{\max}/2$, for example \res{\RfbLmsKeyYearsSeven} years at $h{=}10$ and $\Delta_{\max}=7$~d; it must be rotated by a policy entry before then. Rotation reuses the C3 mechanism, and our tests execute it, including for a device offline across it.
+
+\textbf{Migration planning.} Vendors should measure the tail of their fleet's contact distribution now; for LPWAN fleets, send a signed commitment early and plan the multicast that delivers the anchors; and ship new devices with PQ witness keys provisioned, so that their migration shrinks to adopting $C^\star$. Where a trustworthy clock exists, a provisioned freeze date removes the dependence on delivery before Q-day.
+
+\textbf{Patch compliance.} The log also supports zero-knowledge patch-compliance proofs (supplement, \S\ref{S-sec:zk}): a gateway proves that an enrolled device runs a logged, unrevoked manifest of at least a minimum version, without revealing the device, using Groth16 over Poseidon trees whose roots witnesses recompute from the log and sign. This extension is classical. Its unbound variant needs no device change if Groth16 is replaced before Q-day; its device-bound variant relies on device EdDSA keys over Baby Jubjub, so replacing it does need a device update.
+
+\textbf{Threats to validity.} \emph{Internal.} Falcon-512 and SLH-DSA are size-accurate stand-ins, so their device outcomes rest on published costs; A6 holds by construction for PQ keys, since we model the quantum adversary by giving it every classical secret key; B3 and B4 are reasoned. \emph{Construct.} No device figure was measured on hardware: they combine exact byte and hash counts with published Cortex-M4 measurements and datasheet radio parameters, and miss memory pressure, wait states, retransmissions and MAC behaviour. Radio energies scale linearly with the datasheet currents, CPU times with the cycles per SHA-256 block (Table~\ref{S-tab:s-breakeven}), and delivery times inversely with the gateway duty cycle; a one-at-a-time sweep of the driving constants (Fig.~\ref{S-fig:tornado}) changes no ordering in this paper. \emph{External.} Contact distributions, network delays and bandwidths are scenario parameters; LoRaWAN results for several gateways and data-rate mixes rest on a geometric coverage model, ignore uplink collisions and half-duplex gateways (Table~\ref{S-tab:s-gateways}), and are specific to EU868, whose 10\% RX2 duty cycle bounds unicast delivery; the setup-dominated multicast times and the dominance of the receive class carry over to other regions. The gateway simulation uses a desktop CPU, a lossless network and only the normal case of each protocol.
+
+% ======================================================================
+% CONCLUSION
+% ======================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+We asked whether IoT fleets can keep blockchain guarantees for firmware updates, against quantum adversaries, without a blockchain. \sysname{} composes a hash-based Merkle log, post-quantum witness cosigning and witness-checked sparse-Merkle revocation. Log-indexed stateful signatures make a reuse of the operator's signer state an equivocation that witnesses refuse and record, and confine the forgeries it enables to one epoch, unless the reuse happens while that epoch is still open, when one forged checkpoint can race the honest one and leaves evidence. Our evaluation supports four conclusions.
+\begin{itemize}
+\item \textbf{Properties (RQ1).} Against a malicious operator colluding with up to two of five witnesses, \sysname{} prevented eight of the twelve attacks and detected the other four, A4, A7, A10 and A12 (eleven executed against it, one holding by construction; B3 and B4 reasoned). The prevented ones include a quantum forgery of all classical keys, a one-time-key forgery after a restored stale LMS key, and the removal or omission of a revocation; withholding witnesses cost it liveness, which devices detect. A PoA chain with Ed25519 validators lost the properties that rest on validator signatures to the quantum forger unless it re-anchored; with PQ validators, or as a BFT chain at equal fault tolerance, a ledger additionally prevents the censorship and withholding that \sysname{} only detects.
+\item \textbf{Migration (RQ2).} One PQ-cosigned checkpoint keeps the whole Ed25519-signed history verifiable for auditors, provided the operator and vendor keys migrate with it; the vendor-key migration also makes old classical manifests uninstallable. The binding constraint is delivery before Q-day. A logged commitment (\res{\RcommitBytes}~B with its inclusion proof) reaches a 1{,}000-device LoRaWAN cell at DR0 in \res{\RcommitMcH~h} by multicast (\res{\RcommitLastH~h} by unicast), but devices then stay frozen until the anchors arrive: \res{\RfrozOneMaxDRzero~h} if the same session broadcasts them, months if they are streamed by unicast. The tail of the contact distribution, not its mean, sets the lead time.
+\item \textbf{Device cost (RQ3, modelled).} An update check with four ML-DSA-44 witnesses costs \res{\RbthreePqftMlCheckKB~kB} and \res{\RchkMsExpMldsaA~ms} of Cortex-M4 verification, \res{\RchkMsMaxMldsaA~ms} in the worst case, most of it for the LMS operator signature. On LPWANs the radio dominates, and freshness decides feasibility: at DR0, 1{,}000 ML-DSA-44-witnessed devices per gateway stay fresh only with on-demand Class~B sessions (a 90-day bound for \res{\RfbPctDRzeroBodNinety\%} of a battery per decade), because Class~A unicast would occupy the gateway for \res{\RfbRoundDRzeroD~days} per round; at DR3 and DR5, Class~A supports \res{\RfbRecDRthreeAThousand} and \res{\RfbRecDRfiveAThousand} within a fifth of the gateway's downlink budget.
+\item \textbf{Gateways (RQ4).} Raft plus one PQ cosigning round suffices; a BFT consensus round moves 1.6--2.8$\times$ more bytes to the same end state at $n=13$ (less at $n=4$) and gives devices nothing to verify. Byzantine-tolerant availability of the signer itself needs threshold signing.
+\end{itemize}
+\sysname{} needs no ledger nodes, offers catch-up that is constant between key rotations, and keeps its post-quantum security independent of any chain's migration; its main concession is that censorship is detected rather than prevented. Future work includes hardware measurements (verification, energy and memory on Cortex-M4 boards with real radios; coverage and collisions in a deployed LoRaWAN cell), a W2/W4/W6 extension of the C2SP witness protocol, and threshold witnessing.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

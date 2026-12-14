@@ -1,0 +1,486 @@
+theory PQFT_Checkpoint_Witnessing
+begin
+
+/*
+ * Mechanised model of the core security argument of the paper:
+ *   Section III-C  checkpoints and witness rules W1-W4 (Algorithm 1),
+ *                  and W5 in the APPEND variant;
+ *   Section III-D  log-indexed LMS (one-time key index = epoch offset);
+ *   Section III-F  device adoption (Algorithm 3: operator index check and
+ *                  k cosignatures from distinct trusted witnesses);
+ *   Section III-J  Lemma 1 (reuse implies equivocation), Lemma 2 (damage
+ *                  confinement), Theorem 1 (non-equivocation).
+ *
+ * Concrete instance: n = 5 witnesses w1..w5, threshold k = 4, at most f = 2
+ * corrupted witnesses (f < 2k - n = 3).
+ *
+ * Preprocessor flags (tamarin-prover -D=FLAG):
+ *   F3      allow f = 3 corrupted witnesses (negative sanity check: the
+ *           hypothesis f < 2k - n of Theorem 1 is violated).
+ *   APPEND  additionally model W5 (append-only) with abstract histories and
+ *           prove the different-epoch (fork) part of Theorem 1.
+ *
+ * Abstractions (see README.md): perfect (symbolic) signatures; abstract
+ * hashes, Merkle roots and consistency proofs; no time or freshness; no
+ * revocation root (W6 omitted); fixed n, k, f; one origin and one operator
+ * key with e0 = 0 (no key rotation), so the W2 check is idx = e; epochs are
+ * unbounded natural numbers.
+ */
+
+builtins: signing, natural-numbers
+
+// LMS signature lms(m, q, x) on message m at the public one-time-key index q
+// under secret key x.  No equations: the only ways to obtain lms(m, q, x)
+// are to know x (operator fully corrupted), to receive it from the operator,
+// or to use the reuse oracle for index q (rule Op_Forge_At_Reused_Index).
+functions: lms/3
+
+#ifdef APPEND
+// Abstract log history: app(h, x) is history h extended by a batch x.
+functions: app/2
+#endif
+
+/* ------------------------------------------------------------------------ */
+/* Restrictions                                                             */
+/* ------------------------------------------------------------------------ */
+
+restriction setup_once:
+  "All #i #j. Setup() @ #i & Setup() @ #j ==> #i = #j"
+
+// strict order on epochs (for natural numbers, x << y iff x < y)
+restriction less:
+  "All x y #i. Less(x, y) @ #i ==> x << y"
+
+restriction neq:
+  "All x y #i. Neq(x, y) @ #i ==> not (x = y)"
+
+#ifdef F3
+// Negative sanity check: up to three distinct corrupted witnesses.
+restriction at_most_three_corrupted:
+  "All a b c d #i #j #k #l.
+     CorruptW(a) @ #i & CorruptW(b) @ #j & CorruptW(c) @ #k & CorruptW(d) @ #l
+     ==> a = b | a = c | a = d | b = c | b = d | c = d"
+#else
+// f = 2: at most two distinct corrupted witnesses (static or dynamic).
+restriction at_most_two_corrupted:
+  "All a b c #i #j #k.
+     CorruptW(a) @ #i & CorruptW(b) @ #j & CorruptW(c) @ #k
+     ==> a = b | a = c | b = c"
+#endif
+
+/* ------------------------------------------------------------------------ */
+/* Setup: five witness keys and one log-indexed LMS operator key            */
+/* ------------------------------------------------------------------------ */
+
+// Witnesses are fresh names ~w1..~w5 (public once output) with keys ~k1..~k5;
+// devices are provisioned with the witness set !WitSet (all five public keys).
+// Witness state WSt(~w, e_w [, h_w]) is keyed by the fresh witness name, so
+// Tamarin detects it as an injective fact (one instance per witness at any
+// time).  e_w = %1 means "nothing cosigned yet";
+// checkpoint epochs are >= %1 %+ %1 when cosigned.  With APPEND, h_w is the
+// history of the last cosigned checkpoint, initially the empty log 'h0'.
+#ifdef APPEND
+rule Setup:
+  [ Fr(~w1), Fr(~w2), Fr(~w3), Fr(~w4), Fr(~w5),
+    Fr(~k1), Fr(~k2), Fr(~k3), Fr(~k4), Fr(~k5), Fr(~xL) ]
+  --[ Setup() ]->
+  [ !WitSk(~w1, ~k1), !WitSk(~w2, ~k2), !WitSk(~w3, ~k3),
+    !WitSk(~w4, ~k4), !WitSk(~w5, ~k5),
+    !WitSet(pk(~k1), pk(~k2), pk(~k3), pk(~k4), pk(~k5)),
+    WSt(~w1, %1, 'h0'), WSt(~w2, %1, 'h0'), WSt(~w3, %1, 'h0'),
+    WSt(~w4, %1, 'h0'), WSt(~w5, %1, 'h0'),
+    !OpKey(~xL), !OpPk(pk(~xL)),
+    Out(<~w1, ~w2, ~w3, ~w4, ~w5,
+         pk(~k1), pk(~k2), pk(~k3), pk(~k4), pk(~k5), pk(~xL)>) ]
+#else
+rule Setup:
+  [ Fr(~w1), Fr(~w2), Fr(~w3), Fr(~w4), Fr(~w5),
+    Fr(~k1), Fr(~k2), Fr(~k3), Fr(~k4), Fr(~k5), Fr(~xL) ]
+  --[ Setup() ]->
+  [ !WitSk(~w1, ~k1), !WitSk(~w2, ~k2), !WitSk(~w3, ~k3),
+    !WitSk(~w4, ~k4), !WitSk(~w5, ~k5),
+    !WitSet(pk(~k1), pk(~k2), pk(~k3), pk(~k4), pk(~k5)),
+    WSt(~w1, %1), WSt(~w2, %1), WSt(~w3, %1), WSt(~w4, %1), WSt(~w5, %1),
+    !OpKey(~xL), !OpPk(pk(~xL)),
+    Out(<~w1, ~w2, ~w3, ~w4, ~w5,
+         pk(~k1), pk(~k2), pk(~k3), pk(~k4), pk(~k5), pk(~xL)>) ]
+#endif
+
+/* ------------------------------------------------------------------------ */
+/* Operator                                                                 */
+/* ------------------------------------------------------------------------ */
+
+// Checkpoint C = <'log', s, r, e>: origin, size, root, epoch (with APPEND the
+// root position holds the abstract history it commits to).  The operator
+// message is M_L(C) = <'checkpoint', C>; the tuple encoding is injective.
+
+// The operator signs, at index q = e (e0 = 0), any checkpoint of epoch e that
+// the adversary asks for.  The rule keeps no signer state, so the operator
+// may sign several different checkpoints at one index: this models loss of
+// signer state (backup restore, cloning, crash between signing and
+// persisting), i.e. one-time-key reuse, as often as the adversary likes.
+rule Op_Sign:
+  let C = <'log', s, r, %e>
+      M = <'checkpoint', C>
+  in
+  [ !OpKey(xL), In(<s, r, %e>) ]
+  --[ OpSign(%e, M) ]->
+  [ !OpSigned(%e, M), Out(<C, %e, lms(M, %e, xL)>) ]
+
+// Reuse of a one-time key: once index q has signed two different messages,
+// the adversary obtains a forging oracle for index q, and for index q only.
+rule Op_Reuse:
+  [ !OpSigned(%q, m1), !OpSigned(%q, m2) ]
+  --[ Neq(m1, m2), Reused(%q) ]->
+  [ !ReusedIdx(%q) ]
+
+rule Op_Forge_At_Reused_Index:
+  [ !ReusedIdx(%q), !OpKey(xL), In(m) ]
+  --[ Forged(%q, m) ]->
+  [ Out(lms(m, %q, xL)) ]
+
+// Fully malicious operator: the whole LMS secret key is revealed.
+rule Op_Corrupt:
+  [ !OpKey(xL) ]
+  --[ OpCorrupt() ]->
+  [ Out(xL) ]
+
+/* ------------------------------------------------------------------------ */
+/* Witnesses (Algorithm 1)                                                  */
+/* ------------------------------------------------------------------------ */
+
+// Static or dynamic corruption of a witness: its signing key is revealed at
+// any point of the run.  This also covers a witness whose state is rolled
+// back (the paper counts it as corrupted).
+rule Corrupt_Witness:
+  [ !WitSk(w, k) ]
+  --[ CorruptW(w) ]->
+  [ Out(k) ]
+
+// W1: the operator signature verifies (pattern matching on lms(M, ., xL)).
+// W2: the one-time-key index equals the epoch (e0 = 0): the index in the
+//     signature and the epoch field of C are the same term.
+// W3+W4: a NEW cosignature is created only for an epoch e strictly greater
+//     than the last cosigned epoch e_w (restriction less: e_w << e, which for
+//     natural numbers is e_w < e).  A repeated request
+//     for e = e_w and the same checkpoint is answered with the cached
+//     cosignature, which the adversary already holds (network outputs are
+//     persistent knowledge); a different checkpoint for a seen epoch is
+//     refused and kept as evidence (rule Witness_Evidence).
+// State: WSt (last cosigned epoch, and with APPEND the last cosigned history)
+// and !WSeen (the set of epochs seen, with the checkpoint cosigned for each).
+// The cosignature is on M_W(C) = <'cosignature', C>; time t is not modelled.
+#ifdef APPEND
+// W5: if e > e_w, a consistency proof from the last cosigned history hw to
+// the new history verifies.  Consistency proofs are sound (A1), so it
+// verifies only if hw is a prefix of the new history.  Histories are abstract
+// terms built from 'h0' by app(., batch); the check is modelled by requiring
+// the new history to be app(hw, x) for some batch x of new entries.  The tree
+// size s is carried but not compared.
+rule Witness_Cosign:
+  let C = <'log', s, app(hw, x), %e>
+      M = <'checkpoint', C>
+  in
+  [ WSt(w, %ew, hw), !WitSk(w, k), !OpPk(pk(xL)),
+    In(<C, %e, lms(M, %e, xL)>) ]
+  --[ Less(%ew, %e),
+      Cosign(w, C, %e), WitHist(w, app(hw, x)), AcceptOp(C, %e, %e) ]->
+  [ WSt(w, %e, app(hw, x)), !WSeen(w, %e, C),
+    Out(sign(<'cosignature', C>, k)) ]
+#else
+rule Witness_Cosign:
+  let C = <'log', s, r, %e>
+      M = <'checkpoint', C>
+  in
+  [ WSt(w, %ew), !WitSk(w, k), !OpPk(pk(xL)),
+    In(<C, %e, lms(M, %e, xL)>) ]
+  --[ Less(%ew, %e),
+      Cosign(w, C, %e), AcceptOp(C, %e, %e) ]->
+  [ WSt(w, %e), !WSeen(w, %e, C),
+    Out(sign(<'cosignature', C>, k)) ]
+#endif
+
+// W4 evidence: a second, different operator-signed checkpoint (W1 and W2
+// pass) for an epoch the witness has seen is refused and recorded.
+rule Witness_Evidence:
+  let C2 = <'log', s2, r2, %e>
+      M2 = <'checkpoint', C2>
+  in
+  [ !WSeen(w, %e, C1), !OpPk(pk(xL)), In(<C2, %e, lms(M2, %e, xL)>) ]
+  --[ Neq(C1, C2), Evidence(w, C1, C2, %e), AcceptOp(C2, %e, %e) ]->
+  [ ]
+
+/* ------------------------------------------------------------------------ */
+/* Devices (Algorithm 3), quorum k = 4 of n = 5                             */
+/* ------------------------------------------------------------------------ */
+
+// A device accepts C if the operator signature verifies with index equal to
+// the epoch, and at least k = 4 cosignatures from distinct trusted witnesses
+// verify.  "At least 4 distinct witnesses of {w1..w5}" is expressed by one
+// rule per 4-subset (the device stops after the k-th valid cosignature);
+// rule Device_Accept_Qi uses every witness except wi.  Device state (the
+// trusted checkpoint, the rollback check and the consistency proof from it)
+// is not modelled: each acceptance may be by a different device, and the
+// lemmas below quantify over all pairs of acceptances.
+
+rule Device_Accept_Q1:
+  let C  = <'log', s, r, %e>
+      M  = <'checkpoint', C>
+      Mc = <'cosignature', C>
+  in
+  [ !OpPk(pk(xL)),
+    !WitSet(pkx, pk(ka), pk(kb), pk(kc), pk(kd)),
+    In(<C, %e, lms(M, %e, xL)>),
+    In(<sign(Mc, ka), sign(Mc, kb), sign(Mc, kc), sign(Mc, kd)>) ]
+  --[ DevAccept(C, %e), AcceptOp(C, %e, %e) ]->
+  [ ]
+
+rule Device_Accept_Q2:
+  let C  = <'log', s, r, %e>
+      M  = <'checkpoint', C>
+      Mc = <'cosignature', C>
+  in
+  [ !OpPk(pk(xL)),
+    !WitSet(pk(ka), pkx, pk(kb), pk(kc), pk(kd)),
+    In(<C, %e, lms(M, %e, xL)>),
+    In(<sign(Mc, ka), sign(Mc, kb), sign(Mc, kc), sign(Mc, kd)>) ]
+  --[ DevAccept(C, %e), AcceptOp(C, %e, %e) ]->
+  [ ]
+
+rule Device_Accept_Q3:
+  let C  = <'log', s, r, %e>
+      M  = <'checkpoint', C>
+      Mc = <'cosignature', C>
+  in
+  [ !OpPk(pk(xL)),
+    !WitSet(pk(ka), pk(kb), pkx, pk(kc), pk(kd)),
+    In(<C, %e, lms(M, %e, xL)>),
+    In(<sign(Mc, ka), sign(Mc, kb), sign(Mc, kc), sign(Mc, kd)>) ]
+  --[ DevAccept(C, %e), AcceptOp(C, %e, %e) ]->
+  [ ]
+
+rule Device_Accept_Q4:
+  let C  = <'log', s, r, %e>
+      M  = <'checkpoint', C>
+      Mc = <'cosignature', C>
+  in
+  [ !OpPk(pk(xL)),
+    !WitSet(pk(ka), pk(kb), pk(kc), pkx, pk(kd)),
+    In(<C, %e, lms(M, %e, xL)>),
+    In(<sign(Mc, ka), sign(Mc, kb), sign(Mc, kc), sign(Mc, kd)>) ]
+  --[ DevAccept(C, %e), AcceptOp(C, %e, %e) ]->
+  [ ]
+
+rule Device_Accept_Q5:
+  let C  = <'log', s, r, %e>
+      M  = <'checkpoint', C>
+      Mc = <'cosignature', C>
+  in
+  [ !OpPk(pk(xL)),
+    !WitSet(pk(ka), pk(kb), pk(kc), pk(kd), pkx),
+    In(<C, %e, lms(M, %e, xL)>),
+    In(<sign(Mc, ka), sign(Mc, kb), sign(Mc, kc), sign(Mc, kd)>) ]
+  --[ DevAccept(C, %e), AcceptOp(C, %e, %e) ]->
+  [ ]
+
+/* ------------------------------------------------------------------------ */
+/* Proof tactic for the witness-state lemmas                                */
+/* ------------------------------------------------------------------------ */
+
+// Solve the witness-state premises first and the adversary-knowledge goals
+// last: the state lemmas do not depend on how messages were derived.
+tactic: witness_state
+presort: C
+prio:
+  regex "∥"
+prio:
+  regex "WSt\("
+deprio:
+  regex "KU\("
+
+// For the lemmas about operator signatures: solve where each accepted LMS
+// signature came from (honest signing, reuse oracle, or full key compromise)
+// first, and cosignatures and witness state last.
+tactic: opsig
+presort: s
+prio:
+  regex "KU\( lms\("
+prio:
+  regex "!OpSigned\(" | regex "!ReusedIdx\("
+prio:
+  regex "KU\( ~xL"
+deprio:
+  regex "KU\( sign\(" | regex "WSt\(" | regex "!WSeen\("
+
+/* ------------------------------------------------------------------------ */
+/* Executability (sanity) lemmas                                            */
+/* ------------------------------------------------------------------------ */
+
+// Honest acceptance is possible: no corruption, no key reuse, no forgery.
+lemma exec_honest_accept:
+  exists-trace
+  "Ex C e #i. DevAccept(C, e) @ #i
+     & not (Ex w #c. CorruptW(w) @ #c)
+     & not (Ex #o. OpCorrupt() @ #o)
+     & not (Ex q #r. Reused(q) @ #r)"
+
+// The log can progress: honest acceptance of two successive epochs.  The
+// epochs are fixed to 2 and 3 to keep the trace search finite (with symbolic
+// epochs the backward search unrolls witness-state chains without bound).
+lemma exec_two_epochs:
+  exists-trace
+  "Ex C1 C2 #i #j. DevAccept(C1, %1 %+ %1) @ #i
+     & DevAccept(C2, %1 %+ %1 %+ %1) @ #j
+     & not (Ex w #c. CorruptW(w) @ #c)
+     & not (Ex #o. OpCorrupt() @ #o)
+     & not (Ex q #r. Reused(q) @ #r)"
+
+// A forged checkpoint (never signed by the operator) can be accepted by a
+// device after a reuse, without any corruption: the confinement lemmas below
+// are therefore not vacuous.
+lemma exec_forgery_accepted_after_reuse:
+  exists-trace
+  "Ex C e #i. DevAccept(C, e) @ #i
+     & not (Ex q #k. OpSign(q, <'checkpoint', C>) @ #k)
+     & not (Ex w #c. CorruptW(w) @ #c)
+     & not (Ex #o. OpCorrupt() @ #o)"
+
+// W4 evidence can be produced.
+lemma exec_evidence:
+  exists-trace
+  "Ex w C1 C2 q #i. Evidence(w, C1, C2, q) @ #i
+     & not (Ex v #c. CorruptW(v) @ #c)
+     & not (Ex #o. OpCorrupt() @ #o)"
+
+/* ------------------------------------------------------------------------ */
+/* Honest witness chain (supplement Claim 1)                                */
+/* ------------------------------------------------------------------------ */
+
+// Each witness creates cosignatures for strictly increasing epochs (W3+W4).
+// (For a corrupted witness the adversary can in addition sign anything.)
+lemma witness_epochs_increase [use_induction, reuse, heuristic={witness_state}]:
+  "All w C1 C2 e1 e2 #i #j.
+     Cosign(w, C1, e1) @ #i & Cosign(w, C2, e2) @ #j & #i < #j
+     ==> e1 << e2"
+
+lemma witness_unique_per_epoch [reuse, heuristic={witness_state}]:
+  "All w C1 C2 e #i #j.
+     Cosign(w, C1, e) @ #i & Cosign(w, C2, e) @ #j ==> C1 = C2"
+
+#ifdef APPEND
+// W5 chain: each witness's cosigned histories strictly extend each other.
+lemma witness_history_grows [use_induction, reuse, heuristic={witness_state}]:
+  "All w h1 h2 #i #j.
+     WitHist(w, h1) @ #i & WitHist(w, h2) @ #j & #i < #j
+     ==> h1 << h2"
+#endif
+
+/* ------------------------------------------------------------------------ */
+/* Theorem 1: non-equivocation, n = 5, k = 4, f = 2                         */
+/* ------------------------------------------------------------------------ */
+
+// No two acceptances (by the same or different devices) of different
+// checkpoints with the same epoch.  The operator may be fully corrupted
+// (Op_Corrupt) and may reuse one-time keys arbitrarily; up to f witnesses
+// may be corrupted at any time.
+lemma non_equivocation:
+  "All C1 C2 e #i #j.
+     DevAccept(C1, e) @ #i & DevAccept(C2, e) @ #j ==> C1 = C2"
+
+// The same property as an attack query.  Expected: falsified (no such trace
+// exists) with f = 2.  With -D=F3 the backward search for this symbolic-epoch
+// query did not terminate within 900 s; the F3 run therefore uses
+// equivocation_attack_epoch2 and the falsification of non_equivocation.
+lemma equivocation_attack:
+  exists-trace
+  "Ex C1 C2 e #i #j.
+     DevAccept(C1, e) @ #i & DevAccept(C2, e) @ #j & not (C1 = C2)"
+
+#ifdef F3
+// Negative sanity check (only with -D=F3): with three corrupted witnesses an
+// equivocation is found.  Epoch fixed to 2 so that the trace search
+// terminates; any trace found is a genuine attack.
+lemma equivocation_attack_epoch2:
+  exists-trace
+  "Ex C1 C2 #i #j.
+     DevAccept(C1, %1 %+ %1) @ #i & DevAccept(C2, %1 %+ %1) @ #j
+     & not (C1 = C2)"
+#endif
+
+#ifdef APPEND
+// Theorem 1, different-epoch part (P2/P3), under the W5 abstraction: the
+// histories of any two accepted checkpoints are equal or one is a proper
+// prefix (app-extension) of the other, so no two acceptances are on a fork.
+lemma append_only_no_fork:
+  "All s1 h1 e1 s2 h2 e2 #i #j.
+     DevAccept(<'log', s1, h1, e1>, e1) @ #i &
+     DevAccept(<'log', s2, h2, e2>, e2) @ #j
+     ==> h1 = h2 | h1 << h2 | h2 << h1"
+#endif
+
+/* ------------------------------------------------------------------------ */
+/* Lemma 1: reuse implies equivocation, and is attributable                 */
+/* ------------------------------------------------------------------------ */
+
+// AcceptOp(C, e, q) is recorded whenever an honest witness (W1, W2, also on
+// the evidence path) or a device (Algorithm 3) accepts an operator signature
+// with index q on M_L(C), C of epoch e.
+lemma reuse_implies_equivocation:
+  "All C1 C2 e1 e2 q #i #j.
+     AcceptOp(C1, e1, q) @ #i & AcceptOp(C2, e2, q) @ #j & not (C1 = C2)
+     ==> e1 = e2"
+
+// Two accepted signatures at one index on different checkpoints show that
+// the operator's key signed two different messages at that index (even if
+// one of the two accepted signatures was forged after the reuse), unless
+// the whole operator key was compromised.
+lemma reuse_attributable [heuristic={opsig}]:
+  "All C1 C2 e1 e2 q #i #j.
+     AcceptOp(C1, e1, q) @ #i & AcceptOp(C2, e2, q) @ #j & not (C1 = C2)
+     ==> (Ex m1 m2 #x #y. OpSign(q, m1) @ #x & OpSign(q, m2) @ #y
+                          & not (m1 = m2))
+       | (Ex #o. OpCorrupt() @ #o)"
+
+// W4 evidence is sound and attributable: the two checkpoints differ, have
+// the same epoch, and the operator signed two different messages at that
+// index (or its whole key was compromised).
+lemma evidence_attributable [heuristic={opsig}]:
+  "All w C1 C2 q #i. Evidence(w, C1, C2, q) @ #i
+     ==> not (C1 = C2)
+       & ((Ex m1 m2 #x #y. OpSign(q, m1) @ #x & OpSign(q, m2) @ #y
+                           & not (m1 = m2))
+          | (Ex #o. OpCorrupt() @ #o))"
+
+/* ------------------------------------------------------------------------ */
+/* Lemma 2: damage confinement                                              */
+/* ------------------------------------------------------------------------ */
+
+// Operator honest but with lost signer state (no Op_Corrupt): every operator
+// signature accepted by a witness or device on a checkpoint the operator
+// never signed is at an index q that had been reused before, and the
+// checkpoint's epoch is that index.  So forgeries reach no epoch other than
+// those of reused indices, in particular no later epoch.
+lemma confinement_index [heuristic={opsig}]:
+  "All C e q #i.
+     AcceptOp(C, e, q) @ #i
+     & not (Ex #k. OpSign(q, <'checkpoint', C>) @ #k)
+     & not (Ex #o. OpCorrupt() @ #o)
+     ==> (Ex #r. Reused(q) @ #r & #r < #i) & e = q"
+
+// The same, for device acceptance and per epoch.
+lemma confinement_device_epoch [heuristic={opsig}]:
+  "All C e #i.
+     DevAccept(C, e) @ #i
+     & not (Ex q #k. OpSign(q, <'checkpoint', C>) @ #k)
+     & not (Ex #o. OpCorrupt() @ #o)
+     ==> (Ex #r. Reused(e) @ #r & #r < #i)"
+
+// An honest witness that has already cosigned epoch e or later never
+// cosigns a forged checkpoint of epoch e.
+lemma confinement_witness_closed_epoch:
+  "All w Cx ex C e #i #j.
+     Cosign(w, Cx, ex) @ #i & Cosign(w, C, e) @ #j & #i < #j
+     & not (Ex q #k. OpSign(q, <'checkpoint', C>) @ #k)
+     ==> ex << e"
+
+end

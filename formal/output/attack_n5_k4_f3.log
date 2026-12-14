@@ -1,0 +1,2373 @@
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory PQFT_Checkpoint_Witnessing] Theory loaded
+[Theory PQFT_Checkpoint_Witnessing] Theory translated
+[Theory PQFT_Checkpoint_Witnessing] Derivation checks started
+[Theory PQFT_Checkpoint_Witnessing] Derivation checks ended
+[Theory PQFT_Checkpoint_Witnessing] Theory closed
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: WSt( w, %ew ) ▶₀ #i
+1: !WitSk( w, k ) ▶₁ #i
+2: !OpPk( pk(xL) ) ▶₂ #i
+3: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.10
+4: WSt( w, %ew.1 ) ▶₀ #j
+5: !WitSk( w, k.1 ) ▶₁ #j
+6: !OpPk( pk(xL.1) ) ▶₂ #j
+7: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+8: %ew ⊏ %e
+9: %ew.1 ⊏ %e.1
+10: %e.1 ⊏ (%e%+%1)
+11: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+4
+1
+2
+5
+6
+8
+9
+10
+11
+3
+7
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: WSt( w, %ew ) ▶₀ #i
+1: !WitSk( w, k ) ▶₁ #i
+2: !OpPk( pk(xL) ) ▶₂ #i
+3: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+4: WSt( w, %ew.1 ) ▶₀ #j
+5: !WitSk( w, k.1 ) ▶₁ #j
+6: !OpPk( pk(xL.1) ) ▶₂ #j
+7: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+8: %ew ⊏ %e
+9: %ew.1 ⊏ %e.1
+10: %e.1 ⊏ (%e%+%1)
+11: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+0
+4
+1
+2
+5
+6
+8
+9
+10
+11
+3
+7
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+[Saturating Sources] Step 1 (Max 5)
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: WSt( w, %ew ) ▶₀ #i
+1: !WitSk( w, k ) ▶₁ #i
+2: !OpPk( pk(xL) ) ▶₂ #i
+3: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+4: WSt( w, %ew.1 ) ▶₀ #j
+5: !WitSk( w, k.1 ) ▶₁ #j
+6: !OpPk( pk(xL.1) ) ▶₂ #j
+7: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e>, %e, xL.1) ) @ #vk.17
+8:  (#i = #j)  ∥ (#j < #i)
+9:  (#j = #i)  ∥ (#i < #j)
+10: %ew ⊏ %e
+11: %ew.1 ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+8
+9
+0
+4
+1
+2
+5
+6
+10
+11
+3
+7
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+[Open Chains] Too many chain constraints, stopping precomputation. Open Chains limits (can be changed with -c=): 10
+[Saturating Sources] Step 2 (Max 5)
+[Saturating Sources] Done
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w1, %ew ) ▶₀ #j
+4: !WitSk( ~w1, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w4, %ew ) ▶₀ #j
+4: !WitSk( ~w4, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w5, %ew ) ▶₀ #j
+4: !WitSk( ~w5, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w2, %ew ) ▶₀ #j
+4: !WitSk( ~w2, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w3, %ew ) ▶₀ #j
+4: !WitSk( ~w3, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: WSt( ~w2, %ew.1 ) ▶₀ #j
+4: !WitSk( ~w2, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+7: %ew ⊏ %e
+8: %ew.1 ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew.1 ⊏ (%e%+%1)
+11: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+12: WSt( ~w2, %ew.2 ) ▶₀ #vr
+13: %ew.2 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+12
+0
+1
+4
+5
+7
+8
+9
+10
+13
+2
+6
+11
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: WSt( ~w1, %ew.1 ) ▶₀ #j
+4: !WitSk( ~w1, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+7: %ew ⊏ %e
+8: %ew.1 ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew.1 ⊏ (%e%+%1)
+11: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+12: WSt( ~w1, %ew.2 ) ▶₀ #vr
+13: %ew.2 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+12
+0
+1
+4
+5
+7
+8
+9
+10
+13
+2
+6
+11
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: WSt( ~w3, %ew.1 ) ▶₀ #j
+4: !WitSk( ~w3, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+7: %ew ⊏ %e
+8: %ew.1 ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew.1 ⊏ (%e%+%1)
+11: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+12: WSt( ~w3, %ew.2 ) ▶₀ #vr
+13: %ew.2 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+12
+0
+1
+4
+5
+7
+8
+9
+10
+13
+2
+6
+11
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: WSt( ~w4, %ew.1 ) ▶₀ #j
+4: !WitSk( ~w4, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+7: %ew ⊏ %e
+8: %ew.1 ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew.1 ⊏ (%e%+%1)
+11: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+12: WSt( ~w4, %ew.2 ) ▶₀ #vr
+13: %ew.2 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+12
+0
+1
+4
+5
+7
+8
+9
+10
+13
+2
+6
+11
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w2, %ew ) ▶₀ #j
+4: !WitSk( ~w2, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w1, %ew ) ▶₀ #j
+4: !WitSk( ~w1, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w5, %ew ) ▶₀ #j
+4: !WitSk( ~w5, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w4, %ew ) ▶₀ #j
+4: !WitSk( ~w4, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.11
+3: WSt( ~w3, %ew ) ▶₀ #j
+4: !WitSk( ~w3, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.18
+7: %1 ⊏ %e
+8: %ew ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+0
+1
+4
+5
+7
+8
+9
+10
+2
+6
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: WSt( ~w5, %ew.1 ) ▶₀ #j
+4: !WitSk( ~w5, k.1 ) ▶₁ #j
+5: !OpPk( pk(xL.1) ) ▶₂ #j
+6: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+7: %ew ⊏ %e
+8: %ew.1 ⊏ %e.1
+9: %e.1 ⊏ (%e%+%1)
+10: %ew.1 ⊏ (%e%+%1)
+11: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+12: WSt( ~w5, %ew.2 ) ▶₀ #vr
+13: %ew.2 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+3
+12
+0
+1
+4
+5
+7
+8
+9
+10
+13
+2
+6
+11
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.14
+3: !WitSk( ~w2, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.21
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.28
+11: WSt( ~w2, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w2, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.14
+3: !WitSk( ~w1, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.21
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.28
+11: WSt( ~w1, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w1, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.14
+3: !WitSk( ~w4, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.21
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.28
+11: WSt( ~w4, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w4, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: !WitSk( ~w1, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w1, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w1, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w1, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w1, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w1, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+14: %ew.1 ⊏ (%e%+%1)
+15: %ew ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+14
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: !WitSk( ~w2, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w2, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w2, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w2, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w2, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w2, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+14: %ew.1 ⊏ (%e%+%1)
+15: %ew ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+14
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: !WitSk( ~w3, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w3, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w3, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w3, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w3, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w3, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+14: %ew.1 ⊏ (%e%+%1)
+15: %ew ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+14
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: !WitSk( ~w4, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w4, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w4, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w4, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w4, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w4, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+14: %ew.1 ⊏ (%e%+%1)
+15: %ew ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+14
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.12
+3: !WitSk( ~w5, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.19
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w5, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w5, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w5, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#vr.1 = #i)  ∥ (#i < #vr.1)  ∥ (%ew ⊏ %e)
+14:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+15: %ew.1 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+14
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.13
+3: !WitSk( ~w5, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.20
+6: %1 ⊏ %e
+7: %ew ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.27
+11: WSt( ~w5, %ew.1 ) ▶₀ #vr.1
+12: %ew.1 ⊏ %ew
+13:  (#i = #vr.1)  ∥ (#vr.1 < #i)
+14: %ew.1 ⊏ (%e%+%1)
+15: %ew ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+13
+11
+0
+1
+3
+4
+6
+7
+8
+9
+12
+14
+15
+2
+5
+10
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w1, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w1, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w1, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w1, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w1, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w1, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+17:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+18:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+19: %ew.3 ⊏ (%e%+%1)
+20: %ew.1 ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+19
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w1, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w1, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w1, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)
+20: %ew.1 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w1, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w1, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w1, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w1, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19: %ew ⊏ %ew.1
+20: %ew ⊏ (%e%+%1)
+21: %ew.2 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+19
+20
+21
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w2, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w2, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w2, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w2, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w2, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w2, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+17:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+18:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+19: %ew.3 ⊏ (%e%+%1)
+20: %ew.1 ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+19
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w2, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w2, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w2, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19: %ew ⊏ %ew.1
+20: %ew ⊏ (%e%+%1)
+21: %ew.2 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+19
+20
+21
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w2, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w2, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w2, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w2, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)
+20: %ew.1 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.14
+3: !WitSk( ~w3, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.21
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.28
+11: WSt( ~w3, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w3, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w3, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w3, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w3, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w3, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w3, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w3, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+17:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+18:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+19: %ew.3 ⊏ (%e%+%1)
+20: %ew.1 ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+19
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w3, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w3, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w3, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)
+20: %ew.1 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w3, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w3, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w3, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w3, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19: %ew ⊏ %ew.1
+20: %ew ⊏ (%e%+%1)
+21: %ew.2 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+19
+20
+21
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w4, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w4, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w4, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w4, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w4, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w4, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+17:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+18:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+19: %ew.3 ⊏ (%e%+%1)
+20: %ew.1 ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+19
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w4, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w4, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w4, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19: %ew ⊏ %ew.1
+20: %ew ⊏ (%e%+%1)
+21: %ew.2 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+19
+20
+21
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w4, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w4, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w4, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w4, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)
+20: %ew.1 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.14
+3: !WitSk( ~w5, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.21
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.28
+11: WSt( ~w5, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w5, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w5, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w5, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w5, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #i)  ∥ (#i < #vr.2)  ∥ (%ew.1 ⊏ %e)
+17:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+18:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+20: %ew.3 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w5, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w5, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w5, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#vr.2 = #vr)  ∥ (#vr < #vr.2)  ∥ (%ew.1 ⊏ %ew)
+17:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+18:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)  ∥ (%ew ⊏ %ew.1)
+19: %ew.3 ⊏ (%e%+%1)
+20: %ew.1 ⊏ %e
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+17
+18
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+19
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w5, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w5, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w5, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19:  (#vr = #vr.2)  ∥ (#vr.2 < #vr)
+20: %ew.1 ⊏ %ew
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+19
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+20
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+>>>>>>>>>>>>>>>>>>>>>>>> START INPUT
+0: !WitSk( ~w5, k ) ▶₁ #i
+1: !OpPk( pk(xL) ) ▶₂ #i
+2: !KU( lms(<'checkpoint', 'log', s, r, %e>, %e, xL) ) @ #vk.15
+3: !WitSk( ~w5, k.1 ) ▶₁ #j
+4: !OpPk( pk(xL.1) ) ▶₂ #j
+5: !KU( lms(<'checkpoint', 'log', s.1, r.1, %e.1>, %e.1, xL.1)) @ #vk.22
+6: %ew ⊏ %e
+7: %ew.1 ⊏ %e.1
+8: %e.1 ⊏ (%e%+%1)
+9: %ew.1 ⊏ (%e%+%1)
+10: !KU( lms(<'checkpoint', 'log', s.2, r.2, %ew>, %ew, ~xL.2)) @ #vk.29
+11: WSt( ~w5, %ew.2 ) ▶₀ #vr
+12: %ew.2 ⊏ %ew
+13: !KU( lms(<'checkpoint', 'log', s.3, r.3, %ew.1>, %ew.1, ~xL.2)) @ #vk.36
+14: WSt( ~w5, %ew.3 ) ▶₀ #vr.2
+15: %ew.3 ⊏ %ew.1
+16:  (#i = #vr.2)  ∥ (#vr.2 < #i)
+17: %ew.3 ⊏ (%e%+%1)
+18: %ew.1 ⊏ %e
+19: %ew ⊏ %ew.1
+20: %ew ⊏ (%e%+%1)
+21: %ew.2 ⊏ (%e%+%1)
+
+>>>>>>>>>>>>>>>>>>>>>>>> START OUTPUT
+16
+11
+14
+0
+1
+3
+4
+6
+7
+8
+9
+12
+15
+17
+18
+19
+20
+21
+2
+5
+10
+13
+
+>>>>>>>>>>>>>>>>>>>>>>>> END Tactic call
+
+
+==============================================================================
+summary of summaries:
+
+analyzed: pqft.spthy
+
+  output:          output/attack_n5_k4_f3.proofs.spthy
+  processing time: 345.27s
+  
+  WARNING: 1 wellformedness check failed!
+           The analysis results might be wrong!
+  
+  exec_honest_accept (exists-trace): analysis incomplete (1 steps)
+  exec_two_epochs (exists-trace): analysis incomplete (1 steps)
+  exec_forgery_accepted_after_reuse (exists-trace): analysis incomplete (1 steps)
+  exec_evidence (exists-trace): analysis incomplete (1 steps)
+  witness_epochs_increase (all-traces): verified (124 steps)
+  witness_unique_per_epoch (all-traces): verified (4 steps)
+  non_equivocation (all-traces): falsified - found trace (27 steps)
+  equivocation_attack (exists-trace): analysis incomplete (1 steps)
+  equivocation_attack_epoch2 (exists-trace): verified (26 steps)
+  reuse_implies_equivocation (all-traces): analysis incomplete (1 steps)
+  reuse_attributable (all-traces): analysis incomplete (1 steps)
+  evidence_attributable (all-traces): analysis incomplete (1 steps)
+  confinement_index (all-traces): analysis incomplete (1 steps)
+  confinement_device_epoch (all-traces): analysis incomplete (1 steps)
+  confinement_witness_closed_epoch (all-traces): analysis incomplete (1 steps)
+
+==============================================================================

@@ -1,0 +1,15 @@
+circuit,test,accepted,expected,reason
+logc_plain_l20_s32,"honest proof, cosigned roots",True,True,accepted
+logc_plain_l20_s32,same proof again (nullifier replay),False,False,nullifier already counted for this epoch
+logc_plain_l20_s32,statement with k-1=3 witness signatures,False,False,fewer than k=4 valid witness signatures over the Poseidon roots
+logc_plain_l20_s32,valid Groth16 proof (snarkjs: True) against an uncosigned manifest root,False,False,public log root is not the cosigned manifest-tree root
+logc_plain_l20_s32,operator proposes the uncosigned manifest root to the witnesses,False,False,Poseidon roots do not match the log: manifest_root
+logc_plain_l20_s32,proof against that root with the witnesses' (absent) signatures,False,False,fewer than k=4 valid witness signatures over the Poseidon roots
+logc_plain_l20_s32,compliance count / enrolled devices,1/1000,1/1000,
+logc_bound_l20_s32,"honest proof, cosigned roots",True,True,accepted
+logc_bound_l20_s32,same proof again (nullifier replay),False,False,nullifier already counted for this epoch
+logc_bound_l20_s32,statement with k-1=3 witness signatures,False,False,fewer than k=4 valid witness signatures over the Poseidon roots
+logc_bound_l20_s32,valid Groth16 proof (snarkjs: True) against an uncosigned manifest root,False,False,public log root is not the cosigned manifest-tree root
+logc_bound_l20_s32,operator proposes the uncosigned manifest root to the witnesses,False,False,Poseidon roots do not match the log: manifest_root
+logc_bound_l20_s32,proof against that root with the witnesses' (absent) signatures,False,False,fewer than k=4 valid witness signatures over the Poseidon roots
+logc_bound_l20_s32,compliance count / enrolled devices,1/1000,1/1000,

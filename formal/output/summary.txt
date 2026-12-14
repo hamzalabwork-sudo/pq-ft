@@ -1,0 +1,62 @@
+Tamarin analysis of pqft.spthy, 2026-12-10T20:32:29Z
+Tamarin version 1.12.0
+Maude version 3.5.1
+Timeout per configuration: 3600s
+Host: MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 x86_64; CPUs visible to Docker: 12
+
+== core_n5_k4_f2: tamarin-prover --prove pqft.spthy
+   wall clock 278 s, exit code 0
+  processing time: 276.93s
+  exec_honest_accept (exists-trace): verified (15 steps)
+  exec_two_epochs (exists-trace): verified (32 steps)
+  exec_forgery_accepted_after_reuse (exists-trace): verified (15 steps)
+  exec_evidence (exists-trace): verified (8 steps)
+  witness_epochs_increase (all-traces): verified (124 steps)
+  witness_unique_per_epoch (all-traces): verified (4 steps)
+  non_equivocation (all-traces): verified (3637 steps)
+  equivocation_attack (exists-trace): falsified - no trace found (3637 steps)
+  reuse_implies_equivocation (all-traces): verified (144 steps)
+  reuse_attributable (all-traces): verified (673 steps)
+  evidence_attributable (all-traces): verified (39 steps)
+  confinement_index (all-traces): verified (66 steps)
+  confinement_device_epoch (all-traces): verified (32 steps)
+  confinement_witness_closed_epoch (all-traces): verified (2 steps)
+
+== append_n5_k4_f2: tamarin-prover -D=APPEND --prove=exec_honest_accept --prove=exec_two_epochs --prove=witness_epochs_increase --prove=witness_unique_per_epoch --prove=witness_history_grows --prove=non_equivocation --prove=append_only_no_fork pqft.spthy
+   wall clock 359 s, exit code 0
+  processing time: 356.83s
+  exec_honest_accept (exists-trace): verified (16 steps)
+  exec_two_epochs (exists-trace): verified (33 steps)
+  exec_forgery_accepted_after_reuse (exists-trace): analysis incomplete (1 steps)
+  exec_evidence (exists-trace): analysis incomplete (1 steps)
+  witness_epochs_increase (all-traces): verified (124 steps)
+  witness_unique_per_epoch (all-traces): verified (4 steps)
+  witness_history_grows (all-traces): verified (489 steps)
+  non_equivocation (all-traces): verified (3637 steps)
+  equivocation_attack (exists-trace): analysis incomplete (1 steps)
+  append_only_no_fork (all-traces): verified (10263 steps)
+  reuse_implies_equivocation (all-traces): analysis incomplete (1 steps)
+  reuse_attributable (all-traces): analysis incomplete (1 steps)
+  evidence_attributable (all-traces): analysis incomplete (1 steps)
+  confinement_index (all-traces): analysis incomplete (1 steps)
+  confinement_device_epoch (all-traces): analysis incomplete (1 steps)
+  confinement_witness_closed_epoch (all-traces): analysis incomplete (1 steps)
+
+== attack_n5_k4_f3: tamarin-prover -D=F3 --prove=witness_epochs_increase --prove=witness_unique_per_epoch --prove=equivocation_attack_epoch2 --prove=non_equivocation pqft.spthy
+   wall clock 346 s, exit code 0
+  processing time: 345.27s
+  exec_honest_accept (exists-trace): analysis incomplete (1 steps)
+  exec_two_epochs (exists-trace): analysis incomplete (1 steps)
+  exec_forgery_accepted_after_reuse (exists-trace): analysis incomplete (1 steps)
+  exec_evidence (exists-trace): analysis incomplete (1 steps)
+  witness_epochs_increase (all-traces): verified (124 steps)
+  witness_unique_per_epoch (all-traces): verified (4 steps)
+  non_equivocation (all-traces): falsified - found trace (27 steps)
+  equivocation_attack (exists-trace): analysis incomplete (1 steps)
+  equivocation_attack_epoch2 (exists-trace): verified (26 steps)
+  reuse_implies_equivocation (all-traces): analysis incomplete (1 steps)
+  reuse_attributable (all-traces): analysis incomplete (1 steps)
+  evidence_attributable (all-traces): analysis incomplete (1 steps)
+  confinement_index (all-traces): analysis incomplete (1 steps)
+  confinement_device_epoch (all-traces): analysis incomplete (1 steps)
+  confinement_witness_closed_epoch (all-traces): analysis incomplete (1 steps)

@@ -1,0 +1,34 @@
+% Standalone figure -> figures/architecture.pdf (included by main.tex)
+% Build: pdflatex architecture.tex
+% Byte sizes: results/bundle_sizes.csv (operator LMS w=8, ML-DSA-44 witnesses, k=4, s=2^20)
+% and results/lorawan_migration.csv / lorawan_commitment.csv (C3 timeline).
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=7mm, inner sep=3pt},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lab/.style={font=\scriptsize, align=center},
+  tstep/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=2pt, fill=black!4}]
+\node[box] (vendor) {Vendor\\(SUIT manifest,\\ML-DSA-44 key)};
+\node[box, right=18mm of vendor] (log) {Log operator\\Merkle log + SMT\\log-indexed LMS};
+\node[box, right=22mm of log] (wit) {Witnesses $1..n$\\PQ cosign\\(W1--W6)};
+\node[box, below=14mm of log] (gw) {Gateways /\\distribution};
+\node[box, below=11mm of gw] (dev) {Device: verify\\$k$ cosigs, consistency,\\inclusion, non-revocation};
+\node[box, left=8mm of gw] (mon) {Monitors};
+\draw[arr] (vendor) -- node[lab, above]{entry} node[lab, below]{2{,}480\,B} (log);
+\draw[arr] (log) -- node[lab, above]{checkpoint} node[lab, below]{+ 480-B proof} (wit);
+\draw[arr] (wit.south) |- node[lab, pos=0.25, right]{$k{\times}$2{,}432\,B\\cosigs} (gw.east);
+\draw[arr] (log) -- node[lab, right]{checkpoint, 900-B\\LMS signature} (gw);
+\draw[arr] (gw) -- node[lab, right, align=left]{adopt: 11{,}252\,B\\install: 640\,B inclusion\\+ 352\,B non-revocation} (dev);
+\draw[arr] ([xshift=-7mm]log.south) -- ++(0,-4mm) -| (mon.north);
+% C3 re-anchoring timeline
+\node[tstep, below=8mm of dev] (t2) {PQ anchors + $C^\star$\\(19.2\,kB, unicast\\or multicast)};
+\node[tstep, left=6mm of t2] (t1) {127-B signed\\commitment};
+\node[tstep, right=6mm of t2] (t3) {cut-over: only\\PQ-authenticated\\changes};
+\draw[arr] (t1) -- (t2);
+\draw[arr] (t2) -- (t3);
+\node[lab, above=0.5mm of t1.north west, anchor=south west] {C3 re-anchoring, before Q-day:};
+\end{tikzpicture}
+\end{document}

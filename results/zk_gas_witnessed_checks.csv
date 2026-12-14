@@ -1,0 +1,13 @@
+test,reverted,reason,as_expected
+contract digest() equals Python EIP-712 digest (and eth_account's),False,,True
+attest before the epoch's roots are accepted,True,unknown roots,True
+submitRoots with k-1=3 signatures,True,fewer than k signatures,True
+"submitRoots with a repeated signer (k entries, k-1 distinct)",True,duplicate signer,True
+submitRoots with an unregistered signer,True,unregistered signer,True
+submitRoots of another statement (manifest root changed) with the honest signatures,True,unregistered signer,True
+submitRoots with a high-s (malleated) signature,True,non-canonical signature,True
+submitRoots of a second statement for the same epoch,True,epoch already set,True
+attest with a valid proof against a gateway-forged policy root,True,unknown roots,True
+attest with a changed public log root,True,unknown roots,True
+replayed proof,True,nullifier used,True
+counter after one attestation (compliant/enrolled),False,,True

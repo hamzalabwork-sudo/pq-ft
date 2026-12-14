@@ -1,0 +1,7 @@
+operation,gas,anvil,hardfork
+deploy Groth16 verifier (per-class policy circuit),445809,anvil Version: 1.10.1,Bpo1
+"deploy WitnessedComplianceAttestor (n=5 witnesses, k=4)",1487033,anvil Version: 1.10.1,Bpo1
+submitRoots (4 of 5 witness signatures),115731,anvil Version: 1.10.1,Bpo1
+submitRoots (5 of 5 signatures; first-epoch statement),123356,anvil Version: 1.10.1,Bpo1
+"verifyProof (estimate, incl. 21000 base)",250005,anvil Version: 1.10.1,Bpo1
+attest (roots + nullifier + verify + count),303145,anvil Version: 1.10.1,Bpo1

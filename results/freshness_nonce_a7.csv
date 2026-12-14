@@ -1,0 +1,8 @@
+attack,design,strategy,outcome,device_result,note
+A7-clockless,pqft,no challenge-response (clockless baseline),X,manifest not in the trusted checkpoint,censorship undetected: the device keeps its old view indefinitely
+A7-clockless,pqft,"relay nonce, withhold C2",D,stale view: fewer than k=4 freshness cosignatures over the trusted checkpoint and nonce,
+A7-clockless,pqft,"2 Byzantine witnesses sign (C1, N), withhold C2",D,stale view: fewer than k=4 freshness cosignatures over the trusted checkpoint and nonce,
+A7-clockless,pqft,replay responses from an earlier check,D,stale view: fewer than k=4 freshness cosignatures over the trusted checkpoint and nonce,
+A7-clockless,pqft,"batched (1,000 nonces), 2 Byzantine sign C1, withhold C2",D,stale view: fewer than k=4 freshness cosignatures over the trusted checkpoint and nonce,
+A7-clockless,pqft,forward honest answers with C2 (no attack),ok,fresh; install: installed,the device adopts C2 and installs the patch
+A7-clockless,pqft,f = 3 Byzantine + 1 lagging honest witness (outside f < 2k - n),X,fresh,shows the bound is needed

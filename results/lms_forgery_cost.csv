@@ -1,0 +1,5 @@
+lmots,w,case,samples,seed,attempts_min,attempts_p5,attempts_p25,attempts_median,attempts_p75,attempts_p95,attempts_max
+LMOTS_SHA256_N24_W4,4,one reused index,2000,20261211,2.097e+08,8.300e+10,5.788e+12,1.323e+14,3.016e+15,4.629e+17,1.198e+22
+LMOTS_SHA256_N24_W4,4,cheapest of 4 reused indices,500,20261211,2.097e+08,7.032e+09,1.523e+11,1.324e+12,8.261e+12,1.695e+14,1.876e+16
+LMOTS_SHA256_N24_W8,8,one reused index,2000,20261211,3.700e+03,7.086e+05,1.919e+07,2.092e+08,2.837e+09,1.976e+11,1.700e+15
+LMOTS_SHA256_N24_W8,8,cheapest of 4 reused indices,500,20261211,3.700e+03,1.038e+05,1.174e+06,5.559e+06,2.781e+07,2.598e+08,5.093e+09

@@ -1,0 +1,47 @@
+bundle,bundle_bytes,dr,devices,uplink_period_h,constant,setting,data_bytes_per_frame,frames,e_class_a_piggyback_j,e_class_a_dedicated_j,e_class_c_j,unicast_median_days,unicast_last_days,multicast_hours,note
+ml-dsa-44,19236,0,1000,1,baseline,defaults,51,378,16.00667025408,81.97247139839999,160.41775546367995,135.4779968879633,140.6346544629461,34.081346089588116,
+ml-dsa-44,19236,0,1000,1,rx_current,3.68 mA (-20%),51,378,12.805336203264,78.54550843392,128.33420437094398,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,0,1000,1,rx_current,"5.3 mA (DC-DC, boosted LNA)",51,378,18.442467901439997,84.57994321919999,184.82915303423997,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,0,1000,1,rx_current,5.52 mA (+20%),51,378,19.208004304895997,85.39943436287999,192.50130655641595,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,0,1000,1,rx_current,"10.1 mA (LDO, boosted LNA)",51,378,35.14508034048,102.45974999040001,352.2215935180799,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,0,1000,1,tx_current,36 mA (-20%),51,378,16.00667025408,69.0049400832,160.41775546367995,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,0,1000,1,tx_current,54 mA (+20%),51,378,16.00667025408,94.9400027136,160.41775546367995,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,0,1000,1,tx_current,90 mA (+14 dBm on the +22 dBm match),51,378,16.00667025408,146.8101279744,160.41775546367995,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,0,1000,1,voltage,1.8 V (datasheet minimum),51,378,8.730911047680001,44.712257126400004,87.50059388927998,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,0,1000,1,voltage,3.0 V,51,378,14.5515184128,74.520428544,145.83432314879997,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,0,1000,1,voltage,3.6 V,51,378,17.461822095360002,89.42451425280001,175.00118777855997,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,0,1000,1,voltage,3.7 V (datasheet maximum),51,378,17.94687270912,91.9085285376,179.86233188351994,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,0,1000,1,payload,TS004 header (N - 3 B),48,401,16.99690561536,86.97649889279998,170.17088360448,143.77720471179478,149.32990399760362,34.25981791181034,
+ml-dsa-44,19236,0,1000,1,payload,15 B FOpts (N - 15 B),36,535,22.674188697599998,116.038483968,,192.37174512705008,198.0439623886991,,"unicast only: multicast frames carry no MAC commands, so Class C and multicast columns are blank"
+ml-dsa-44,19236,0,1000,1,duty,1% gateway duty cycle (h1.4/h1.5),51,378,16.00667025408,81.97247139839999,1603.0326222028796,1209.5964616891752,1240.5506224819105,273.34485563929394,
+ml-dsa-44,19236,3,1000,1,baseline,defaults,115,168,1.72025880576,5.895960576,17.292480860159998,19.745084527484604,21.576731874036582,13.335004210431475,
+ml-dsa-44,19236,3,1000,1,rx_current,3.68 mA (-20%),115,168,1.3762070446080001,5.5393738752,13.833984688127998,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,3,1000,1,rx_current,"5.3 mA (DC-DC, boosted LNA)",115,168,1.9820373196799999,6.167276544,19.92394533888,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,3,1000,1,rx_current,5.52 mA (+20%),115,168,2.064310566912,6.2525472768000006,20.750977032191997,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,3,1000,1,rx_current,"10.1 mA (LDO, boosted LNA)",115,168,3.77708998656,8.027728896,37.96827319295999,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,3,1000,1,tx_current,36 mA (-20%),115,168,1.72025880576,5.0733551616,17.292480860159998,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,3,1000,1,tx_current,54 mA (+20%),115,168,1.72025880576,6.7185659904,17.292480860159998,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,3,1000,1,tx_current,90 mA (+14 dBm on the +22 dBm match),115,168,1.72025880576,10.008987648,17.292480860159998,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,3,1000,1,voltage,1.8 V (datasheet minimum),115,168,0.93832298496,3.2159784960000004,9.432262287359999,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,3,1000,1,voltage,3.0 V,115,168,1.5638716416,5.3599641600000005,15.720437145599998,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,3,1000,1,voltage,3.6 V,115,168,1.87664596992,6.431956992000001,18.864524574719997,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,3,1000,1,voltage,3.7 V (datasheet maximum),115,168,1.9287750246400002,6.610622464,19.38853914624,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,3,1000,1,payload,TS004 header (N - 3 B),112,172,1.76508862464,6.040211865599999,17.703472680959997,20.281946290228692,21.888471305377937,13.342524921542584,
+ml-dsa-44,19236,3,1000,1,payload,15 B FOpts (N - 15 B),100,193,1.9783722393599998,6.775458201599999,,22.76210440827492,24.531825109081648,,"unicast only: multicast frames carry no MAC commands, so Class C and multicast columns are blank"
+ml-dsa-44,19236,3,1000,1,duty,1% gateway duty cycle (h1.4/h1.5),115,168,1.72025880576,5.895960576,172.64738912255999,134.4801726934406,140.24069274712687,68.43340751528413,
+ml-dsa-44,19236,5,1000,1,baseline,defaults,222,87,0.4853985945599999,1.0921506815999997,4.88866143744,7.170588461859358,8.093924109067656,10.359410728448394,
+ml-dsa-44,19236,5,1000,1,rx_current,3.68 mA (-20%),222,87,0.38831887564799994,0.9934481356799999,3.910929149952,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,5,1000,1,rx_current,"5.3 mA (DC-DC, boosted LNA)",222,87,0.5592635980799999,1.1672504447999996,5.63258817792,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,5,1000,1,rx_current,5.52 mA (+20%),222,87,0.582478313472,1.19085322752,5.866393724928,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,5,1000,1,rx_current,"10.1 mA (LDO, boosted LNA)",222,87,1.06576647936,1.6822202495999998,10.733800112640001,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,5,1000,1,tx_current,36 mA (-20%),222,87,0.4853985945599999,0.9724230911999998,4.88866143744,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,5,1000,1,tx_current,54 mA (+20%),222,87,0.4853985945599999,1.2118782719999999,4.88866143744,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,5,1000,1,tx_current,90 mA (+14 dBm on the +22 dBm match),222,87,0.4853985945599999,1.6907886335999998,4.88866143744,,,,delivery times do not depend on this constant
+ml-dsa-44,19236,5,1000,1,voltage,1.8 V (datasheet minimum),222,87,0.26476286975999996,0.5957185535999999,2.6665426022400003,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,5,1000,1,voltage,3.0 V,222,87,0.4412714496,0.992864256,4.4442376704,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,5,1000,1,voltage,3.6 V,222,87,0.5295257395199999,1.1914371071999998,5.333085204480001,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,5,1000,1,voltage,3.7 V (datasheet maximum),222,87,0.54423478784,1.2245325824,5.481226460160001,,,,delivery times do not depend on this constant; constant current assumed
+ml-dsa-44,19236,5,1000,1,payload,TS004 header (N - 3 B),219,88,0.49193109504,1.105657344,4.944659850239999,7.271400672800282,8.21787643579656,10.360435439559504,
+ml-dsa-44,19236,5,1000,1,payload,15 B FOpts (N - 15 B),207,93,0.52039663104,1.1689936895999997,,7.691421588110488,8.94617037530396,,"unicast only: multicast frames carry no MAC commands, so Class C and multicast columns are blank"
+ml-dsa-44,19236,5,1000,1,payload,not repeater-compatible (RP002 Table 13),242,80,0.4763556863999999,1.0342886399999998,4.808724771839999,6.83421088198274,7.887467170376853,10.440461123933645,DR4-7 only (242 B instead of 222 B)
+ml-dsa-44,19236,5,1000,1,duty,1% gateway duty cycle (h1.4/h1.5),222,87,0.4853985945599999,1.0921506815999997,48.73541865983999,39.159164549613855,41.84205928462949,41.067803394183976,

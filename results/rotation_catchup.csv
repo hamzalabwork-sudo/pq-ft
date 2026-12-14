@@ -1,0 +1,2 @@
+s,s_old,s_new,old_key,new_key,rotation_entry_bytes,inclusion_proof_hashes,inclusion_proof_bytes,index_bytes,announcing_checkpoint_wire_bytes,announcing_checkpoint_cosigs,consistency_with_rotation_bytes,consistency_direct_bytes,rotation_package_bytes,extra_total_bytes
+1048576,536633,1049576,ed25519,lms-m24_h10-w4,86,20,640,8,9879,4,704,704,734,10613

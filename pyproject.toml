@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lbi"
+version = "0.1.0"
+description = "Lightweight blockchain-inspired abstractions: Merkle proofs, transparency logs, ZK proofs and consensus without a full blockchain stack (research prototype)."
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography>=42",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6", "pytest-timeout"]
+experiments = ["pandas>=2", "matplotlib>=3.8", "radon>=6"]
+eth = ["web3>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"lbi.zk" = ["poseidon_constants.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# run from a plain checkout too (without `pip install -e .`): src/ for lbi, the root for experiments
+pythonpath = ["src", "."]
+markers = [
+    "snark: needs node + circom + snarkjs",
+    "eth: needs a running anvil devnet (Foundry)",
+    "slow: long-running randomised tests",
+]
+timeout = 600

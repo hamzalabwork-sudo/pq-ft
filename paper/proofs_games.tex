@@ -1,0 +1,251 @@
+% proofs_games.tex -- game-based definitions and reductions (input into supplement.tex, Section S1).
+% Self-contained fragment: uses only amsmath, amssymb and amsthm, which supplement.tex loads.
+\makeatletter
+\@ifundefined{c@gthm}{%
+  \theoremstyle{plain}%
+  \newtheorem{gthm}{Theorem}%
+  \renewcommand{\thegthm}{G\arabic{gthm}}%
+  \newtheorem{glem}[gthm]{Lemma}%
+  \newtheorem{gprop}[gthm]{Proposition}%
+  \newtheorem{gcor}[gthm]{Corollary}%
+  \theoremstyle{definition}%
+  \newtheorem{gdefn}[gthm]{Definition}%
+  \newtheorem{grem}[gthm]{Remark}%
+  \theoremstyle{plain}%
+}{}
+\makeatother
+\providecommand{\advg}[2]{\mathrm{Adv}^{\mathsf{#1}}_{#2}}
+\providecommand{\orc}[1]{\textup{\textsc{#1}}}
+
+\subsection{Game-based definitions and reductions}
+\label{sec:games}
+The proofs above reason about executions. This subsection restates the results of \S\ref{M-sec:security} as games between a challenger and an adversary $\mathcal{A}$ and proves them by explicit reductions with concrete advantage bounds. Every reduction is black-box and straight-line: it runs $\mathcal{A}$ once, answers its oracle queries by simulation, never rewinds it, and post-processes only its classical outputs. This is what lets the same reductions apply to quantum adversaries (\S\ref{sec:games-pq}).
+
+\emph{Conventions.} A reduction $\mathcal{B}$ built from $\mathcal{A}$ runs in time $t_{\mathcal{B}} \approx t_{\mathcal{A}} + t_{\mathrm{sim}}$, where $t_{\mathrm{sim}}$ is the time to run the honest witnesses and devices on $\mathcal{A}$'s queries and, where stated, to generate keys. SHA-256 is unkeyed, so collisions exist and an ``advantage'' against its collision resistance is not a meaningful asymptotic quantity. As is standard for unkeyed hash functions, a bound containing $\advg{cr}{H}(\mathcal{C})$ means that the given, explicit algorithm $\mathcal{C}$ outputs a collision of $H$ with at least that probability: an adversary who breaks the property yields a collision finder of about the same cost. We write $\varepsilon$ for advantages, $[a,b)$ for integer intervals, $\|$ for concatenation, and continue the notation of \S\ref{sec:proofs}.
+
+\subsubsection{Primitives}
+
+\begin{gdefn}[EUF-CMA]
+\label{def:g-euf}
+For a signature scheme $\Sigma=(\mathsf{KGen},\mathsf{Sign},\mathsf{Vf})$, the challenger samples $(pk,sk)\gets\mathsf{KGen}$ and gives $pk$ to $\mathcal{A}$, which may query a classical oracle $\mathsf{Sign}(sk,\cdot)$. $\mathcal{A}$ outputs $(m^\ast,\sigma^\ast)$ and wins if $\mathsf{Vf}(pk,m^\ast,\sigma^\ast)=1$ and $m^\ast$ was never queried. $\advg{euf\text{-}cma}{\Sigma}(\mathcal{A})$ is its winning probability.
+\end{gdefn}
+
+\begin{gdefn}[Log-indexed stateful signatures, game $\mathsf{LIX}$]
+\label{def:g-lix}
+A log-indexed scheme (LMS used as in \S\ref{M-sec:c2}) has a signing algorithm $\mathsf{Sign}(sk,q,m)$ that signs $m$ with one-time key $q\in[0,2^h)$, chosen by the caller; $\mathrm{idx}(\sigma)$ is the index carried by $\sigma$. In game $\mathsf{LIX}$ the challenger samples $(pk,sk)$ and answers every query $\orc{Sign}(q,m)$, for \emph{any} $q$ and $m$, with $\mathsf{Sign}(sk,q,m)$, and records the call. If the randomiser is derived from the seed, $q$ and $m$ (deterministic signing, as in \S\ref{M-sec:c2}), a repeated query $(q,m)$ returns the same signature, so the challenger answers it from a cache and does not record it again; if the randomiser is sampled afresh (randomised signing), every call is recorded, since two calls on the same $m$ sign two different digests. $Q_q$ is the list of messages recorded at index $q$, with repetitions, and $Q=\{(q,m):m\in Q_q\}$. Signing several messages at one index is allowed: this models a signer whose state was lost (restored from a backup, cloned, or re-signing after a crash). $\mathcal{A}$ outputs $(m^\ast,\sigma^\ast)$, and with $q^\ast=\mathrm{idx}(\sigma^\ast)$ it wins if
+\[
+\mathsf{Vf}(pk,m^\ast,\sigma^\ast)=1,\qquad (q^\ast,m^\ast)\notin Q,\qquad |Q_{q^\ast}|\le 1 .
+\]
+An index $q$ with $|Q_q|\ge 2$ (two recorded calls) is \emph{reused}; forgeries at reused indices do not count. $\advg{lix}{}(\mathcal{A})$ is the winning probability. $\mathsf{LIX}\text{-}1$ is the same game for adversaries that reuse no index; it is EUF-CMA for a signer whose indices are chosen by the caller, i.e.\ the log-indexed discipline with durable state.
+\end{gdefn}
+
+\begin{gdefn}[LM-OTS one-time security, game $\mathsf{OTS}$]
+\label{def:g-ots}
+$\mathcal{A}$ names an index $q$. The challenger samples the key identifier $I$ uniformly and an LM-OTS key pair for $(I,q)$ with uniformly random secret values (RFC~8554~\cite{rfc8554}, \S4), and gives $\mathcal{A}$ the identifier $I$ and the one-time public key $K$. $\mathcal{A}$ may ask for one signature, on a message $m$ of its choice, computed with a uniformly random randomiser. It outputs $(m^\ast,\sigma^\ast)$ with $m^\ast\ne m$ and wins if the candidate public key computed from $(I,q,m^\ast,\sigma^\ast)$ (RFC~8554, Algorithm~4b) equals $K$. Its winning probability is $\advg{ots}{\mathrm{LM\text{-}OTS}}(\mathcal{A})$.
+\end{gdefn}
+
+For a hash function $H$, $\advg{cr}{H}(\mathcal{C})$ is the probability that $\mathcal{C}$ outputs $x\ne x'$ with $H(x)=H(x')$; for a keyed function $F$, $\advg{prf}{F}(\mathcal{D})$ is the usual distinguishing advantage between $F(\mathit{seed},\cdot)$ with a uniform secret seed and a uniformly random function.
+
+\emph{Merkle proofs.} The log uses the tree hash of RFC~9162~\cite{rfc9162}: a leaf $x$ hashes to $H(\texttt{0x00}\,\|\,x)$ and an interior node to $H(\texttt{0x01}\,\|\,\ell\,\|\,r)$; $\mathrm{VerifyInclusion}$ and $\mathrm{VerifyConsistency}$ are the verification algorithms of its \S2.1.3.2 and \S2.1.4.2. The revocation tree is a sparse Merkle tree of depth $D$ whose interior nodes hash their two children with $H$; the leaf of a revoked key holds a value $v_{\mathrm{rev}}$ and an absent key the value $v_\emptyset\ne v_{\mathrm{rev}}$. A (non-)membership proof is a list of $D$ siblings, and verification recomputes the root along the key's path from $v_{\mathrm{rev}}$ (membership) or $v_\emptyset$ (non-membership). The default-hash table and the bitmap of \S\ref{M-sec:revocation} only compress this recomputation. An insertion step of W6 for a key $x'$ from root $\rho$ to root $\rho'$ is a non-membership proof $\pi'$ of $x'$ against $\rho$ such that $\rho'$ is the root recomputed from $v_{\mathrm{rev}}$ with the siblings of $\pi'$.
+
+\begin{glem}[Merkle extraction]
+\label{lem:g-merkle}
+There are deterministic algorithms, running in time linear in the length of their inputs, that on the following inputs output either the stated object or a collision of $H$:
+\begin{enumerate}
+\item[(a)] two valid inclusion proofs of $x\ne x'$ at the same index $i$ against the same $(s,r)$: a collision;
+\item[(b)] a valid consistency proof $\pi$ from $(s,r)$ to $(s',r')$, $s\le s'$, and a valid inclusion proof $p$ of $x$ at index $i<s$ against $(s,r)$: a valid inclusion proof of $x$ at index $i$ against $(s',r')$;
+\item[(c)] a valid membership proof and a valid non-membership proof of the same key against the same root $\rho$: a collision;
+\item[(d)] a valid membership proof of a key $x$ against $\rho$ and a W6 insertion step for a key $x'$ from $\rho$ to $\rho'$: a valid membership proof of $x$ against $\rho'$.
+\end{enumerate}
+\end{glem}
+\begin{proof}
+All four cases use one observation (\emph{first disagreement}). Suppose two root recomputations assign values to a node $N$ and to all ancestors of $N$ in the same tree layout, each ancestor's value being $H$ applied to an encoding of the values of its two children, and both arrive at the same root. If they assign different values to $N$, let $A$ be the lowest ancestor of $N$ at which they agree. At the child of $A$ on the path to $N$ they disagree, so the inputs to $H$ at $A$ differ while the outputs agree: a collision, read off in time linear in the path length.
+
+(a) For fixed $(i,s)$, the RFC~9162 verification visits the same node positions whatever the proof. The two recomputations agree at the root and assign $H(\texttt{0x00}\|x)$ and $H(\texttt{0x00}\|x')$ to the leaf; either these are equal, which is a collision, or the observation applies.
+
+(b) Write $s=2^{a_1}+\dots+2^{a_m}$ with $a_1>\dots>a_m$ and let $F_1,\dots,F_m$ be the complete subtrees of the tree of size $s$ covering the leaf ranges $[0,2^{a_1}), [2^{a_1},2^{a_1}+2^{a_2}),\dots$ in order. In the left-filled trees of RFC~9162, the root of size $s$ is $H(\texttt{0x01}\|F_1\|H(\texttt{0x01}\|F_2\|\cdots F_m))$; each $F_j$ is also a node of the tree of every size $s'\ge s$; and in that tree $F_{m-1},\dots,F_1$ are, bottom-up, the left siblings of the ancestors of $F_m$. Accordingly, the verification of $\pi$ starts from the claimed value of $F_m$, folds the claimed values of $F_{m-1},\dots,F_1$ into both recomputed roots, and folds the remaining elements, right siblings in the new tree, into the new root only. A valid $\pi$ therefore assigns values to $F_1,\dots,F_m$ and to their ancestors in the old tree, and to $F_m$, its ancestors and their siblings in the new tree. Let leaf $i$ lie in $F_j$. The proof $p$ assigns a value to $F_j$ and to all its ancestors in the old tree; by the observation, it agrees with $\pi$ on $F_j$, or a collision follows. If it agrees, take the first $a_j$ elements of $p$ (the path inside $F_j$), followed by the siblings of the new-tree ancestors of $F_j$ as assigned by $\pi$. For $j<m$, the first of these siblings is the intermediate value of the new-tree node whose left sibling is $F_j$. Verifying the result against $(s',r')$ recomputes $\pi$'s values from $F_j$ upwards, and so $r'$. A script (\texttt{formal/merkle\_transport\_check.py}) runs this construction on honest trees for all $1\le s<s'\le 48$ and $i<s$, 18{,}424 cases, and checks that its output equals the RFC~9162 audit path of size $s'$ and verifies.
+
+(c) Both recomputations follow the path of the same key, from leaf values $v_{\mathrm{rev}}\ne v_\emptyset$, to the same root; apply the observation.
+
+(d) If $x=x'$, case (c) applies to the membership proof of $x$ and to $\pi'$. Otherwise let $A$ be the deepest common ancestor of the leaves of $x$ and $x'$, with child $X$ on $x$'s side and $Y$ on $x'$'s side. Both proofs assign values to $A$ and its ancestors, to $X$ and $Y$, and to the siblings of the ancestors of $A$. By the observation they agree on all of these, or a collision follows. The insertion changes only the nodes on the path of $x'$: $Y$ becomes $Y'$ and the ancestors of $A$ are recomputed with unchanged siblings. Hence the proof made of the old siblings of $x$ below $A$, then $Y'$ (computed from $\pi'$), then the siblings above $A$, recomputes $\rho'$ from $v_{\mathrm{rev}}$ at $x$.
+\end{proof}
+
+\subsubsection{Execution model}
+\label{sec:games-model}
+
+\begin{gdefn}[System game]
+\label{def:g-system}
+The challenger runs the honest parties of one origin under a fixed policy: a witness set $\mathcal{W}$ with $|\mathcal{W}|=n$, a threshold $k$ and a corruption bound $f$. It offers $\mathcal{A}$ the following classical oracles.
+\begin{itemize}
+\item \emph{Setup.} For each $w\in\mathcal{W}$, $(pk_w,sk_w)\gets\mathsf{KGen}_w$, where $\Sigma_w$ is a stateless scheme or a log-indexed LMS key used at index $e-e_{0,w}$, with $e_{0,w}$ the first epoch of $w$'s key (\S\ref{M-sec:c2}). Every device starts with $C_d=\bot$ and the same policy $(\mathcal{W},(pk_w)_w,k)$. $\mathcal{A}$ receives all public keys. Unless a game says otherwise, $\mathcal{A}$ generates the operator's and the vendor's keys itself and acts for both.
+\item $\orc{Corrupt}(w)$: if fewer than $f$ witnesses are corrupted, add $w$ to $F$ and return $sk_w$ and $w$'s state; from then on $\mathcal{A}$ acts for $w$. A \emph{static} adversary makes all its $\orc{Corrupt}$ queries before \emph{Setup}.
+\item $\orc{Cosign}(w,C,\sigma_L,\pi,\Delta_\rho,t)$ for $w\notin F$: run Algorithm~\ref{M-alg:witness} on $w$'s state, with $t$ as $w$'s clock reading, and return its output.
+\item $\orc{Adopt}(d,P,\mathit{now})$ and $\orc{Install}(d,P,\mathit{now})$: run Algorithm~\ref{M-alg:adopt}, respectively Algorithm~\ref{M-alg:install}, on device $d$'s state with package $P$ and clock reading $\mathit{now}$.
+\end{itemize}
+Honest witnesses' states persist across queries and are never rolled back. A witness whose state is rolled back is modelled by $\orc{Corrupt}$, as in (A3). Except in the freshness game, $\mathcal{A}$ chooses every $t$ and $\mathit{now}$. $\mathrm{Acc}(d,C)$ denotes the event that $\orc{Adopt}(d,\cdot)$ executes $C_d\gets C$. We assume that $\mathrm{enc}$ is injective and that the encodings $M_L(C)$ and $M_W(C,t)$, with their distinct prefixes, are injective in $C$ and in $(C,t)$.
+\end{gdefn}
+
+The history $X_1,X_2,\dots$ of an honest witness is as in \S\ref{sec:proofs}. The part of Claim~\ref{cl:chain} that follows from the code of Algorithm~\ref{M-alg:witness} alone, without any assumption, is used below: along the history, epochs and tree sizes strictly increase (W3--W5); for consecutive $X_a,X_{a+1}$ the witness verified a consistency proof $\pi_a$ from $(s(X_a),r(X_a))$ to $(s(X_{a+1}),r(X_{a+1}))$ (W5) and a chain of W6 insertion steps from $\rho(X_a)$ to $\rho(X_{a+1})$; and an honest witness signs $M_W(C,t)$ only inside $\textsc{Cosig}(C,t)$ for a $C$ in its history.
+
+\emph{Forged cosignatures.} Let $\mathsf{Forge}$ be the event that some $\orc{Adopt}$ query counts, in $\textsc{CountCosigs}$, a cosignature attributed to a witness $w$ that is not corrupted at that moment, on a message $M_W(C,t)$ that $w$ never signed. For each $w$ let $\varepsilon_w=\advg{euf\text{-}cma}{\Sigma_w}(\mathcal{B}_w)$ if $\Sigma_w$ is stateless and $\varepsilon_w=\advg{lix\text{-}1}{}(\mathcal{B}_w)$ if it is log-indexed LMS, and let $\varepsilon_\Sigma$ bound the advantage of every reduction of this kind (for any $w$, with the running time stated in Lemma~\ref{lem:g-forge}).
+
+\begin{glem}[No forged cosignatures]
+\label{lem:g-forge}
+For every $\mathcal{A}$ there are reductions $\mathcal{B}_w$, each running in about the time of $\mathcal{A}$ plus the simulation, such that $\Pr[\mathsf{Forge}]\le\sum_{w\in\mathcal{W}}\varepsilon_w\le n\,\varepsilon_\Sigma$. If $\mathcal{A}$ is static, $\Pr[\mathsf{Forge}]\le(n-f)\,\varepsilon_\Sigma$.
+\end{glem}
+\begin{proof}
+$\mathcal{B}_w$ receives $pk$ from its challenger and uses it as $pk_w$. It generates all other keys and simulates the system game, answering $w$'s signing operations through its oracle, and it aborts if $\mathcal{A}$ corrupts $w$. When $\mathsf{Forge}$ occurs for $w$, $\mathcal{B}_w$ outputs the counted pair $(M_W(C,t),\sigma)$, a valid signature on an unqueried message. For a log-indexed key, $w$ signs at index $e-e_{0,w}$ only through its per-epoch cache (line~\ref{M-line:cached}), which persists because honest state is durable, so no index is reused and $\mathcal{B}_w$ is a valid $\mathsf{LIX}\text{-}1$ adversary. The device counts the cosignature only if its index is $e(C)-e_{0,w}$; $w$ signed at most one message, different from $M_W(C,t)$, at that index, so the output wins $\mathsf{LIX}\text{-}1$. A union bound over $w$ gives the first claim. A static adversary can, without loss of generality, corrupt exactly $f$ witnesses: it can run any extra corrupted witness honestly. $F$ is then fixed before \emph{Setup}, so the reduction can embed its challenge in the $j$-th witness outside $F$, for $j=1,\dots,n-f$.
+\end{proof}
+
+\subsubsection{Split view (Theorem~\ref{M-thm:noneq})}
+\label{sec:games-sv}
+In the computational setting, two checkpoints of one origin cannot be called ``not prefixes of one another'' without exhibiting the leaves. A conflict is therefore defined by evidence.
+
+\begin{gdefn}[Conflict evidence; game $\mathsf{SV}$]
+\label{def:g-sv}
+For checkpoints $C_1,C_2$ of one origin, \emph{conflict evidence} is one of:
+(E)~$e(C_1)=e(C_2)$ and $C_1\ne C_2$;
+(S)~$s(C_1)=s(C_2)$ and $r(C_1)\ne r(C_2)$;
+(F)~a tuple $(i,x_1,p_1,x_2,p_2)$ with $i<\min(s(C_1),s(C_2))$, $x_1\ne x_2$, and $\mathrm{VerifyInclusion}(x_j,i,s(C_j),p_j,r(C_j))$ for $j=1,2$.
+In game $\mathsf{SV}$, $\mathcal{A}$ plays the system game with full control of the operator, the network and up to $f$ witnesses, and outputs $(d_1,C_1,d_2,C_2,\mathit{ev})$. It wins if $\mathrm{Acc}(d_1,C_1)$ and $\mathrm{Acc}(d_2,C_2)$ occurred ($d_1=d_2$ is allowed) and $\mathit{ev}$ is conflict evidence for $(C_1,C_2)$.
+\end{gdefn}
+Evidence of type (F) covers the prefix definition of \S\ref{sec:proofs} whenever the leaves are known: if $\mathcal{A}$ can open $C_1$ and $C_2$ to leaf sequences of which neither is a prefix of the other, it can compute inclusion proofs at the first index where they differ.
+
+\begin{gthm}[Non-equivocation]
+\label{thm:g-sv}
+Let $f<2k-n$. For every $\mathcal{A}$ there are reductions $\mathcal{B}_w$ ($w\in\mathcal{W}$) and $\mathcal{C}$, each running in about the time of $\mathcal{A}$ plus the simulation, such that
+\[
+\advg{sv}{}(\mathcal{A})\;\le\;\sum_{w\in\mathcal{W}}\varepsilon_w+\advg{cr}{H}(\mathcal{C})\;\le\; n\,\varepsilon_\Sigma+\advg{cr}{H}(\mathcal{C}),
+\]
+and $\advg{sv}{}(\mathcal{A})\le(n-f)\,\varepsilon_\Sigma+\advg{cr}{H}(\mathcal{C})$ if $\mathcal{A}$ is static. For evidence of types (E) and (S) alone, the term $\advg{cr}{H}$ disappears. The bound contains no term for the operator's signature scheme.
+\end{gthm}
+\begin{proof}
+Let $G_0$ be $\mathsf{SV}$ and $G_1$ the same game, aborted when $\mathsf{Forge}$ occurs. By Lemma~\ref{lem:g-forge}, $|\Pr[G_0]-\Pr[G_1]|\le\Pr[\mathsf{Forge}]\le\sum_w\varepsilon_w$.
+
+Suppose $\mathcal{A}$ wins $G_1$. Device $d_j$ counted cosignatures on $C_j$ from a set $S_j$ of $k$ distinct witnesses, $j=1,2$, so $|S_1\cap S_2|\ge 2k-n$. \emph{This is where $f<2k-n$ is used:} since $|F|\le f<2k-n$, some $w\in S_1\cap S_2$ is never corrupted. As $\mathsf{Forge}$ did not occur, $w$ signed $M_W(C_1,\cdot)$ and $M_W(C_2,\cdot)$. By the injectivity of the encodings and the code of Algorithm~\ref{M-alg:witness}, $C_1$ and $C_2$ are in $w$'s history; say $C_1=X_a$ and $C_2=X_b$ with $a\le b$. If $a=b$, then $C_1=C_2$, which excludes (E) and (S), and (F) gives two inclusion proofs of $x_1\ne x_2$ at index $i$ against one $(s,r)$, hence a collision by Lemma~\ref{lem:g-merkle}(a). If $a<b$, then $e(C_1)<e(C_2)$ and $s(C_1)<s(C_2)$, which excludes (E) and (S). For (F), apply Lemma~\ref{lem:g-merkle}(b) to $p_1$ along $\pi_a,\dots,\pi_{b-1}$: each step yields a collision or an inclusion proof of $x_1$ at index $i$ against the next checkpoint. At $X_b=C_2$, Lemma~\ref{lem:g-merkle}(a) applied to that proof and $p_2$ yields a collision.
+
+$\mathcal{C}$ simulates $G_1$ in full: it knows every secret key, records the proofs that each honest witness verified, finds $w$ from $S_1$, $S_2$ and $F$, and runs these extractions. Hence $\Pr[G_1]\le\advg{cr}{H}(\mathcal{C})$, and the static bound follows from Lemma~\ref{lem:g-forge}. $\mathcal{A}$ generated the operator's key and used it arbitrarily, so no property of the operator's signatures was used.
+\end{proof}
+
+\begin{grem}
+\label{rem:g-sv}
+(i)~\emph{Tightness.} The factor $n$ (or $n-f$) comes from a union bound over the witness keys, not from an attack. We do not claim that the bound is tight; a multi-user notion of unforgeability with corruptions would replace the sum by one term.
+(ii)~\emph{One device (P2).} If $d_1=d_2$ and $C_1$ was adopted before $C_2$, the device itself verified consistency proofs from each trusted checkpoint to the next (Algorithm~\ref{M-alg:adopt}). Lemma~\ref{lem:g-merkle}(b) along these proofs gives $\advg{sv}{}\le\advg{cr}{H}$ for this case, without signature assumptions and for any $f$.
+(iii)~\emph{Policy changes.} Each cosignature names the policy that the witness holds in force for the checkpoint's epoch and the policy that the checkpoint announces (\S\ref{M-sec:c2}); a device applies a change only with its announcing checkpoint, whose $k$ cosignatures under its current policy must name the change. Consider devices that accept conflicting checkpoints of one epoch $e$, under policies of the vendor's sequence. If both count under the same policy, the proof above applies to it. Otherwise one device counts its checkpoint $C$ under some $(\mathcal{W},k)$ that the other device left: it adopted the announcing checkpoint $A$ of the next policy, of epoch below~$e$, with $k$ cosignatures of $\mathcal{W}$ that name the change. With $2k-|\mathcal{W}|>f$, an honest witness $w$ cosigned both $A$ and $C$; it cosigned $A$ first (W3), so $C$ extends $A$ (W5) and has epoch $e\ge e_0$, for which $w$ names the newer policy, not $(\mathcal{W},k)$, a contradiction. Each policy therefore needs only $2k-|\mathcal{W}|>f$, and no condition between consecutive policies is required; the argument does not need a witness that a change adds to check the cosignatures of the announcing checkpoint from which it starts. Without policy-bound cosignatures, the pairwise condition $k+k'-|\mathcal{W}\cup\mathcal{W}'|>f$ would not suffice: a device that missed two changes could count old-policy witnesses on a later checkpoint, and $3$ of $\{w_0,\dots,w_3\}\to4$ of $\{w_0,\dots,w_4\}\to4$ of $\{w_0,\dots,w_5\}$ with $f=1$ lets one Byzantine witness split it from an up-to-date device; our tests execute this case. The union bound runs over the witnesses of every policy, each of which counts towards the corruption budget while a device holds a policy that names it, and both devices must hold authentic policies. Authenticating the logged policy entry adds the vendor's signature and an inclusion proof, which we do not formalise here, and neither key rotation nor origin succession is modelled.
+(iv)~\emph{Corollary~1.} The adversary of $\mathsf{SV}$ holds the operator's key and may reuse every one-time key, so P2--P3 do not rely on the operator's state management.
+\end{grem}
+
+\subsubsection{Log-indexed LMS (Lemmas~\ref{M-lem:reuse} and~\ref{M-lem:confine}, Corollary~1)}
+\label{sec:games-lms}
+Consider LMS of height $h$ with LM-OTS over an $n_H$-bit hash $H_{n_H}$ ($n_H=192$ for the SHA-256/192 sets). Its secret values and the randomiser $R_{\mathrm{OTS}}$ are derived from a secret seed by a function $F$: the pseudorandom key generation of RFC~8554~\cite{rfc8554}, Appendix~A, and the deterministic randomiser of \S\ref{M-sec:c2}.
+
+\begin{gthm}[Security of log-indexed LMS under state reuse]
+\label{thm:g-lix}
+For every $\mathcal{A}$ against $\mathsf{LIX}$ there are $\mathcal{D}$, $\mathcal{B}$ (making one signing query) and $\mathcal{C}$, each running in time about $t_{\mathcal{A}}$ plus one LMS key generation, such that
+\[
+\advg{lix}{}(\mathcal{A})\;\le\;\advg{prf}{F}(\mathcal{D})+2^h\cdot\advg{ots}{\mathrm{LM\text{-}OTS}}(\mathcal{B})+\advg{cr}{H_{n_H}}(\mathcal{C}).
+\]
+If the secret values are sampled uniformly and signing is randomised, so that every call is recorded, the first term is absent; with a derived randomiser it remains, because $F$ also produces the randomiser. The bound holds even if $\mathcal{A}$ is also given the complete one-time secret key of every reused index. The last term may be replaced by $\advg{mt\text{-}spr}{H_{n_H}}(\mathcal{C})$, the probability that $\mathcal{C}$ outputs a second preimage for one of the $2^{h+1}-1$ node inputs of the honest tree, each of which begins with its own prefix $(I,\text{node number})$.
+\end{gthm}
+\begin{proof}
+$G_0$ is $\mathsf{LIX}$. $G_1$ replaces $F(\mathit{seed},\cdot)$ by a uniformly random function. $\mathcal{D}$ runs $G_0$ with its oracle in place of $F$ and outputs~1 if $\mathcal{A}$ wins, so $|\Pr[G_0]-\Pr[G_1]|\le\advg{prf}{F}(\mathcal{D})$. In $G_1$, let $\mathcal{A}$ win with $(m^\ast,\sigma^\ast)$, $q^\ast=\mathrm{idx}(\sigma^\ast)$, and let $K'$ be the candidate one-time public key computed from $\sigma^\ast$.
+
+\emph{Case $K'\ne K_{q^\ast}$.} Verification recomputes the root $T_1$ from the leaf input $I\|q^\ast{+}2^h\|\texttt{D\_LEAF}\|K'$ along the path in $\sigma^\ast$, whose node positions are fixed by $q^\ast$. The honest tree computes the same root from the different input $I\|q^\ast{+}2^h\|\texttt{D\_LEAF}\|K_{q^\ast}$. The first-disagreement observation of Lemma~\ref{lem:g-merkle} yields a collision, so $\mathcal{C}$, which simulates $G_1$ and knows the honest tree, wins with this probability. The colliding pair always contains one honestly computed node input, each with its own prefix $(I,\text{node number})$. The event is therefore a second preimage for one of $2^{h+1}-1$ fixed targets, which gives the multi-target form below.
+
+\emph{Case $K'=K_{q^\ast}$.} $\mathcal{B}$ picks $\hat q\in[0,2^h)$ uniformly and obtains $(I,K_{\hat q})$ from its $\mathsf{OTS}$ challenger. It samples all other one-time keys with the same $I$ and builds the tree. It answers $\orc{Sign}(q,m)$ itself for $q\ne\hat q$, including all reused indices, whose secret keys it may also hand out. For $q=\hat q$ it forwards the first recorded call to its oracle, answers a cached repeat (deterministic signing only) with the stored answer, and aborts on a second recorded call. If $q^\ast=\hat q$, it outputs $(m^\ast,\sigma^\ast_{\mathrm{ots}})$, which is valid because $m^\ast\notin Q_{\hat q}$. Until an abort, $\mathcal{A}$'s view is distributed as in $G_1$ and independent of $\hat q$. An abort makes $\hat q$ reused, and a reused index cannot be the winning index, so $\Pr[\mathcal{B}\text{ wins}]\ge\Pr[\mathcal{A}\text{ wins}\wedge K'=K_{q^\ast}]/2^h$.
+\end{proof}
+
+\begin{grem}[What a reuse gives]
+\label{rem:g-reuse}
+Two LM-OTS signatures at index $q$, on messages whose base-$2^w$ digit vectors (message digits and checksum) are $a(Q_1)$ and $a(Q_2)$, reveal in every chain $i$ the chain value at position $\min(a_i(Q_1),a_i(Q_2))$. Hence they allow a signature on any message whose digit vector is coordinatewise at least that minimum, and only at index $q$~\cite{bruinderink2017,fluhrer2023}. The forger grinds the randomiser until a digest qualifies. This is the A8 forgery of \S\ref{M-sec:eval}: a median of $2.1\cdot10^{8}$ attempts for one reused index at $w=8$, and $1.3\cdot10^{14}$ at $w=4$. Its cost depends on $w$ and on the pair of messages, so Theorem~\ref{thm:g-lix} does not rely on it. The theorem over-approximates the reuse by giving away the whole one-time key at every reused index, as the Tamarin model of \S\ref{sec:proofs} does, and still confines forgeries to reused indices. The factor $2^h$ comes from guessing the index. The (quantum) random-oracle analyses of LMS~\cite{katz2016lms,eaton2017lms} treat all one-time keys at once, since every hash input carries $(I,q)$. We do not re-derive such a bound and make no claim that the factor is necessary.
+\end{grem}
+
+\begin{gcor}[Lemmas~\ref{M-lem:reuse} and~\ref{M-lem:confine}, computationally]
+\label{cor:g-confine}
+Consider the system game in which the operator is honest, its secret key $sk_L$ is not given to $\mathcal{A}$, and its signer is exposed to state loss: $\mathcal{A}$ may query $\orc{OpSign}(q,C)$, which returns $\mathsf{Sign}(sk_L,q,M_L(C))$ for any $q$ and any checkpoint $C$. Let $R$ be the set of indices at which two different checkpoints were signed.
+\begin{enumerate}
+\item[(i)] \emph{Confinement.} The probability that some honest witness accepts under W1--W2, or some device accepts in Algorithm~\ref{M-alg:adopt}, an operator signature on $M_L(C)$ for a checkpoint $C$ that $\orc{OpSign}$ never signed at index $e(C)-e_0$, with $e(C)-e_0\notin R$, is at most $\advg{lix}{}(\mathcal{A}')$ for a reduction $\mathcal{A}'$. In particular, if $R=\{q\}$ (Lemma~\ref{M-lem:confine}), such a signature is on a checkpoint of epoch $e_0+q$, except with that probability.
+\item[(ii)] \emph{Attribution.} Lemma~\ref{M-lem:reuse} holds deterministically: it uses only the index checks and the injectivity of $\mathrm{enc}$. If the operator's state is durable ($R=\emptyset$), the probability that $\mathcal{A}$ outputs W4 evidence, i.e.\ two valid operator signatures with index $e-e_0$ on two different checkpoints of epoch $e$, is at most $\advg{lix\text{-}1}{}(\mathcal{A}'')$. Evidence of a reuse therefore incriminates only an operator that did sign twice.
+\end{enumerate}
+\end{gcor}
+\begin{proof}
+(i)~$\mathcal{A}'$ forwards $\orc{OpSign}$ queries to its $\orc{Sign}$ oracle, simulates the rest of the system game with its own keys, and runs the W1--W2 and device checks. On the stated event, it outputs $(M_L(C),\sigma_L)$. The index check makes $\mathrm{idx}(\sigma_L)=e(C)-e_0\notin R$, so at most one message was signed at that index, and $M_L(C)$ was not; this wins $\mathsf{LIX}$. (ii)~Of two different checkpoints of one epoch, at most one was signed at index $e-e_0$, so $\mathcal{A}''$ outputs the other one.
+\end{proof}
+The rest of Lemma~\ref{M-lem:confine} needs no further assumption. An honest witness that has cosigned an epoch $\ge e_0+q$ refuses a forged checkpoint of epoch $e_0+q$ (W3, W4). A device accepts one only with $k$ cosignatures, of which at least one, except with probability $\Pr[\mathsf{Forge}]$, comes from an honest witness that had not yet closed that epoch.
+
+\subsubsection{Freshness (Lemma~\ref{M-lem:fresh})}
+\label{sec:games-fresh}
+
+\begin{gdefn}[Game $\mathsf{FRESH}$]
+\label{def:g-fresh}
+This is the system game with a real-time variable $T$, initially~0, which $\mathcal{A}$ may only increase. Clock assumption (A4) constrains the time readings: for $\orc{Cosign}$ to an honest witness, $\mathcal{A}$ supplies a $t$ with $|t-T|\le\delta_w$, and for $\orc{Adopt}$ and $\orc{Install}$ a $\mathit{now}$ with $|\mathit{now}-T|\le\delta$. A device persists $C_d$ together with the $\tau_d$ set at its adoption (later refreshes of $\tau_d$ may be lost, cf.\ \S\ref{M-sec:c4}). $\mathcal{A}$ wins if at some moment a device holds $(C_d,\tau_d)$ with $C_d\ne\bot$ while no never-corrupted witness has signed a message $M_W(C_d,t)$ at a real time $T'\ge\tau_d-\delta_w$.
+\end{gdefn}
+
+\begin{gprop}[Freshness]
+\label{prop:g-fresh}
+If $f<k$ (implied by $f<2k-n$), then $\advg{fresh}{}(\mathcal{A})\le\sum_w\varepsilon_w$. Consequently, if no never-corrupted witness signs a cosignature after real time $t_0$, then, except with this probability, every $\orc{Install}$ query at real time $T>t_0+\Delta_{\max}+\delta+\delta_w$ is rejected.
+\end{gprop}
+\begin{proof}
+Assume $\mathsf{Forge}$ does not occur (Lemma~\ref{lem:g-forge}). Whenever $\tau_d$ is set, by adoption or by a refresh, it equals $t_{\min}$ of a set of $k$ cosignatures on $C_d$ from distinct witnesses that $\textsc{CountCosigs}$ counted; a lost refresh restores such an earlier value. Since $f<k$, one of these $k$ witnesses, $w$, is never corrupted. It signed $M_W(C_d,t)$ with $t\ge t_{\min}=\tau_d$, at a real time $T'$ at which its clock read $t$, so $T'\ge t-\delta_w\ge\tau_d-\delta_w$. For the consequence: Algorithm~\ref{M-alg:install} accepts only if $\mathit{now}-\tau_d\le\Delta_{\max}$, i.e.\ $\tau_d\ge T-\delta-\Delta_{\max}$. Some never-corrupted witness then signed at real time at least $T-\Delta_{\max}-\delta-\delta_w>t_0$.
+\end{proof}
+Only $f<k$ is needed here, and no hash assumption. Taking the minimum is what defeats far-future times from corrupted witnesses. Ignoring cosignatures dated beyond $\mathit{now}+\delta$ is not needed for the bound.
+
+\subsubsection{Revocation (Proposition~\ref{M-prop:rev}, P5)}
+\label{sec:games-rev}
+
+\begin{gdefn}[Game $\mathsf{REV}$]
+\label{def:g-rev}
+This is the system game in which honest witnesses enforce W6 and devices run Algorithm~\ref{M-alg:install}. $\mathcal{A}$ wins by outputting either
+(R1)~a successful $\orc{Install}(d,\cdot)$ of a manifest $m$ while $d$ held $C_d$, a checkpoint $C_1$ with $\mathrm{Acc}(d',C_1)$ for some device $d'$ and $e(C_1)\le e(C_d)$, and a valid membership proof of $\mathrm{key}_D(\mathrm{enc}(m))$ against $\rho(C_1)$; or
+(R2)~checkpoints $C_1,C_2$ with $\mathrm{Acc}(d_1,C_1)$, $\mathrm{Acc}(d_2,C_2)$ and $e(C_1)<e(C_2)$, a key $x$, a valid membership proof of $x$ against $\rho(C_1)$ and a valid non-membership proof of $x$ against $\rho(C_2)$.
+\end{gdefn}
+
+\begin{gprop}[Revocation]
+\label{prop:g-rev}
+If $f<2k-n$, then for every $\mathcal{A}$ there is a $\mathcal{C}$ with $\advg{rev}{}(\mathcal{A})\le\sum_w\varepsilon_w+\advg{cr}{H}(\mathcal{C})$.
+\end{gprop}
+\begin{proof}
+Abort on $\mathsf{Forge}$ as in Theorem~\ref{thm:g-sv}. (R2): as there, some never-corrupted witness $w$ has $C_1=X_a$ and $C_2=X_b$ in its history, with $a<b$ since $e(C_1)<e(C_2)$. Lemma~\ref{lem:g-merkle}(d), applied along the W6 insertion steps that $w$ verified from $\rho(X_a)$ to $\rho(X_b)$, turns the membership proof against $\rho(C_1)$ into one against $\rho(C_2)$, or yields a collision. With the non-membership proof, Lemma~\ref{lem:g-merkle}(c) yields a collision. (R1): if $e(C_1)=e(C_d)$ and $C_1\ne C_d$, this is evidence (E), impossible after the abort (proof of Theorem~\ref{thm:g-sv}); if $C_1=C_d$, set $\rho'=\rho(C_d)$; if $e(C_1)<e(C_d)$, the (R2) argument with $C_2=C_d$ gives a membership proof against $\rho'=\rho(C_d)$. In each case Algorithm~\ref{M-alg:install} verified a non-membership proof of the same key against $\rho(C_d)$; the key depends only on $m$, so it is the same key for a re-signed copy. Lemma~\ref{lem:g-merkle}(c) yields a collision. $\mathcal{C}$ simulates the game and performs these extractions.
+\end{proof}
+Like Claim~\ref{cl:addonly}, the proof does not use the requirement of W6 that each insertion is backed by a logged revocation entry. Nor does the game capture completeness, i.e.\ that every logged revocation is inserted. Complete W6 (\S\ref{M-sec:revocation}) gives completeness by the same history argument: an honest witness cosigns $C_2$ only after checking that the insertions from $\rho(X_a)$ to $\rho(X_b)$ are exactly the revocations logged in $[s(X_a),s(X_b))$, each once, so for any accepted $C$ every revocation logged below $s(C)$ is a member of $\rho(C)$, except with the collision probability of the log tree and of the revocation tree, since the witness recomputes both roots. We do not write this out as a game. P4 is enforced by the device's counters and needs no game. The computational content of P1 is that an index of the log carries one entry across all accepted checkpoints, which is evidence (F) of Theorem~\ref{thm:g-sv}.
+
+\subsubsection{Quantum adversaries (Theorem~\ref{M-thm:reanchor})}
+\label{sec:games-pq}
+\emph{Two-stage adversary.} $\mathcal{A}=(\mathcal{A}_{\mathrm{pre}},\mathcal{A}_{\mathrm{post}})$. Before Q-day, a classical $\mathcal{A}_{\mathrm{pre}}$ plays the system game. We take as a hypothesis what Theorem~\ref{M-thm:reanchor} assumes about this phase. The devices considered (\emph{migrated} devices) hold the authentic post-quantum policy: PQ witness keys $\mathcal{W}_{\mathrm{PQ}}$ with threshold $k$, the cut-over size $N^\star$, the operator's LMS key with first epoch $e_0$, and the vendor's PQ key. They have also adopted $C^\star$ with $k$ PQ cosignatures. Establishing this hypothesis is where the classical schemes' security against the classical $\mathcal{A}_{\mathrm{pre}}$ is used; we do not formalise that step. Proposition~\ref{prop:g-commit} below relaxes the hypothesis for commitment-first delivery. At Q-day, a quantum $\mathcal{A}_{\mathrm{post}}$ receives $\mathcal{A}_{\mathrm{pre}}$'s state and every classical secret key (witnesses, operator, vendor), which models Shor's algorithm. Honest parties are classical machines, so all oracle queries stay classical: the right notion is security against quantum adversaries with classical queries, not quantum-query security.
+
+\emph{Games.} In $\mathsf{PQ\text{-}SV}$, $\mathcal{A}$ wins with conflict evidence for two checkpoints accepted by migrated devices, counting $C^\star$ as accepted; evidence of type (F) at an index $i<N^\star$ is included. In $\mathsf{PQ\text{-}INT}$ the operator is honest with durable state, and the operator's LMS key and the vendor's PQ key are generated by the challenger and never revealed. $\mathcal{A}$ wins if a migrated device installs $(m,\sigma_V)$, with log entry $x=\mathrm{enc}(m)\|\sigma_V$ at index $i$ against $C_d$, such that (a)~the vendor never signed $m$ with its PQ key; or (b)~the operator never signed $C_d$; or (c)~the operator signed $C_d$, but the leaf at index $i$ of its log is not $x$.
+
+\begin{gthm}[Quantum-safe re-anchoring]
+\label{thm:g-pq}
+Let $\varepsilon^{\mathrm Q}_w$ be defined like $\varepsilon_w$ but for quantum reductions with classical signing queries. Under the hypothesis above, for every $\mathcal{A}$ with quantum $\mathcal{A}_{\mathrm{post}}$ there are quantum reductions such that
+\begin{align*}
+\advg{pq\text{-}sv}{}(\mathcal{A})&\le\textstyle\sum_{w\in\mathcal{W}_{\mathrm{PQ}}}\varepsilon^{\mathrm Q}_w+\advg{cr}{H}(\mathcal{C}),\\
+\advg{pq\text{-}int}{}(\mathcal{A})&\le\advg{euf\text{-}cma}{\Sigma_V}(\mathcal{B}_V)+\advg{lix\text{-}1}{}(\mathcal{B}_L)+\advg{cr}{H}(\mathcal{C}'),
+\end{align*}
+provided fewer than $2k-n$ PQ witness keys are corrupted. No classical scheme appears in either bound.
+\end{gthm}
+\begin{proof}
+The reductions of Lemma~\ref{lem:g-forge}, Theorem~\ref{thm:g-sv} and Corollary~\ref{cor:g-confine} are straight-line and black-box, so they run unchanged with a quantum $\mathcal{A}_{\mathrm{post}}$ and become quantum algorithms of about the same running time. They generate every classical key themselves and can therefore hand those keys to $\mathcal{A}_{\mathrm{post}}$. First bound: for $s\ge N^\star$, $\textsc{CountCosigs}$ counts only keys in $\mathcal{W}_{\mathrm{PQ}}$. Every checkpoint that a migrated device accepts after $C^\star$ has $e>e_0$ and $s\ge N^\star$ (rollback check), and $C^\star$ itself carries a PQ quorum. So every quorum in the proof of Theorem~\ref{thm:g-sv} is a PQ quorum, and that proof applies with $\mathcal{W}_{\mathrm{PQ}}$. Second bound: (a)~$\mathcal{B}_V$ embeds its challenge as the vendor's PQ key and outputs $(m,\sigma_V)$, which Algorithm~\ref{M-alg:install} verified. (b)~$\mathcal{B}_L$ embeds its $\mathsf{LIX}\text{-}1$ challenge as the operator's LMS key; the device checked $\mathrm{idx}(\sigma_L)=e(C_d)-e_0$, so $(M_L(C_d),\sigma_L)$ wins. (c)~The honest operator's $r(C_d)$ is the tree hash of its log, so $\mathcal{C}'$ computes the inclusion proof of the true leaf at $i$, and Lemma~\ref{lem:g-merkle}(a) with the device's proof of $x$ yields a collision.
+\end{proof}
+
+\emph{Commitment-first migration.} The hypothesis of Theorem~\ref{thm:g-pq} is that migrated devices hold the PQ policy and $C^\star$ before Q-day. Commitment-first migration (\S\ref{M-sec:c3}) delivers before Q-day only a logged entry carrying $e_0$ and $h^\star=H(\mathsf{tag}\|\mathrm{enc}(\Pi^\star))$, where $\Pi^\star$ consists of the PQ policy ($k$, $n$, scheme identifiers) and the witness, operator and vendor public keys, and $\mathrm{enc}$ is injective; the device accepts the entry only with an inclusion proof against a checkpoint it trusts. A device \emph{froze by Q-day} if it accepted the vendor's entry and entered the committed state no later than Q-day; in that state it adopts no checkpoint and installs nothing until it receives some $\Pi$ with $H(\mathsf{tag}\|\mathrm{enc}(\Pi))=h^\star$ and a checkpoint $C^\star$ of epoch $e_0$ with $k$ cosignatures under the keys in $\Pi$. If its last view $C_d$ is older, it adopts $C^\star$ by a consistency proof from $C_d$. If $C_d$ is newer, it checks a consistency proof from $C^\star$ to $C_d$, keeps $C_d$, and installs nothing until it adopts a checkpoint $C'$ with $k$ cosignatures under the keys in $\Pi$ and a consistency proof from $C_d$ (PQ confirmation).
+
+\begin{gprop}[Commitment first]
+\label{prop:g-commit}
+Assume that before Q-day each considered device accepted only the honest vendor's commitment, with $h^\star$ computed from an honestly generated $\Pi^\star$ (the classical schemes are secure against $\mathcal{A}_{\mathrm{pre}}$; we do not formalise this step), and that it froze by Q-day. Then there is a $\mathcal{C}''$ such that each advantage of Theorem~\ref{thm:g-pq}, for these devices counted as migrated, grows by at most $\advg{spr}{H}(\mathcal{C}'')$, the probability of a second preimage of the fixed input $\mathsf{tag}\|\mathrm{enc}(\Pi^\star)$.
+\end{gprop}
+\begin{proof}
+Until the device leaves the committed state it accepts nothing, so nothing $\mathcal{A}_{\mathrm{post}}$ does before then changes its state. It leaves that state only with some $\Pi$ that hashes to $h^\star$. If $\Pi\ne\Pi^\star$, then $\mathsf{tag}\|\mathrm{enc}(\Pi)$ is a second preimage of $\mathsf{tag}\|\mathrm{enc}(\Pi^\star)$, because $\mathrm{enc}$ is injective; $\mathcal{C}''$ generates $\Pi^\star$ honestly, simulates the game with all keys, and outputs it. Otherwise the device holds the authentic PQ policy. If $C_d$ is older than $C^\star$, it adopts $C^\star$, which carries $k$ PQ cosignatures, and from then on it is a migrated device in the sense of Theorem~\ref{thm:g-pq}. If $C_d$ is newer, it installs nothing until it adopts $C'$, which carries $k$ PQ cosignatures, has $e(C')>e_0$ and $s(C')\ge N^\star$, and extends $C_d$; the proof of Theorem~\ref{thm:g-pq} uses about $C^\star$ only these facts, so it applies with $C'$ in place of $C^\star$, and nothing about how $C_d$ was obtained is used. In particular a $C_d$ on a branch that only classical witnesses cosigned is never extended by a PQ quorum unless that branch is the one the PQ witnesses cosign (Theorem~\ref{thm:g-sv} with $\mathcal{W}_{\mathrm{PQ}}$). Logging the commitment makes a pre-Q-day misuse of the vendor key visible to monitors, but the bound does not depend on it. The target is fixed before $\mathcal{A}$ sees it, and generic quantum second-preimage search on SHA-256 needs about $2^{128}$ evaluations~\cite{grover}.
+\end{proof}
+A device that had not frozen by Q-day is not covered: after Q-day a forged classical vendor signature on a forged classical checkpoint can give it a different logged commitment (the ablation in \texttt{tests/test\_migration.py}). A device accepts one commitment; recovery from a wrong one, and patches during the frozen interval, are out of scope.
+
+\emph{Instantiating the terms; what is and is not proved.}
+\begin{itemize}
+\item \emph{ML-DSA witnesses and vendor.} FIPS~204~\cite{fips204} states that ML-DSA is designed to be strongly existentially unforgeable under chosen-message attack, which implies EUF-CMA, and places ML-DSA-44 in NIST security category~2. The published security arguments for its design are in the quantum random-oracle model, rest on module-lattice assumptions, and are not tight. We therefore treat $\varepsilon^{\mathrm Q}_{\text{ML-DSA}}$ as an assumption, (A2), and prove nothing about ML-DSA itself.
+\item \emph{LMS (operator, stateful witnesses).} By Theorem~\ref{thm:g-lix}, $\advg{lix\text{-}1}{}$ is bounded by the PRF, LM-OTS and hash terms, by a straight-line reduction that also holds for quantum adversaries. Katz~\cite{katz2016lms} analyses LMS in the random-oracle model, and Eaton~\cite{eaton2017lms} in the quantum random-oracle model. We use their results only as evidence that $\advg{ots}{\mathrm{LM\text{-}OTS}}$ is small; we do not import a concrete bound.
+\item \emph{PRFs.} The $\advg{prf}{F}$ term of Theorem~\ref{thm:g-lix} covers RFC~8554's pseudorandom key generation, which hashes the seed with $I$, the leaf number and the chain index, and the optional derived randomiser of \S\ref{M-sec:c2}, which hashes a distinct tag, the seed, $I$, the leaf number and the hash of the message. Both are SHA-256 with a secret seed of $m$ bytes in a fixed position (192 bits for the SHA-256/192 sets we use); treating such a keyed hash as a PRF is the standard assumption behind RFC~8554's key generation, which we adopt, not prove. A deployment that samples secret values uniformly and signs with fresh randomisers removes the term, but then every repeated signing call at an index counts as a reuse (Definition~\ref{def:g-lix}).
+\item \emph{Hash functions.} SHA-256 has no security proof; (A1) is a standard-model assumption, and our reductions to it hold in the standard model. Only the security level is a heuristic for an ideal $\ell$-bit hash: generic quantum collision search needs $\Theta(2^{\ell/3})$ queries~\cite{bht,aaronson_shi}, a bound that Zhandry proved also for random functions~\cite{zhandry2015collision}, about $2^{85}$ for SHA-256, and generic (second-)preimage search about $2^{\ell/2}$~\cite{grover}. For SHA-256/192 the generic collision bound is only about $2^{64}$. This makes the $\advg{cr}{H_{192}}$ term of Theorem~\ref{thm:g-lix} the weakest term, but as noted in its proof the event there is a second preimage of an honestly computed, prefix-separated node (the multi-target form of Theorem~\ref{thm:g-lix}). Because each target has its own prefix, and $I$ is random per key, one hash evaluation can hit at most one target, so heuristically the many targets do not help a generic attacker, and generic quantum search needs about $2^{96}$ evaluations. The Merkle log uses full SHA-256.
+\item \emph{Not covered.} The classical schemes are assumed secure only against $\mathcal{A}_{\mathrm{pre}}$. The games do not cover liveness, the censorship evidence of P6 beyond freshness, gateway replication, key rotation and origin succession, policy changes, which Remark~\ref{rem:g-sv}(iii) argues without a game, revocation completeness, which follows Proposition~\ref{prop:g-rev} in prose, clockless freshness (W11, \S\ref{M-sec:discussion}), argued in prose only, or the classical patch-compliance extension (\S\ref{sec:zk}). Commitment-first delivery is covered by Proposition~\ref{prop:g-commit}, given its pre-Q-day hypothesis.
+\end{itemize}
+
+\emph{Assumptions used in this subsection.} (A1)~collision resistance of SHA-256 for the log and revocation trees, and of SHA-256/192 (in fact multi-target second-preimage resistance) for the LMS trees, with RFC~9162 domain separation and $v_{\mathrm{rev}}\ne v_\emptyset$. (A2)~EUF-CMA of each stateless witness and vendor scheme, $\mathsf{OTS}$ security of LM-OTS for log-indexed keys, and, if keys and randomisers are derived from a seed, PRF security of that derivation; against quantum adversaries only for PQ schemes, always with classical queries. (A3)~$|F|\le f<2k-n$ (only $f<k$ for freshness), with honest witnesses' state durable, which is what keeps their log-indexed keys within $\mathsf{LIX}\text{-}1$; all devices share one authentic policy $(\mathcal{W},k)$ for one origin. (A4)~(freshness only) clock readings within $\delta$ (devices) and $\delta_w$ (honest witnesses) of real time, and $C_d$ persisted with the $\tau_d$ of its adoption. In addition, $\mathrm{enc}$, $M_L$ and $M_W$ are injective, and for Theorem~\ref{thm:g-pq} the migrated devices hold the authentic PQ policy before Q-day, or, with Proposition~\ref{prop:g-commit}, the authentic commitment to it.

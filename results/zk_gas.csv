@@ -1,0 +1,7 @@
+operation,gas
+deploy Groth16 verifier,446013
+deploy ComplianceAttestor,410977
+publish epoch roots,45585
+"verifyProof (estimate, incl. 21000 base)",249633
+attest (verify + nullifier + count),302367
+replay rejected,1

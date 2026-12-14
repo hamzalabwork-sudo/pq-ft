@@ -1,0 +1,5 @@
+design,python_loc,solidity_loc,modules,services,trust,post_quantum
+PQ-FT,1670,0,10,log operator; n witnesses,fewer than 2k-n witnesses misbehave,yes
+B1,1103,0,8,log operator,the operator,depends on key
+B2,776,0,6,N validators,at most floor(N/2) validators misbehave,no (classical validators)
+B3,0,48,0,Ethereum network (external); vendor account,Ethereum consensus and light-client committee,vendor signature only

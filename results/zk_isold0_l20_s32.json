@@ -1,0 +1,169 @@
+{
+  "name": "compliance_l20_s32",
+  "logDepth": 20,
+  "devDepth": 20,
+  "smtLevels": 32,
+  "manifests": 1000,
+  "devices": 1000,
+  "revoked": 1000,
+  "smtDepthUsed": 10,
+  "zkeyBytes": 12489284,
+  "wasmBytes": 3067394,
+  "vkeyBytes": 3421,
+  "publicSignals": 6,
+  "reps": 2,
+  "witnessMs": 92.14525000000003,
+  "proveMs": 874.6866,
+  "verifyMs": 4.987900000000536,
+  "proveMsMin": 843.5466999999999,
+  "proveMsMax": 905.8265000000001,
+  "verifyMsMin": 4.699099999999817,
+  "verifyMsMax": 5.3641999999999825,
+  "negatives": [
+    {
+      "test": "revoked manifest",
+      "rejected": true,
+      "reason": "Error: Assert Failed. Error in template ForceEqualIfEnabled_235 line: 56",
+      "kind": "statement"
+    },
+    {
+      "test": "version below vMin",
+      "rejected": true,
+      "reason": "Error: Assert Failed. Error in template Compliance_237 line: 119",
+      "kind": "statement"
+    },
+    {
+      "test": "manifest of another class",
+      "rejected": true,
+      "reason": "Error: Assert Failed. Error in template Compliance_237 line: 147",
+      "kind": "statement"
+    },
+    {
+      "test": "manifest not in log",
+      "rejected": true,
+      "reason": "Error: Assert Failed. Error in template Compliance_237 line: 113",
+      "kind": "statement"
+    },
+    {
+      "test": "wrong log root (public input)",
+      "rejected": true,
+      "reason": "verification failed",
+      "kind": "public-input binding"
+    },
+    {
+      "test": "replayed proof for another epoch",
+      "rejected": true,
+      "reason": "verification failed",
+      "kind": "public-input binding"
+    }
+  ],
+  "honestWitnessCheck": true,
+  "witnessMutations": [
+    {
+      "signal": "main.logPathBits[0]",
+      "wire": 72,
+      "mutation": "1 - v",
+      "before": "1",
+      "after": "0",
+      "rejected": true,
+      "r1csCheck": "fail",
+      "proofVerifies": false,
+      "failedAt": "constraint 5706"
+    },
+    {
+      "signal": "main.logSiblings[0]",
+      "wire": 52,
+      "mutation": "v XOR 1",
+      "before": "13739002850115474053122654272073826562074940841122810892946525285035657133147",
+      "after": "13739002850115474053122654272073826562074940841122810892946525285035657133146",
+      "rejected": true,
+      "r1csCheck": "fail",
+      "proofVerifies": false,
+      "failedAt": "constraint 5706"
+    },
+    {
+      "signal": "main.devPathBits[0]",
+      "wire": 29,
+      "mutation": "1 - v",
+      "before": "1",
+      "after": "0",
+      "rejected": true,
+      "r1csCheck": "fail",
+      "proofVerifies": false,
+      "failedAt": "constraint 516"
+    },
+    {
+      "signal": "main.revIsOld0",
+      "wire": 125,
+      "mutation": "1 - v",
+      "before": "0",
+      "after": "1",
+      "rejected": true,
+      "r1csCheck": "fail",
+      "proofVerifies": false,
+      "failedAt": "constraint 19913"
+    },
+    {
+      "signal": "main.revOldKey",
+      "wire": 123,
+      "mutation": "v XOR 1",
+      "before": "3544296680002342342599801840135467836450832955342578860704030584268598199808",
+      "after": "3544296680002342342599801840135467836450832955342578860704030584268598199809",
+      "rejected": true,
+      "r1csCheck": "fail",
+      "proofVerifies": false,
+      "failedAt": "constraint 10803"
+    },
+    {
+      "signal": "main.seq",
+      "wire": 49,
+      "mutation": "v + 1",
+      "before": "100",
+      "after": "101",
+      "rejected": true,
+      "r1csCheck": "fail",
+      "proofVerifies": false,
+      "failedAt": "constraint 5386"
+    }
+  ],
+  "isOld0One": {
+    "manifest": 903,
+    "seq": "91",
+    "vMin": "50",
+    "revIsOld0": "1",
+    "smtDepthUsed": 8,
+    "honestWitnessCheck": true,
+    "honestProofVerifies": true,
+    "mutations": [
+      {
+        "signal": "main.revIsOld0",
+        "wire": 125,
+        "mutation": "1 - v",
+        "before": "1",
+        "after": "0",
+        "rejected": true,
+        "r1csCheck": "fail",
+        "proofVerifies": false,
+        "failedAt": "constraint 19907"
+      },
+      {
+        "signal": "main.revSiblings[0]",
+        "wire": 92,
+        "mutation": "v XOR 1",
+        "before": "5326684720476744644398621071079155141875521295623702773721294183908181302294",
+        "after": "5326684720476744644398621071079155141875521295623702773721294183908181302295",
+        "rejected": true,
+        "r1csCheck": "fail",
+        "proofVerifies": false,
+        "failedAt": "constraint 11324"
+      }
+    ],
+    "freeOldKeyValue": {
+      "revOldKey": "12345",
+      "revOldValue": "67890",
+      "r1csCheck": "pass",
+      "proofVerifies": true,
+      "samePublicSignals": true
+    }
+  }
+}

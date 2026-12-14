@@ -1,0 +1,949 @@
+{
+ "source": "eth_getProof against Ethereum mainnet via the public RPC https://ethereum-rpc.publicnode.com, block tag 'latest', sampled 2026-12-11",
+ "head_block_at_sampling": 26605953,
+ "method": "the 'to' addresses of the first 40 distinct transactions in the head block; storage keys 0x00..00 and 0x00..01; node sizes in bytes (RLP)",
+ "accounts": [
+  {
+   "addr": "0x60ad905df1c4a60ec54f8d2d2d34529ca1f879c5",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    500,
+    111
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x6f2cb24a95cbc8e63b3b7d9f04f100be0a057ffd",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    112
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x0cd7e522a19ed0a4e4f9c4e9ecc9e8e80c7871a3",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    114
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xb16d2fed34beaef5cf7ce3ea504a07bf9f4ed4eb",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    147,
+    111
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x7bd269a1a01d027a4f78e0409141aea25799e883",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    147,
+    110
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x3bbb89d41aff69c5621807c742f3470f2da7563d",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    115,
+    113
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x3a5424cb77f28f29947fa6e9d3f629e82d6dbf75",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    115,
+    112
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x0c8aa5263afde3c43a0fe88aed2b10ade922e666",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    404,
+    83,
+    115
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x7115eda1d6de9435e604e72c68cd13f217752c65",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    372,
+    110
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x40beb60581750be75fe2b5bd7f65f0976fb26ff6",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    404,
+    83,
+    110
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xe73d53e3a982ab2750a0b76f9012e18b256cc243",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    83,
+    83,
+    103
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     115,
+     68
+    ],
+    [
+     532,
+     532,
+     179,
+     68
+    ]
+   ]
+  },
+  {
+   "addr": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     532,
+     532,
+     532,
+     436,
+     179,
+     53
+    ],
+    [
+     532,
+     532,
+     532,
+     532,
+     532,
+     436,
+     179,
+     41
+    ]
+   ]
+  },
+  {
+   "addr": "0x4f5cf149eb38ee2f9b57b0bcf053848bc8db8850",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    115,
+    110
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xde5a1e0cc0c1fd63aa60cdc7b07c4f5bd94a0a29",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    83,
+    110
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    115,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     532,
+     532,
+     532,
+     276,
+     147,
+     53
+    ],
+    [
+     532,
+     532,
+     532,
+     532,
+     532,
+     340,
+     83,
+     53
+    ]
+   ]
+  },
+  {
+   "addr": "0xce43851485f437005ef3c1821e250c4d3c53b946",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    147,
+    112
+   ],
+   "storage_nodes": [
+    [
+     83
+    ],
+    [
+     83
+    ]
+   ]
+  },
+  {
+   "addr": "0x4e180555a853c554858a2413d01a1933564364ce",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    500,
+    83,
+    35,
+    83,
+    112
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xfd84612b395da9459ef47f9f4598a0be6d9f3e29",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    404,
+    113
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     372,
+     55
+    ],
+    [
+     532,
+     532,
+     308,
+     83
+    ]
+   ]
+  },
+  {
+   "addr": "0xe3478b0bb1a5084567c319096437924948be1964",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    372,
+    35,
+    83,
+    114
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xe41d2489571d322189246dafa5ebde1f4699f498",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    372,
+    115,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     532,
+     532,
+     147
+    ],
+    [
+     532,
+     532,
+     532,
+     532,
+     115
+    ]
+   ]
+  },
+  {
+   "addr": "0x163f8c2467924be0ae7b5347228cabf260318753",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    115,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     532,
+     404
+    ],
+    [
+     532,
+     532,
+     532,
+     500,
+     211
+    ]
+   ]
+  },
+  {
+   "addr": "0x1ae14ab4c5f07fc9e40f65059866ad10f580273b",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    83,
+    104
+   ],
+   "storage_nodes": [
+    [
+     58
+    ],
+    [
+     58
+    ]
+   ]
+  },
+  {
+   "addr": "0x5c8d0c48810fd37a0a824d074ee290e64f7a8fa2",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    83,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     276,
+     42
+    ],
+    [
+     532,
+     532,
+     308,
+     115,
+     47
+    ]
+   ]
+  },
+  {
+   "addr": "0x0d4e2dc39f8f2c513e23d70e5608f8205d8281ac",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    500,
+    83,
+    104
+   ],
+   "storage_nodes": [
+    [
+     308,
+     38
+    ],
+    [
+     308,
+     69
+    ]
+   ]
+  },
+  {
+   "addr": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    147,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     532,
+     532,
+     340
+    ],
+    [
+     532,
+     532,
+     532,
+     532,
+     243,
+     83,
+     40
+    ]
+   ]
+  },
+  {
+   "addr": "0xf0db65d17e30a966c2ae6a21f6bba71cea6e9754",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    147,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     532,
+     276,
+     83,
+     54
+    ],
+    [
+     532,
+     532,
+     532,
+     115,
+     68
+    ]
+   ]
+  },
+  {
+   "addr": "0x2b67d2533528d9aebbd8c7169d26df40b46f2f41",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    404,
+    83,
+    111
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xd47a1bdc6872ad2fd16e50149baa9924c653e624",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    147,
+    116
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x25e577fe0a59b0eca826bbc8dc428870449233e2",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    372,
+    115,
+    111
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xe11177850a03d30588d6fc7c31fc186e693624b2",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    83,
+    112
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xa8b4b146f345e172363963c30b2e13a4791e5c3a",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    500,
+    147,
+    113
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0xc0546abbde0732756ff2b8da431f02d7734ef435",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    147,
+    113
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    404,
+    147,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     532,
+     532,
+     404,
+     179,
+     46
+    ],
+    [
+     532,
+     532,
+     532,
+     532,
+     468,
+     147,
+     54
+    ]
+   ]
+  },
+  {
+   "addr": "0x1595ddc6868bcb3a27f630f836566e5ea1c7af4d",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    83,
+    104
+   ],
+   "storage_nodes": [
+    [
+     468,
+     115,
+     56
+    ],
+    [
+     468,
+     56
+    ]
+   ]
+  },
+  {
+   "addr": "0x50d1c9771902476076ecfc8b2a83ad6b9355a4c9",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    83,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     532,
+     532,
+     372,
+     40
+    ],
+    [
+     532,
+     532,
+     532,
+     404,
+     83,
+     67
+    ]
+   ]
+  },
+  {
+   "addr": "0x7d0b468aa5b7d023b447d753d3ee07b1ec4e884e",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    104
+   ],
+   "storage_nodes": [
+    [
+     36
+    ],
+    [
+     36
+    ]
+   ]
+  },
+  {
+   "addr": "0x8c4c758152da3e04b95b5eaca75585d79013c6b0",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    340,
+    115,
+    83,
+    103
+   ],
+   "storage_nodes": [
+    [
+     436
+    ],
+    [
+     436,
+     83
+    ]
+   ]
+  },
+  {
+   "addr": "0xd72a6ba4a87ddb33e801b3f1c7750b2d0911fc6c",
+   "is_contract": true,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    83,
+    104
+   ],
+   "storage_nodes": [
+    [
+     532,
+     243,
+     52
+    ],
+    [
+     532,
+     211,
+     52
+    ]
+   ]
+  },
+  {
+   "addr": "0x95239234c224fbb86a8606ffb8718e4217eb0aa6",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    468,
+    147,
+    111
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  },
+  {
+   "addr": "0x9ec0d9edd63d972e4b1abae745b6f23e07a3e1ac",
+   "is_contract": false,
+   "account_nodes": [
+    532,
+    532,
+    532,
+    532,
+    532,
+    532,
+    436,
+    115,
+    112
+   ],
+   "storage_nodes": [
+    [],
+    []
+   ]
+  }
+ ]
+}

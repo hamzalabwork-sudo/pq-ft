@@ -1,0 +1,28 @@
+# host: 12th Gen Intel(R) Core(TM) i5-12400F; nproc=12; rustc 1.100.1 (20ddd0171 2026-11-25)
+system,version,config,zk,threads,rows_statement,degree_bits,rate_bits,queries,pow_bits,cap_height,fri_arity_bits,num_challenges,conj_bits,unique_decoding_bits,johnson_query_bits,runs,prove_med_s,prove_min_s,prove_max_s,witgen_med_ms,witgen_min_ms,witgen_max_ms,verify_med_ms,verify_min_ms,verify_max_ms,proof_bytes,compressed_proof_bytes,public_field_elems,rss_after_build_mb,peak_rss_mb,build_s
+plonky2,1.1.0,conj,true,12,95,14,3,28,16,4,4-4-4,2,100.0,39.2,58.0,20,1.4487,1.3719,1.8498,178.82,163.65,203.78,4.354,4.108,7.471,148948,134849,18,358,787,1.09
+#NEG,conj,true,revoked_manifest_occupied_slot,rejected at proving (Partition containing Wire(Wire { row: 39, column: 75 }) was set twice with different values: 0 != 1)
+#NEG,conj,true,revoked_manifest_claim_empty,rejected at proving (Partition containing Wire(Wire { row: 72, column: 12 }) was set twice with different values: 18009398679244236635 != 16093043036473325263)
+#NEG,conj,true,seq_below_vmin,rejected at proving (Partition containing Wire(Wire { row: 35, column: 34 }) was set twice with different values: 0 != 1)
+#NEG,conj,true,other_class_manifest,rejected at proving (Partition containing Wire(Wire { row: 34, column: 12 }) was set twice with different values: 3611659157955941271 != 9752504018383499559)
+#NEG,conj,true,other_class_claimed_for_device,rejected at proving (Partition containing Wire(Wire { row: 93, column: 12 }) was set twice with different values: 18162113839005774822 != 5501321902803623575)
+#NEG,conj,true,manifest_not_in_log,rejected at proving (Partition containing Wire(Wire { row: 34, column: 12 }) was set twice with different values: 3611659157955941271 != 3791318505776671629)
+#NEG,conj,true,wrong_log_root_at_verify,rejected by verifier
+#NEG,conj,true,replay_other_epoch_at_verify,rejected by verifier
+#NEG,conj,true,altered_vmin_at_verify,rejected by verifier
+#NEG,conj,true,boundary_v_equals_vmin,accepted (expected)
+plonky2,1.1.0,prov,true,12,95,16,3,102,16,4,4-4-4,3,322.0,100.7,169.0,20,8.0177,6.8148,10.3801,882.32,764.35,1331.18,19.484,16.620,39.421,583898,492953,18,1398,2907,5.62
+#NEG,prov,true,revoked_manifest_occupied_slot,rejected at proving (Partition containing Wire(Wire { row: 39, column: 75 }) was set twice with different values: 0 != 1)
+#NEG,prov,true,revoked_manifest_claim_empty,rejected at proving (Partition containing Wire(Wire { row: 72, column: 12 }) was set twice with different values: 18009398679244236635 != 16093043036473325263)
+#NEG,prov,true,seq_below_vmin,rejected at proving (Partition containing Wire(Wire { row: 35, column: 34 }) was set twice with different values: 0 != 1)
+#NEG,prov,true,other_class_manifest,rejected at proving (Partition containing Wire(Wire { row: 34, column: 12 }) was set twice with different values: 3611659157955941271 != 9752504018383499559)
+#NEG,prov,true,other_class_claimed_for_device,rejected at proving (Partition containing Wire(Wire { row: 93, column: 12 }) was set twice with different values: 18162113839005774822 != 5501321902803623575)
+#NEG,prov,true,manifest_not_in_log,rejected at proving (Partition containing Wire(Wire { row: 34, column: 12 }) was set twice with different values: 3611659157955941271 != 3791318505776671629)
+#NEG,prov,true,wrong_log_root_at_verify,rejected by verifier
+#NEG,prov,true,replay_other_epoch_at_verify,rejected by verifier
+#NEG,prov,true,altered_vmin_at_verify,rejected by verifier
+#NEG,prov,true,boundary_v_equals_vmin,accepted (expected)
+plonky2,1.1.0,conj,false,12,95,7,3,28,16,4,4,2,100.0,39.2,58.0,20,0.0456,0.0300,0.0863,0.51,0.49,0.90,2.548,2.364,5.554,94172,84670,18,9,15,0.01
+plonky2,1.1.0,prov,false,12,95,7,3,102,16,4,4,3,322.0,100.7,169.0,20,0.0508,0.0358,0.1100,0.53,0.50,0.96,9.526,8.528,19.222,341006,260583,18,9,21,0.02
+plonky2,1.1.0,conj,true,1,95,14,3,28,16,4,4-4-4,2,100.0,39.2,58.0,10,7.6497,6.6353,10.5347,191.96,171.89,254.44,4.363,4.116,9.187,148948,133872,18,358,613,3.31
+plonky2,1.1.0,prov,true,1,95,16,3,102,16,4,4-4-4,3,322.0,100.7,169.0,10,33.0578,27.8967,38.8463,859.20,784.22,1198.28,17.377,16.603,28.292,583898,490116,18,1398,2485,12.83

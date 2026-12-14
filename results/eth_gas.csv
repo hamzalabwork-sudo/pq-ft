@@ -1,0 +1,15 @@
+operation,sig_scheme,sig_bytes,gas,anvil,hardfork
+deploy FirmwareRegistry,,0,464370,anvil Version: 1.10.1,Bpo1
+deploy RootAnchor,,0,233036,anvil Version: 1.10.1,Bpo1
+register (first release of a class),,0,69544,anvil Version: 1.10.1,Bpo1
+register (hash only),,0,52456.0,anvil Version: 1.10.1,Bpo1
+register + publish vendor signature,ed25519,64,55128,anvil Version: 1.10.1,Bpo1
+register + publish vendor signature,falcon-512,666,69728,anvil Version: 1.10.1,Bpo1
+register + publish vendor signature,lms-m24_h10-w8,900,75645,anvil Version: 1.10.1,Bpo1
+register + publish vendor signature,ml-dsa-44,2420,121510,anvil Version: 1.10.1,Bpo1
+register + publish vendor signature,ml-dsa-65,3309,156900,anvil Version: 1.10.1,Bpo1
+register + publish vendor signature,ml-dsa-87,4627,209500,anvil Version: 1.10.1,Bpo1
+register + publish vendor signature,slh-dsa-sha2-128s,7856,338210,anvil Version: 1.10.1,Bpo1
+revoke,,0,28287,anvil Version: 1.10.1,Bpo1
+anchor (first checkpoint),,0,68659,anvil Version: 1.10.1,Bpo1
+anchor (subsequent checkpoint),,0,34465.0,anvil Version: 1.10.1,Bpo1

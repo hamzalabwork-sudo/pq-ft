@@ -1,0 +1,1826 @@
+% refs.bib -- bibliography for the IEEE IoT-J paper (IEEEtran.bst)
+% Entries collected 2026-12-10 for the PQ-FT paper.
+% All entries were checked against primary sources on 2026-12-10 (publisher /
+% DOI records, rfc-editor, NIST CSRC, datasheets, C2SP tags). Residual doubts are
+% kept in the non-printing field x-checknote.
+% Entries crossref-checked on 2026-12-10: fotiou2025, qrfota2025, lins2026,
+% catena, hotstuff, groth16; datatracker-checked: mtc_draft.
+
+% =====================================================================
+% Standards: NIST, NSA, IETF
+% =====================================================================
+
+@techreport{nist_ir8547,
+  author      = {Moody, Dustin and Perlner, Ray and Regenscheid, Andrew and Robinson, Angela and Cooper, David},
+  title       = {Transition to Post-Quantum Cryptography Standards},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Interagency Report},
+  number      = {IR 8547},
+  address     = {Gaithersburg, MD, USA},
+  month       = oct,
+  year        = {2026},
+  doi         = {10.6028/NIST.IR.8547},
+  url         = {https://csrc.nist.gov/pubs/ir/8547/final}
+}
+
+@techreport{fips203,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {Module-Lattice-Based Key-Encapsulation Mechanism Standard},
+  institution = {National Institute of Standards and Technology},
+  type        = {Federal Information Processing Standards Publication},
+  number      = {FIPS 203},
+  address     = {Gaithersburg, MD, USA},
+  month       = aug,
+  year        = {2024},
+  doi         = {10.6028/NIST.FIPS.203},
+  url         = {https://csrc.nist.gov/pubs/fips/203/final}
+}
+
+@techreport{fips204,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {Module-Lattice-Based Digital Signature Standard},
+  institution = {National Institute of Standards and Technology},
+  type        = {Federal Information Processing Standards Publication},
+  number      = {FIPS 204},
+  address     = {Gaithersburg, MD, USA},
+  month       = aug,
+  year        = {2024},
+  doi         = {10.6028/NIST.FIPS.204},
+  url         = {https://csrc.nist.gov/pubs/fips/204/final}
+}
+
+@techreport{fips205,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {Stateless Hash-Based Digital Signature Standard},
+  institution = {National Institute of Standards and Technology},
+  type        = {Federal Information Processing Standards Publication},
+  number      = {FIPS 205},
+  address     = {Gaithersburg, MD, USA},
+  month       = aug,
+  year        = {2024},
+  doi         = {10.6028/NIST.FIPS.205},
+  url         = {https://csrc.nist.gov/pubs/fips/205/final}
+}
+
+@misc{fndsa,
+  author       = {Fouque, Pierre-Alain and Hoffstein, Jeffrey and Kirchner, Paul and Lyubashevsky, Vadim and Pornin, Thomas and Prest, Thomas and Ricosset, Thomas and Seiler, Gregor and Whyte, William and Zhang, Zhenfei},
+  title        = {{Falcon}: Fast-{Fourier} Lattice-based Compact Signatures over {NTRU}},
+  howpublished = {Specification v1.2, Round~3 submission to the NIST Post-Quantum Cryptography Standardization Process},
+  month        = oct,
+  year         = {2020},
+  url          = {https://falcon-sign.info/falcon.pdf},
+  note         = {FN-DSA (FIPS 206) had not been published by NIST, as a final standard or as a public draft, as of Dec. 2026. Accessed Dec. 2026}
+}
+
+@techreport{rfc8554,
+  author      = {McGrew, David and Curcio, Michael and Fluhrer, Scott},
+  title       = {{Leighton-Micali} Hash-Based Signatures},
+  institution = {Internet Research Task Force (IRTF)},
+  type        = {RFC},
+  number      = {8554},
+  month       = apr,
+  year        = {2019},
+  doi         = {10.17487/RFC8554},
+  url         = {https://www.rfc-editor.org/rfc/rfc8554},
+  note        = {Informational}
+}
+
+@techreport{rfc8391,
+  author      = {Huelsing, Andreas and Butin, Denis and Gazdag, Stefan-Lukas and Rijneveld, Joost and Mohaisen, Aziz},
+  title       = {{XMSS}: {eXtended Merkle Signature Scheme}},
+  institution = {Internet Research Task Force (IRTF)},
+  type        = {RFC},
+  number      = {8391},
+  month       = may,
+  year        = {2018},
+  doi         = {10.17487/RFC8391},
+  url         = {https://www.rfc-editor.org/rfc/rfc8391}
+}
+
+@techreport{sp800_208,
+  author      = {Cooper, David A. and Apon, Daniel C. and Dang, Quynh H. and Davidson, Michael S. and Dworkin, Morris J. and Miller, Carl A.},
+  title       = {Recommendation for Stateful Hash-Based Signature Schemes},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Special Publication},
+  number      = {800-208},
+  address     = {Gaithersburg, MD, USA},
+  month       = oct,
+  year        = {2020},
+  doi         = {10.6028/NIST.SP.800-208},
+  url         = {https://csrc.nist.gov/pubs/sp/800/208/final}
+}
+
+@techreport{sp800_230,
+  author      = {Moody, Dustin and Dang, Quynh},
+  title       = {Additional {SLH-DSA} Parameter Sets for Limited-Signature Use Cases},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Special Publication (Initial Public Draft)},
+  number      = {800-230 ipd},
+  address     = {Gaithersburg, MD, USA},
+  month       = apr,
+  year        = {2026},
+  url         = {https://csrc.nist.gov/pubs/sp/800/230/ipd},
+  note        = {Draft}
+}
+
+@misc{cnsa2,
+  author       = {{National Security Agency}},
+  title        = {The {Commercial National Security Algorithm Suite 2.0} and Quantum Computing {FAQ}},
+  howpublished = {Cybersecurity Information Sheet, Ver.~2.1, PP-24-4014},
+  month        = dec,
+  year         = {2024},
+  url          = {https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF},
+  note         = {The URL keeps the path of the 2022 first edition. Accessed Dec. 2026}
+}
+
+@techreport{rfc6962,
+  author      = {Laurie, Ben and Langley, Adam and Kasper, Emilia},
+  title       = {Certificate Transparency},
+  institution = {Internet Engineering Task Force},
+  type        = {RFC},
+  number      = {6962},
+  month       = jun,
+  year        = {2013},
+  doi         = {10.17487/RFC6962},
+  url         = {https://www.rfc-editor.org/rfc/rfc6962},
+  note        = {Experimental; obsoleted by RFC~9162}
+}
+
+@techreport{rfc9162,
+  author      = {Laurie, Ben and Messeri, Eran and Stradling, Rob},
+  title       = {Certificate Transparency Version 2.0},
+  institution = {Internet Engineering Task Force},
+  type        = {RFC},
+  number      = {9162},
+  month       = dec,
+  year        = {2021},
+  doi         = {10.17487/RFC9162},
+  url         = {https://www.rfc-editor.org/rfc/rfc9162}
+}
+
+@techreport{rfc9019,
+  author      = {Moran, Brendan and Tschofenig, Hannes and Brown, David and Meriac, Milosch},
+  title       = {A Firmware Update Architecture for {Internet of Things}},
+  institution = {Internet Engineering Task Force},
+  type        = {RFC},
+  number      = {9019},
+  month       = apr,
+  year        = {2021},
+  doi         = {10.17487/RFC9019},
+  url         = {https://www.rfc-editor.org/rfc/rfc9019}
+}
+
+@techreport{rfc9124,
+  author      = {Moran, Brendan and Tschofenig, Hannes and Birkholz, Henk},
+  title       = {A Manifest Information Model for Firmware Updates in {Internet of Things (IoT)} Devices},
+  institution = {Internet Engineering Task Force},
+  type        = {RFC},
+  number      = {9124},
+  month       = jan,
+  year        = {2022},
+  doi         = {10.17487/RFC9124},
+  url         = {https://www.rfc-editor.org/rfc/rfc9124}
+}
+
+@techreport{suit_mti,
+  author      = {Moran, Brendan and R{\o}nningstad, {\O}yvind and Tsukamoto, Akira},
+  title       = {Cryptographic Algorithms for {Internet of Things (IoT)} Devices},
+  institution = {Internet Engineering Task Force},
+  type        = {Internet-Draft},
+  number      = {draft-ietf-suit-mti-23},
+  month       = jul,
+  year        = {2025},
+  url         = {https://datatracker.ietf.org/doc/html/draft-ietf-suit-mti-23},
+  note        = {Work in progress; in RFC Editor queue as of Dec. 2026}
+}
+
+@techreport{rfc10073,
+  author      = {Ounsworth, Mike and Gray, John and Pala, Massimiliano and Klau{\ss}ner, Jan and Fluhrer, Scott},
+  title       = {Composite {Module-Lattice-Based Digital Signature Algorithm (ML-DSA)} for Use in {X.509} Public Key Infrastructure},
+  institution = {Internet Engineering Task Force},
+  type        = {RFC},
+  number      = {10073},
+  month       = nov,
+  year        = {2026},
+  doi         = {10.17487/RFC10073},
+  url         = {https://datatracker.ietf.org/doc/rfc10073/}
+}
+
+@techreport{mtc_draft,
+  author      = {Benjamin, David and O'Brien, Devon and Westerbaan, Bas E. and Valenta, Luke and Valsorda, Filippo},
+  title       = {{Merkle} Tree Certificates},
+  institution = {Internet Engineering Task Force},
+  type        = {Internet-Draft},
+  number      = {draft-ietf-plants-merkle-tree-certs-09},
+  month       = dec,
+  year        = {2026},
+  url         = {https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/},
+  note        = {Work in progress}
+}
+
+% =====================================================================
+% Transparency-log specifications and deployments
+% =====================================================================
+
+@misc{c2sp_checkpoint,
+  author       = {Valsorda, Filippo and Hutchinson, Martin and Dahlberg, Rasmus},
+  title        = {Transparency Log Checkpoints},
+  howpublished = {C2SP (Community Cryptography Specification Project) specification tlog-checkpoint, v1.1.0},
+  month        = oct,
+  year         = {2026},
+  url          = {https://c2sp.org/tlog-checkpoint@v1.1.0},
+  note         = {Accessed Dec. 2026}
+}
+
+@misc{c2sp_witness,
+  author       = {{C2SP}},
+  title        = {Transparency Log Witness Protocol},
+  howpublished = {Community Cryptography Specification Project (C2SP), tlog-witness v1.1.0},
+  month        = oct,
+  year         = {2026},
+  url          = {https://c2sp.org/tlog-witness},
+  note         = {Version tag tlog-witness/v1.1.0 (Oct. 7, 2026): https://github.com/C2SP/C2SP/blob/tlog-witness/v1.1.0/tlog-witness.md. Accessed Dec. 2026}
+}
+
+@misc{c2sp_cosignature,
+  author       = {{C2SP}},
+  title        = {Transparency Log Cosignatures},
+  howpublished = {Community Cryptography Specification Project, tlog-cosignature, editor's copy},
+  year         = {2026},
+  url          = {https://c2sp.org/tlog-cosignature},
+  note         = {Defines ML-DSA-44 and Ed25519 cosignatures; ``ML-DSA-44 SHOULD be used for new deployments''. Accessed Dec. 2026}
+}
+
+@misc{sigsum,
+  author       = {{Sigsum Project}},
+  title        = {Sigsum Log Server Protocol},
+  howpublished = {Stable version~v1 (tag \texttt{log.md-release-v1.0.1})},
+  url          = {https://git.glasklar.is/sigsum/project/documentation/-/blob/log.md-release-v1.0.1/log.md},
+  note         = {Project site: \url{https://www.sigsum.org}. Accessed Dec. 2026}
+}
+
+@inproceedings{sigstore,
+  author    = {Newman, Zachary and Meyers, John Speed and Torres-Arias, Santiago},
+  title     = {{Sigstore}: Software Signing for Everybody},
+  booktitle = {Proc. ACM SIGSAC Conf. Computer and Communications Security (CCS)},
+  address   = {Los Angeles, CA, USA},
+  publisher = {ACM},
+  pages     = {2353--2367},
+  month     = nov,
+  year      = {2022},
+  doi       = {10.1145/3548606.3560596}
+}
+
+@misc{go_sumdb,
+  author       = {Cox, Russ and Valsorda, Filippo},
+  title        = {Proposal: Secure the Public {Go} Module Ecosystem},
+  howpublished = {Go design document, golang/go issue 25530},
+  month        = apr,
+  year         = {2019},
+  url          = {https://go.googlesource.com/proposal/+/master/design/25530-sumdb.md},
+  note         = {Last updated Apr. 24, 2019. Accessed Dec. 2026}
+}
+
+@misc{google_ft,
+  author       = {{Google}},
+  title        = {Firmware Transparency},
+  howpublished = {Demonstration in the google/trillian-examples GitHub repository (binary\_transparency/firmware)},
+  url          = {https://google.github.io/trillian-examples/binary_transparency/firmware/},
+  note         = {Not peer-reviewed demonstration code; no publication date given. Accessed Dec. 2026}
+}
+
+@misc{pqm4,
+  author       = {Kannwischer, Matthias J. and Petri, Richard and Rijneveld, Joost and Schwabe, Peter and Stoffelen, Ko},
+  title        = {{PQM4}: Post-Quantum Crypto Library for the {ARM} {Cortex-M4}},
+  howpublished = {GitHub repository, \texttt{benchmarks.md}},
+  url          = {https://github.com/mupq/pqm4},
+  note         = {Commit 1e8dc49 (Dec. 7, 2026); benchmarks.md last updated in commit cfb7d62 (Dec. 7, 2026). Accessed Dec. 2026}
+}
+
+% =====================================================================
+% Positioning: blockchain decision frameworks, firmware transparency
+% =====================================================================
+
+@inproceedings{wust_gervais,
+  author    = {W{\"u}st, Karl and Gervais, Arthur},
+  title     = {Do You Need a Blockchain?},
+  booktitle = {Proc. Crypto Valley Conf. Blockchain Technology (CVCBT)},
+  pages     = {45--54},
+  year      = {2018},
+  url       = {https://eprint.iacr.org/2017/375}
+}
+
+@inproceedings{catena,
+  author    = {Tomescu, Alin and Devadas, Srinivas},
+  title     = {{Catena}: Efficient Non-equivocation via {Bitcoin}},
+  booktitle = {Proc. IEEE Symp. Security and Privacy (S\&P)},
+  pages     = {393--409},
+  year      = {2017},
+  doi       = {10.1109/SP.2017.19}
+}
+
+@inproceedings{cosi,
+  author    = {Syta, Ewa and Tamas, Iulia and Visher, Dylan and Wolinsky, David Isaac and Jovanovic, Philipp and Gasser, Linus and Gailly, Nicolas and Khoffi, Ismail and Ford, Bryan},
+  title     = {Keeping Authorities ``Honest or Bust'' with Decentralized Witness Cosigning},
+  booktitle = {Proc. IEEE Symp. Security and Privacy (S\&P)},
+  publisher = {IEEE},
+  pages     = {526--545},
+  month     = may,
+  year      = {2016},
+  doi       = {10.1109/SP.2016.38}
+}
+
+@inproceedings{chainiac,
+  author    = {Nikitin, Kirill and Kokoris-Kogias, Eleftherios and Jovanovic, Philipp and Gailly, Nicolas and Gasser, Linus and Khoffi, Ismail and Cappos, Justin and Ford, Bryan},
+  title     = {{CHAINIAC}: Proactive Software-Update Transparency via Collectively Signed Skipchains and Verified Builds},
+  booktitle = {Proc. 26th USENIX Security Symp.},
+  address   = {Vancouver, BC, Canada},
+  publisher = {USENIX Association},
+  pages     = {1271--1287},
+  month     = aug,
+  year      = {2017},
+  isbn      = {978-1-931971-40-9},
+  url       = {https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/nikitin}
+}
+
+@inproceedings{fotiou2025,
+  author    = {Fotiou, Nikos and Georgiadis, Lefteris and Polyzos, George C. and Siris, Vasilios A.},
+  title     = {Securing Firmware Updates Using Transparency and Traceability Services},
+  booktitle = {Proc. IEEE Int. Conf. Cyber Security and Resilience (CSR)},
+  pages     = {1127--1132},
+  year      = {2025},
+  doi       = {10.1109/CSR64739.2025.11130100}
+}
+
+@inproceedings{lins2026,
+  author    = {Lins, Mario and Mayrhofer, Ren{\'e} and Zeuthen, David},
+  title     = {Firmware Transparency: Strengthening Security Guarantees Against Bootloader-Targeting Attacks},
+  booktitle = {Applied Cryptography and Network Security (ACNS)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  address   = {Cham},
+  pages     = {513--542},
+  year      = {2026},
+  doi       = {10.1007/978-3-032-32578-5_19}
+}
+
+@inproceedings{qrfota2025,
+  author    = {Hasan, Ratul and Haque, Md. Momenul and Haque, Redoanul and Oley, Yousuf and Akter, Ruhani},
+  title     = {Quantum-Resistant {FOTA}: End-to-End Decentralized Firmware Updates for {IoT} Using Blockchain and {CRYSTALS-Dilithium}},
+  booktitle = {Proc. 12th Int. Conf. Next Generation Computing, Communication, Systems and Security},
+  publisher = {ACM},
+  pages     = {110--114},
+  year      = {2025},
+  doi       = {10.1145/3777555.3777569}
+}
+
+@misc{sie2026,
+  author       = {Sie, Ming-Fong},
+  title        = {Post-Quantum Authentication of {IoT} Data on {Ethereum}: Signatures, the Calldata Floor, and Device-Signed {Merkle} Roots},
+  howpublished = {arXiv preprint arXiv:2611.08108},
+  month        = nov,
+  year         = {2026},
+  doi          = {10.48550/arXiv.2611.08108},
+  url          = {https://arxiv.org/abs/2611.08108},
+  note         = {Preprint}
+}
+
+@inproceedings{edgechaindb2026,
+  author    = {Mohsenzadegan, Kabeh and Tavakkoli, Vahid and Kyamakya, Kyandoghere},
+  title     = {{EdgeChainDB}: A Continuity-Aware Quorum-Signed Edge Ledger for Resilient {IoT} Telemetry},
+  booktitle = {Proc. IEEE Int. Conf. Cloud Computing Technology and Science (CloudCom)},
+  pages     = {516--523},
+  year      = {2026},
+  doi       = {10.1109/CloudCom71355.2026.00074}
+}
+
+@misc{kao2025,
+  author       = {Kao, L.},
+  title        = {Post-Quantum-Resilient Audit Evidence for Long-Lived Regulated Systems: Security Models, Migration Patterns, and Case Study},
+  howpublished = {arXiv preprint arXiv:2512.00110},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2512.00110},
+  note         = {Preprint (v2, Feb. 2026)}
+}
+
+@inproceedings{treitz2026,
+  author    = {Treitz, T. and K{\"u}nnemann, Robert},
+  title     = {Accountability in Certificate Transparency and Variants},
+  booktitle = {Proc. ACM SIGSAC Conf. Computer and Communications Security (CCS)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2609.11552},
+  note      = {Full version: arXiv:2609.11552}
+}
+
+@inproceedings{ctng2026,
+  author    = {Kong, J. and James, D. and Leibowitz, H. and Syta, E. and Herzberg, A.},
+  title     = {{CTng}: Secure Certificate and Revocation Transparency},
+  booktitle = {Proc. Network and Distributed System Security Symp. (NDSS)},
+  year      = {2026},
+  url       = {https://www.ndss-symposium.org/ndss-paper/ctng-secure-certificate-and-revocation-transparency/}
+}
+
+@article{veribench,
+  author  = {Yue, Cong and Zhang, Meihui and Zhu, Changhao and Chen, Gang and Loghin, Dumitrel and Ooi, Beng Chin},
+  title   = {{VeriBench}: Analyzing the Performance of Database Systems with Verifiability},
+  journal = {Proc. VLDB Endowment},
+  volume  = {16},
+  number  = {9},
+  year    = {2023},
+  doi     = {10.14778/3598581.3598588}
+}
+
+@article{glassdb,
+  author    = {Yue, Cong and Dinh, Tien Tuan Anh and Xie, Zhongle and Zhang, Meihui and Chen, Gang and Ooi, Beng Chin and Xiao, Xiaokui},
+  title     = {{GlassDB}: An Efficient Verifiable Ledger Database System Through Transparency},
+  journal   = {Proc. VLDB Endowment},
+  volume    = {16},
+  number    = {6},
+  pages     = {1359--1371},
+  month     = feb,
+  year      = {2023},
+  doi       = {10.14778/3583140.3583152}
+}
+
+@inproceedings{ruan2021,
+  author    = {Ruan, Pingcheng and Dinh, Tien Tuan Anh and Loghin, Dumitrel and Zhang, Meihui and Chen, Gang and Lin, Qian and Ooi, Beng Chin},
+  title     = {Blockchains vs. Distributed Databases: Dichotomy and Fusion},
+  booktitle = {Proc. ACM SIGMOD Int. Conf. Management of Data},
+  year      = {2021},
+  doi       = {10.1145/3448016.3452789}
+}
+
+% =====================================================================
+% Consensus and broadcast
+% =====================================================================
+
+@inproceedings{guerraoui2019,
+  author    = {Guerraoui, Rachid and Kuznetsov, Petr and Monti, Matteo and Pavlovi{\v{c}}, Matej and Seredinschi, Dragos-Adrian},
+  title     = {The Consensus Number of a Cryptocurrency},
+  booktitle = {Proc. ACM Symp. Principles of Distributed Computing (PODC)},
+  pages     = {307--316},
+  year      = {2019},
+  url       = {https://arxiv.org/abs/1906.05574}
+}
+
+@inproceedings{astro,
+  author    = {Collins, Daniel and Guerraoui, Rachid and Komatovic, Jovan and Kuznetsov, Petr and Monti, Matteo and Pavlovic, Matej and Pignolet, Yvonne-Anne and Seredinschi, Dragos-Adrian and Tonkikh, Andrei and Xygkis, Athanasios},
+  title     = {Online Payments by Merely Broadcasting Messages},
+  booktitle = {Proc. 50th Annu. IEEE/IFIP Int. Conf. Dependable Systems and Networks (DSN)},
+  publisher = {IEEE},
+  pages     = {26--38},
+  month     = jun,
+  year      = {2020},
+  doi       = {10.1109/DSN48063.2020.00023}
+}
+
+@inproceedings{fastpay,
+  author    = {Baudet, Mathieu and Danezis, George and Sonnino, Alberto},
+  title     = {{FastPay}: High-Performance {Byzantine} Fault Tolerant Settlement},
+  booktitle = {Proc. ACM Conf. Advances in Financial Technologies (AFT)},
+  pages     = {163--177},
+  year      = {2020},
+  doi       = {10.1145/3419614.3423249}
+}
+
+@inproceedings{raft,
+  author    = {Ongaro, Diego and Ousterhout, John},
+  title     = {In Search of an Understandable Consensus Algorithm},
+  booktitle = {Proc. USENIX Annual Technical Conf. (ATC)},
+  address   = {Philadelphia, PA, USA},
+  publisher = {USENIX Association},
+  pages     = {305--319},
+  month     = jun,
+  year      = {2014},
+  isbn      = {978-1-931971-10-2},
+  url       = {https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro}
+}
+
+@inproceedings{pbft,
+  author    = {Castro, Miguel and Liskov, Barbara},
+  title     = {Practical {Byzantine} Fault Tolerance},
+  booktitle = {Proc. 3rd USENIX Symp. Operating Systems Design and Implementation (OSDI)},
+  address   = {New Orleans, LA, USA},
+  publisher = {USENIX Association},
+  month     = feb,
+  pages     = {173--186},
+  year      = {1999},
+  url       = {https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance}
+}
+
+@inproceedings{hotstuff,
+  author    = {Yin, Maofan and Malkhi, Dahlia and Reiter, Michael K. and Golan Gueta, Guy and Abraham, Ittai},
+  title     = {{HotStuff}: {BFT} Consensus with Linearity and Responsiveness},
+  booktitle = {Proc. ACM Symp. Principles of Distributed Computing (PODC)},
+  pages     = {347--356},
+  year      = {2019},
+  doi       = {10.1145/3293611.3331591}
+}
+
+@inproceedings{cftforensics,
+  author    = {Tang, W. and Sheng, P. and Ni, R. and Roy, P. and Wang, X. and Fanti, G. and Viswanath, P.},
+  title     = {{CFT-Forensics}: High-Performance {Byzantine} Accountability for Crash Fault Tolerant Protocols},
+  booktitle = {Proc. Conf. Advances in Financial Technologies (AFT)},
+  series    = {Leibniz International Proceedings in Informatics (LIPIcs)},
+  year      = {2024},
+  doi       = {10.4230/LIPIcs.AFT.2024.3}
+}
+
+% =====================================================================
+% Post-quantum quorum / threshold / stateful signatures
+% =====================================================================
+
+@misc{kniep2026,
+  author       = {Kniep, Q. and Sliwinski, J. and Wattenhofer, R.},
+  title        = {{Byzantine} Fault-Tolerant Post-Quantum Distributed Quorum Signatures},
+  howpublished = {arXiv preprint arXiv:2607.17700},
+  month        = jul,
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2607.17700},
+  note         = {Preprint}
+}
+
+@misc{liemarsh2026,
+  author       = {Lie, M. and Marsh, B.},
+  title        = {Domain Specific Post Quantum Signatures for Blockchains},
+  howpublished = {arXiv preprint arXiv:2609.24689},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2609.24689},
+  note         = {Preprint}
+}
+
+@inproceedings{celi2026,
+  author    = {Celi, S. and del Pino, R. and Espitau, T. and Niot, G. and Prest, T.},
+  title     = {Efficient Threshold {ML-DSA}},
+  booktitle = {Proc. 35th USENIX Security Symp.},
+  year      = {2026},
+  url       = {https://eprint.iacr.org/2026/013},
+  note      = {Full version: IACR ePrint 2026/013}
+}
+
+@inproceedings{quorus2026,
+  author    = {Bienstock, A. and de Castro, L. and Escudero, D. and Polychroniadou, A. and Takahashi, A.},
+  title     = {{Quorus}: Efficient, Scalable Threshold {ML-DSA} Signatures from {MPC}},
+  booktitle = {Proc. 35th USENIX Security Symp.},
+  year      = {2026},
+  url       = {https://eprint.iacr.org/2025/1163},
+  note      = {Full version: IACR ePrint 2025/1163}
+}
+
+@inproceedings{ringtail,
+  author    = {Boschini, Cecilia and Kaviani, Darya and Lai, Russell W. F. and Malavolta, Giulio},
+  title     = {{Ringtail}: Practical Two-Round Threshold Signatures from Learning with Errors},
+  booktitle = {Proc. IEEE Symp. Security and Privacy (S\&P)},
+  year      = {2025},
+  url       = {https://eprint.iacr.org/2024/1113},
+  note      = {Full version: IACR ePrint 2024/1113}
+}
+
+@article{drake2025,
+  author    = {Justin Drake and Dmitry Khovratovich and Mikhail Kudinov and Benedikt Wagner},
+  title     = {Hash-Based Multi-Signatures for Post-Quantum {Ethereum}},
+  journal   = {IACR Communications in Cryptology},
+  volume    = {2},
+  number    = {1},
+  year      = {2025},
+  month     = apr,
+  publisher = {International Association for Cryptologic Research},
+  doi       = {10.62056/aey7qjp10},
+  note      = {Full version: Cryptology ePrint Archive, Paper 2025/055}
+}
+
+@misc{shrincs,
+  author       = {{conduition} and Heilman, E. and Kudinov, M. and Kurbatov, O. and Nick, J. and {remix7531}},
+  title        = {{SHRINCS}: A Compact Hash-Based Signature Scheme},
+  howpublished = {Bitcoin BIP draft},
+  year         = {2026},
+  url          = {https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md},
+  note         = {Draft, not peer-reviewed}
+}
+
+@misc{blomer2025,
+  author       = {Bl{\"o}mer, J. and Br{\"o}cher, H. and Krummel, V. and Porzenheim, L.},
+  title        = {Secure Distributed State Management for Stateful Signatures with a Practical and Universally Composable Protocol},
+  howpublished = {Cryptology ePrint Archive, Paper 2025/2278},
+  month        = dec,
+  year         = {2025},
+  url          = {https://eprint.iacr.org/2025/2278},
+  note         = {Preprint}
+}
+
+% =====================================================================
+% Merkle logs, key transparency, authenticated data structures
+% =====================================================================
+
+@inproceedings{crosby2009,
+  author    = {Crosby, Scott A. and Wallach, Dan S.},
+  title     = {Efficient Data Structures for Tamper-Evident Logging},
+  booktitle = {Proc. 18th USENIX Security Symp.},
+  address   = {Montreal, QC, Canada},
+  publisher = {USENIX Association},
+  month     = aug,
+  year      = {2009},
+  url       = {https://www.usenix.org/conference/usenixsecurity09/technical-sessions/presentation/efficient-data-structures-tamper-evident},
+  x-checknote  = {page range 317--334 is not given by USENIX (its BibTeX and the paper PDF carry no page numbers); found only in secondary citations. Drop the pages field if a primary source cannot be found}
+}
+
+@inproceedings{legolog,
+  author    = {Fang, Vivian and Dauterman, Emma and Ravoor, Akshay and Dewan, Akshit and Popa, Raluca Ada},
+  title     = {{LegoLog}: A Configurable Transparency Log},
+  booktitle = {Proc. IEEE European Symp. Security and Privacy (EuroS\&P)},
+  pages     = {1082--1103},
+  year      = {2025},
+  doi       = {10.1109/EuroSP63326.2025.00066}
+}
+
+@inproceedings{coniks,
+  author    = {Melara, Marcela S. and Blankstein, Aaron and Bonneau, Joseph and Felten, Edward W. and Freedman, Michael J.},
+  title     = {{CONIKS}: Bringing Key Transparency to End Users},
+  booktitle = {Proc. 24th USENIX Security Symp.},
+  address   = {Washington, D.C., USA},
+  publisher = {USENIX Association},
+  pages     = {383--398},
+  month     = aug,
+  year      = {2015},
+  isbn      = {978-1-939133-11-3},
+  url       = {https://www.usenix.org/conference/usenixsecurity15/technical-sessions/presentation/melara}
+}
+
+@inproceedings{parakeet,
+  author    = {Malvai, Harjasleen and Kokoris-Kogias, Lefteris and Sonnino, Alberto and Ghosh, Esha and {\"O}zt{\"u}rk, Ercan and Lewi, Kevin and Lawlor, Sean},
+  title     = {{Parakeet}: Practical Key Transparency for End-to-End Encrypted Messaging},
+  booktitle = {Proc. Network and Distributed System Security Symp. (NDSS)},
+  publisher = {Internet Society},
+  year      = {2023},
+  doi       = {10.14722/ndss.2023.24545},
+  url       = {https://www.ndss-symposium.org/ndss-paper/parakeet-practical-key-transparency-for-end-to-end-encrypted-messaging/}
+}
+
+% =====================================================================
+% Quantum attacks and QROM
+% =====================================================================
+
+@inproceedings{grover,
+  author    = {Grover, Lov K.},
+  title     = {A Fast Quantum Mechanical Algorithm for Database Search},
+  booktitle = {Proc. 28th Annu. ACM Symp. Theory of Computing (STOC)},
+  address   = {Philadelphia, PA, USA},
+  publisher = {ACM},
+  month     = may,
+  pages     = {212--219},
+  year      = {1996},
+  doi       = {10.1145/237814.237866}
+}
+
+@inproceedings{bht,
+  author    = {Brassard, Gilles and H{\o}yer, Peter and Tapp, Alain},
+  title     = {Quantum Cryptanalysis of Hash and Claw-Free Functions},
+  booktitle = {Proc. 3rd Latin American Symp. Theoretical Informatics (LATIN'98)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {1380},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  pages     = {163--169},
+  year      = {1998},
+  doi       = {10.1007/BFb0054319},
+  note      = {Also arXiv:quant-ph/9705002 (``Quantum Algorithm for the Collision Problem'')}
+}
+
+@inproceedings{chiesa2019qrom,
+  author    = {Chiesa, Alessandro and Manohar, Peter and Spooner, Nicholas},
+  title     = {Succinct Arguments in the Quantum Random Oracle Model},
+  booktitle = {Proc. Theory of Cryptography Conf. (TCC), Part II},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {11892},
+  publisher = {Springer},
+  pages     = {1--29},
+  year      = {2019},
+  doi       = {10.1007/978-3-030-36033-7_1}
+}
+
+% =====================================================================
+% Zero-knowledge credentials, revocation, SNARKs
+% =====================================================================
+
+@inproceedings{zkcreds,
+  author    = {Rosenberg, Michael and White, Jacob and Garman, Christina and Miers, Ian},
+  title     = {zk-creds: Flexible Anonymous Credentials from {zkSNARKs} and Existing Identity Infrastructure},
+  booktitle = {Proc. IEEE Symp. Security and Privacy (S\&P)},
+  year      = {2023},
+  doi       = {10.1109/SP46215.2023.00108}
+}
+
+@inproceedings{zkpromises,
+  author    = {Shih, M. and Rosenberg, M. and Kailad, H. and Miers, I.},
+  title     = {zk-promises: Anonymous Moderation, Reputation, and Blocking from Anonymous Credentials with Callbacks},
+  booktitle = {Proc. 34th USENIX Security Symp.},
+  pages     = {4995--5014},
+  year      = {2025},
+  url       = {https://www.usenix.org/conference/usenixsecurity25/presentation/shih}
+}
+
+@misc{shadowpath2026,
+  author       = {Herbke, P. and Rieder, W. and Sechting, C. R. and Yang, H. and Lamichhane, S. and Raschke, P. and K{\"u}pper, A.},
+  title        = {{ShadowPath}: Lookup-Private Credential Status Verification over Authenticated State},
+  howpublished = {arXiv preprint arXiv:2608.19937},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2608.19937},
+  note         = {Preprint}
+}
+
+@article{zkrevoke2026,
+  author  = {Manimaran, P. and Raikwar, M. and Garrett, T. and da Concei{\c{c}}{\~a}o, A. F. and Jehl, L. and Vitenberg, R.},
+  title   = {{zkRevoke}: Configurable Untraceability for Verifiable Credentials Using {ZKPs}},
+  journal = {Proc. Privacy Enhancing Technologies (PoPETs)},
+  volume  = {2026},
+  number  = {3},
+  pages   = {360--377},
+  year    = {2026},
+  doi     = {10.56553/popets-2026-0086}
+}
+
+@inproceedings{groth16,
+  author    = {Groth, Jens},
+  title     = {On the Size of Pairing-Based Non-interactive Arguments},
+  booktitle = {Advances in Cryptology -- EUROCRYPT 2016},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {9666},
+  publisher = {Springer},
+  pages     = {305--326},
+  year      = {2016},
+  doi       = {10.1007/978-3-662-49896-5_11}
+}
+
+@inproceedings{poseidon,
+  author    = {Grassi, Lorenzo and Khovratovich, Dmitry and Rechberger, Christian and Roy, Arnab and Schofnegger, Markus},
+  title     = {{Poseidon}: A New Hash Function for Zero-Knowledge Proof Systems},
+  booktitle = {Proc. 30th USENIX Security Symp.},
+  pages     = {519--535},
+  year      = {2021},
+  url       = {https://www.usenix.org/conference/usenixsecurity21/presentation/grassi}
+}
+
+@misc{proofinabottle,
+  author       = {Jakobsson, M. and Finlow-Bates, K.},
+  title        = {Proof in a Bottle: Long-Lived Verifiable Secret Sharing via Pre-Quantum Commitment and Immutable Ledger Binding},
+  howpublished = {arXiv preprint arXiv:2607.13235},
+  month        = jul,
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2607.13235},
+  note         = {Preprint}
+}
+
+@misc{switchcommit2026,
+  author       = {Hrubiian, Y. and Redko, M. and Ruffing, T.},
+  title        = {Switch Commitments by Coincidence: Confidential Transactions Were Quantum-Upgradable All Along},
+  howpublished = {Cryptology ePrint Archive, Paper 2026/2173},
+  month        = sep,
+  year         = {2026},
+  url          = {https://eprint.iacr.org/2026/2173},
+  note         = {Preprint}
+}
+
+@inproceedings{sok_snark_bugs,
+  author    = {Chaliasos, Stefanos and Ernstberger, Jens and Theodore, David and Wong, David and Jahanara, Mohammad and Livshits, Benjamin},
+  title     = {{SoK}: What Don't We Know? {Understanding} Security Vulnerabilities in {SNARKs}},
+  booktitle = {Proc. 33rd USENIX Security Symp.},
+  pages     = {3855--3872},
+  year      = {2024},
+  url       = {https://www.usenix.org/conference/usenixsecurity24/presentation/chaliasos}
+}
+
+@misc{frozenheart,
+  author       = {Miller, Jim},
+  title        = {Coordinated Disclosure of Vulnerabilities Affecting {Girault}, {Bulletproofs}, and {PlonK}},
+  howpublished = {Trail of Bits Blog},
+  month        = apr,
+  year         = {2022},
+  url          = {https://blog.trailofbits.com/2022/04/13/part-1-coordinated-disclosure-of-vulnerabilities-affecting-girault-bulletproofs-and-plonk/},
+  note         = {Published Apr. 13, 2022 (names the ``Frozen Heart'' vulnerability class). Accessed Dec. 2026}
+}
+
+% =====================================================================
+% Device and radio cost constants
+% =====================================================================
+
+@inproceedings{campos2020lms,
+  author    = {Campos, Fabio and Kohlstadt, Tim and Reith, Steffen and St{\"o}ttinger, Marc},
+  title     = {{LMS} vs {XMSS}: Comparison of Stateful Hash-Based Signature Schemes on {ARM} {Cortex-M4}},
+  booktitle = {Progress in Cryptology -- AFRICACRYPT 2020},
+  series    = {LNCS},
+  volume    = {12174},
+  pages     = {258--277},
+  publisher = {Springer},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-51938-4_13}
+}
+
+@article{owens2024ed25519,
+  author  = {Owens, Daniel and El Khatib, Rabih and Bisheh-Niasar, Mojtaba and Azarderakhsh, Reza and Mozaffari Kermani, Mehran},
+  title   = {Efficient and Side-Channel Resistant {Ed25519} on {ARM} {Cortex-M4}},
+  journal = {IEEE Transactions on Circuits and Systems I: Regular Papers},
+  volume  = {71},
+  number  = {6},
+  pages   = {2674--2686},
+  month   = jun,
+  year    = {2024},
+  doi     = {10.1109/TCSI.2024.3384414}
+}
+
+@misc{sx1276ds,
+  author       = {{Semtech Corporation}},
+  title        = {{SX1276/77/78/79} -- 137\,{MHz} to 1020\,{MHz} Low Power Long Range Transceiver},
+  howpublished = {Datasheet, Rev.~7},
+  month        = may,
+  year         = {2020},
+  url          = {https://www.semtech.com/products/wireless-rf/lora-connect/sx1276},
+  note         = {Time-on-air formula in Sec.~4.1.1.7. Accessed Dec. 2026}
+}
+
+@misc{sx1262ds,
+  author       = {{Semtech Corporation}},
+  title        = {{SX1261/2} Datasheet: Long Range, Low Power, sub-{GHz} {RF} Transceiver},
+  howpublished = {Datasheet DS.SX1261-2.W.APP, Rev.~2.2},
+  month        = dec,
+  year         = {2024},
+  url          = {https://www.semtech.com/products/wireless-rf/lora-connect/sx1262},
+  note         = {Accessed Dec. 2026}
+}
+
+@techreport{lorawanrp002,
+  author      = {{LoRa Alliance Technical Committee}},
+  title       = {{RP002-1.0.3} {LoRaWAN} Regional Parameters},
+  institution = {LoRa Alliance},
+  year        = {2021},
+  url         = {https://lora-alliance.org/wp-content/uploads/2021/05/RP002-1.0.3-FINAL-1.pdf}
+}
+
+@techreport{erc7003,
+  author      = {{CEPT ECC}},
+  title       = {{ERC} Recommendation 70-03 Relating to the Use of Short Range Devices ({SRD})},
+  institution = {European Conference of Postal and Telecommunications Administrations},
+  year        = {2025},
+  month       = feb,
+  url         = {https://docdb.cept.org/download/4635}
+}
+
+@misc{nrf52840ps,
+  author       = {{Nordic Semiconductor}},
+  title        = {{nRF52840} Product Specification v1.11},
+  year         = {2024},
+  month        = oct,
+  howpublished = {Online product specification},
+  url          = {https://docs.nordicsemi.com/r/bundle/ps_nrf52840/}
+}
+
+@misc{nordics140,
+  author       = {{Nordic Semiconductor}},
+  title        = {{S140} {SoftDevice} Specification, v2.1: {Bluetooth} Low Energy Data Throughput},
+  howpublished = {Online documentation},
+  month        = sep,
+  year         = {2019},
+  url          = {https://docs.nordicsemi.com/r/bundle/sds_s140/page/sds/s1xx/ble_data_throughput/ble_data_throughput.html},
+  note         = {Accessed Dec. 2026},
+  x-checknote  = {the version (v2.1, Sep. 2019, for S140 v7.0.1) comes from the specification's revision-history page; the throughput page itself sits behind a Cloudflare check and its revision tag could not be read}
+}
+
+@article{martinez2019nbiot,
+  author  = {Martinez, Borja and Adelantado, Ferran and Bartoli, Andrea and Vilajosana, Xavier},
+  title   = {Exploring the Performance Boundaries of {NB-IoT}},
+  journal = {IEEE Internet of Things Journal},
+  volume  = {6},
+  number  = {3},
+  pages   = {5702--5712},
+  month   = jun,
+  year    = {2019},
+  doi     = {10.1109/JIOT.2019.2904799}
+}
+
+@misc{quectelbc66,
+  author       = {{Quectel Wireless Solutions}},
+  title        = {{Quectel BC66}: Compact {LTE Cat NB1} Module with Ultra-low Power Consumption},
+  howpublished = {Product specification, Rev.~V1.5},
+  year         = {2019},
+  url          = {https://cdn.shopify.com/s/files/1/0067/0249/7890/files/Quectel_BC66_LPWA_Specification_V1.5.pdf},
+  note         = {Accessed Dec. 2026},
+  x-checknote  = {no month printed on the document (year taken from its 2019 copyright line); URL is a third-party distributor copy, as no V1.5 copy could be found on quectel.com}
+}
+
+@techreport{rfc4944,
+  author      = {Montenegro, Gabriel and Kushalnagar, Nandakishore and Hui, Jonathan W. and Culler, David E.},
+  title       = {Transmission of {IPv6} Packets over {IEEE} 802.15.4 Networks},
+  institution = {Internet Engineering Task Force},
+  type        = {RFC},
+  number      = {4944},
+  month       = sep,
+  year        = {2007},
+  doi         = {10.17487/RFC4944},
+  url         = {https://www.rfc-editor.org/rfc/rfc4944}
+}
+
+@misc{stm32f407ds,
+  author       = {{STMicroelectronics}},
+  title        = {{STM32F405xx/STM32F407xx} Datasheet {DS8626} Rev.~12},
+  year         = {2026},
+  month        = mar,
+  howpublished = {Datasheet},
+  url          = {https://www.st.com/resource/en/datasheet/stm32f407vg.pdf}
+}
+
+@manual{stm32f407rm,
+  author       = {{STMicroelectronics}},
+  title        = {{RM0090} Reference Manual: {STM32F405/415}, {STM32F407/417}, {STM32F427/437} and {STM32F429/439} Advanced {Arm}-based 32-bit {MCUs}},
+  note         = {Sec.~3.5.1}
+}
+
+@techreport{lorawan_ts005,
+  author      = {{LoRa Alliance FUOTA Working Group}},
+  title       = {{LoRaWAN} Remote Multicast Setup Specification},
+  institution = {LoRa Alliance},
+  type        = {Technical Specification},
+  number      = {TS005-2.0.0},
+  address     = {Fremont, CA, USA},
+  month       = apr,
+  year        = {2022},
+  url         = {https://resources.lora-alliance.org/technical-specifications/ts005-2-0-0-remote-multicast-setup},
+  note        = {Editor: J. Catalano. Accessed Dec. 2026}
+}
+
+@techreport{lorawan_ts004,
+  author      = {{FUOTA Working Group of the LoRa Alliance Technical Committee}},
+  title       = {{LoRaWAN} Fragmented Data Block Transport Specification},
+  institution = {LoRa Alliance},
+  address     = {Fremont, CA, USA},
+  type        = {Technical Specification},
+  number      = {TS004-2.0.0},
+  year        = {2022},
+  month       = apr,
+  url         = {https://resources.lora-alliance.org/technical-specifications/ts004-2-0-0-fragmented-data-block-transport},
+  note        = {Version 2.0.0, status: final. Editor: J. Catalano. Accessed Dec. 2026}
+}
+
+@misc{eip225,
+  author = {P{\'e}ter Szil{\'a}gyi},
+  title  = {{EIP-225}: Clique Proof-of-Authority Consensus Protocol},
+  howpublished = {Ethereum Improvement Proposals},
+  year   = {2017},
+  url    = {https://eips.ethereum.org/EIPS/eip-225}
+}
+
+@inproceedings{chiesa2025rewinding,
+  author    = {Chiesa, Alessandro and Dall'Agnol, Marcel and Di, Zijing and Guan, Ziyi and Spooner, Nicholas},
+  title     = {Quantum Rewinding for {IOP}-Based Succinct Arguments},
+  booktitle = {Proc. Theory of Cryptography Conf. (TCC)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2025},
+  url       = {https://eprint.iacr.org/2025/947}
+}
+
+@misc{crites2025proximity,
+  author       = {Crites, Elizabeth and Stewart, Alistair},
+  title        = {On {Reed--Solomon} Proximity Gaps Conjectures},
+  howpublished = {Cryptology ePrint Archive, Paper 2025/2046},
+  year         = {2025},
+  url          = {https://eprint.iacr.org/2025/2046},
+  note         = {Preprint}
+}
+
+@inproceedings{jeudy2026tag,
+  author    = {Jeudy, Corentin and Sanders, Olivier},
+  title     = {Tag-Friendly Lattice Sampler and Applications},
+  booktitle = {Advances in Cryptology -- ASIACRYPT 2026},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {252--282},
+  year      = {2026},
+  doi       = {10.1007/978-3-032-45176-7_9},
+  url       = {https://eprint.iacr.org/2026/083}
+}
+
+@inproceedings{gentry2006sync,
+  author    = {Craig Gentry and Zulfikar Ramzan},
+  title     = {Identity-Based Aggregate Signatures},
+  booktitle = {Public Key Cryptography -- {PKC} 2006},
+  editor    = {Moti Yung and Yevgeniy Dodis and Aggelos Kiayias and Tal Malkin},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {3958},
+  pages     = {257--273},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {2006},
+  doi       = {10.1007/11745853_17}
+}
+
+@inproceedings{ahn2010sync,
+  author    = {Jae Hyun Ahn and Matthew Green and Susan Hohenberger},
+  title     = {Synchronized Aggregate Signatures: New Definitions, Constructions and Applications},
+  booktitle = {Proc. 17th {ACM} Conference on Computer and Communications Security ({CCS})},
+  pages     = {473--484},
+  publisher = {ACM},
+  address   = {Chicago, IL, USA},
+  year      = {2010},
+  doi       = {10.1145/1866307.1866360}
+}
+
+@misc{drake2025leansig,
+  author       = {Justin Drake and Dmitry Khovratovich and Mikhail Kudinov and Benedikt Wagner},
+  title        = {Technical Note: {LeanSig} for Post-Quantum {Ethereum}},
+  howpublished = {Cryptology ePrint Archive, Paper 2025/1332},
+  year         = {2025},
+  url          = {https://eprint.iacr.org/2025/1332}
+}
+
+@inproceedings{squirrel,
+  author    = {Nils Fleischhacker and Mark Simkin and Zhenfei Zhang},
+  title     = {Squirrel: Efficient Synchronized Multi-Signatures from Lattices},
+  booktitle = {Proc. 2022 {ACM} {SIGSAC} Conference on Computer and Communications Security ({CCS})},
+  pages     = {1109--1123},
+  publisher = {ACM},
+  address   = {Los Angeles, CA, USA},
+  year      = {2022},
+  doi       = {10.1145/3548606.3560655}
+}
+
+@inproceedings{chipmunk,
+  author    = {Nils Fleischhacker and Gottfried Herold and Mark Simkin and Zhenfei Zhang},
+  title     = {Chipmunk: Better Synchronized Multi-Signatures from Lattices},
+  booktitle = {Proc. 2023 {ACM} {SIGSAC} Conference on Computer and Communications Security ({CCS})},
+  pages     = {386--400},
+  publisher = {ACM},
+  address   = {Copenhagen, Denmark},
+  year      = {2023},
+  doi       = {10.1145/3576915.3623219}
+}
+
+@techreport{rfc10033,
+  author      = {Thom Wiggers and Kaveh Bashiri and Stefan K{\"o}lbl and Jim Goodman and Stavros Kousidis},
+  title       = {Hash-Based Signatures: State and Backup Management},
+  type        = {Request for Comments},
+  number      = {10033},
+  institution = {RFC Editor},
+  year        = {2026},
+  month       = sep,
+  note        = {Informational},
+  doi         = {10.17487/RFC10033},
+  url         = {https://www.rfc-editor.org/info/rfc10033}
+}
+
+@misc{eip8310,
+  author       = {Anshal Shukla and Benedikt Wagner and Gajinder Singh and Guillaume Ballet and Justin Drake and Kolby Moroz Liebl and Parthasarathy Ramanujam and Shariq Naiyer and Thomas Coratger and Unnawut Leepaisalsuwanna},
+  title        = {{EIP-8310}: Post-Quantum Keystore for Stateful Keys},
+  howpublished = {Ethereum Improvement Proposals, no. 8310, Draft (Standards Track: Interface)},
+  year         = {2026},
+  month        = jun,
+  url          = {https://eips.ethereum.org/EIPS/eip-8310},
+  note         = {Created 2026-06-19; accessed 2026-12-10}
+}
+
+@inproceedings{mcgrew2016ssr,
+  author    = {David McGrew and Panos Kampanakis and Scott Fluhrer and Stefan-Lukas Gazdag and Denis Butin and Johannes Buchmann},
+  title     = {State Management for Hash-Based Signatures},
+  booktitle = {Security Standardisation Research ({SSR} 2016)},
+  editor    = {Lidong Chen and David McGrew and Chris Mitchell},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {10074},
+  pages     = {244--260},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2016},
+  doi       = {10.1007/978-3-319-49100-4_11}
+}
+
+@inproceedings{bruinderink2017,
+  author    = {Leon {Groot Bruinderink} and Andreas H{\"u}lsing},
+  title     = {``{Oops, I Did It Again}'' -- Security of One-Time Signatures Under Two-Message Attacks},
+  booktitle = {Selected Areas in Cryptography -- {SAC} 2017},
+  editor    = {Carlisle Adams and Jan Camenisch},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {10719},
+  pages     = {299--322},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2018},
+  doi       = {10.1007/978-3-319-72565-9_15}
+}
+
+@article{malkhi1998,
+  author    = {Dahlia Malkhi and Michael Reiter},
+  title     = {Byzantine Quorum Systems},
+  journal   = {Distributed Computing},
+  volume    = {11},
+  number    = {4},
+  pages     = {203--213},
+  year      = {1998},
+  publisher = {Springer},
+  doi       = {10.1007/s004460050050}
+}
+
+@inproceedings{tuf,
+  author    = {Justin Samuel and Nick Mathewson and Justin Cappos and Roger Dingledine},
+  title     = {Survivable Key Compromise in Software Update Systems},
+  booktitle = {Proc. 17th {ACM} Conference on Computer and Communications Security ({CCS})},
+  pages     = {61--72},
+  publisher = {ACM},
+  address   = {Chicago, IL, USA},
+  year      = {2010},
+  doi       = {10.1145/1866307.1866315}
+}
+
+@inproceedings{uptane,
+  author    = {Trishank Karthik Kuppusamy and Akan Brown and Sebastien Awwad and Damon McCoy and Russ Bielawski and Cameron Mott and Sam Lauzon and Andr{\'e} Weimerskirch and Justin Cappos},
+  title     = {Uptane: Securing Software Updates for Automobiles},
+  booktitle = {Proc. 14th escar Europe -- Embedded Security in Cars Conference},
+  year      = {2016},
+  month     = nov,
+  url       = {https://uptane.org/papers/kuppusamy_escar_16.pdf}
+}
+
+@misc{uptane_std,
+  author       = {{Uptane Alliance}},
+  title        = {Uptane Standard for Design and Implementation, v.2.1.0},
+  howpublished = {Joint Development Foundation (Linux Foundation)},
+  url          = {https://uptane.org/docs/2.1.0/standard/uptane-standard},
+  note         = {v1.0.0 published as IEEE-ISTO 6100.1.0.0 (2019); accessed 2026-12-10}
+}
+
+@article{aaronson_shi,
+  author    = {Scott Aaronson and Yaoyun Shi},
+  title     = {Quantum Lower Bounds for the Collision and the Element Distinctness Problems},
+  journal   = {Journal of the ACM},
+  volume    = {51},
+  number    = {4},
+  pages     = {595--605},
+  year      = {2004},
+  month     = jul,
+  doi       = {10.1145/1008731.1008735}
+}
+
+@inproceedings{banegas2022,
+  author    = {Gustavo Banegas and Koen Zandberg and Emmanuel Baccelli and Adrian Herrmann and Benjamin Smith},
+  title     = {Quantum-Resistant Software Update Security on Low-Power Networked Embedded Devices},
+  booktitle = {Applied Cryptography and Network Security ({ACNS} 2022)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {13269},
+  pages     = {872--891},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2022},
+  doi       = {10.1007/978-3-031-09234-3_43}
+}
+
+@inproceedings{zra,
+  author    = {Shahriar Ebrahimi and Parisa Hassanizadeh},
+  title     = {From Interaction to Independence: {zkSNARKs} for Transparent and Non-Interactive Remote Attestation},
+  booktitle = {Proc. Network and Distributed System Security Symposium ({NDSS})},
+  publisher = {Internet Society},
+  address   = {San Diego, CA, USA},
+  year      = {2024},
+  doi       = {10.14722/ndss.2024.24815}
+}
+
+@misc{cisco_patent,
+  author       = {Panagiotis Theodorou Kampanakis and Dimitrios Sikeridis},
+  title        = {Enabling Internal and External Verification of Hash-Based Signature Computations by Signing Server},
+  howpublished = {U.S. Patent 12,267,437 B2 (assignee: Cisco Technology, Inc.), filed Feb. 10, 2022, issued Apr. 1, 2025},
+  year         = {2025},
+  url          = {https://patents.google.com/patent/US12267437B2/en}
+}
+
+@misc{digicert_patent,
+  author       = {Avesta Hojjati},
+  title        = {Tracking Hash-Based Signatures in {LMS} and {XMSS} Using a Distributed Ledger},
+  howpublished = {U.S. Patent 12,608,490 B2 (assignee: DigiCert, Inc.), filed May 29, 2024, issued Apr. 21, 2026},
+  year         = {2026},
+  url          = {https://patents.google.com/patent/US12608490B2/en}
+}
+
+
+% ---- Entries added in the major revision (verified 2026-12-10) ----
+% refs_new.bib -- additional entries for the revised IEEE IoT-J paper (IEEEtran.bst)
+% Generated 2026-12-10. Same conventions as refs.bib: residual doubts are kept in
+% the non-printing field x-checknote. Every field below was checked against the
+% source named in the "% verified:" line above the entry; fields that could not
+% be verified were left out (see x-checknote where relevant).
+
+% =====================================================================
+% Transparency: revocation, binary transparency, witnesses
+% =====================================================================
+
+% verified: https://www.links.org/files/RevocationTransparency.pdf (title, both authors on p.1; PDF metadata created 2012-09-11) and https://web.archive.org/web/20131205065620/http://www.links.org/?p=1272 (B. Laurie blog post of Tue. Sept. 11, 2012 linking the write-up)
+@misc{laurie2012revocation,
+  author       = {Laurie, Ben and Kasper, Emilia},
+  title        = {Revocation Transparency},
+  howpublished = {Technical note},
+  month        = sep,
+  year         = {2012},
+  url          = {https://www.links.org/files/RevocationTransparency.pdf},
+  note         = {Accessed Dec. 2026},
+  x-checknote  = {The document gives no date, venue or institution; both authors list google.com addresses. The phrase "Google research note" is not found in the document, so no institution is printed. Date from the PDF metadata and the announcing blog post (Sept. 11, 2012)}
+}
+
+% verified: https://api.crossref.org/works/10.1007/978-3-030-00305-0_8 and https://link.springer.com/chapter/10.1007/978-3-030-00305-0_8 (title, authors, book title, LNCS vol. 11025, pp. 94-110, 2018, editors, publisher); https://arxiv.org/abs/1712.08427 (arXiv comment: "International Workshop on Cryptocurrencies and Blockchain Technology (CBT), 2018")
+@inproceedings{contour,
+  author    = {Al-Bassam, Mustafa and Meiklejohn, Sarah},
+  title     = {{Contour}: A Practical System for Binary Transparency},
+  booktitle = {Data Privacy Management, Cryptocurrencies and Blockchain Technology (Proc. Int. Workshop on Cryptocurrencies and Blockchain Technology, CBT 2018)},
+  editor    = {Garcia-Alfaro, Joaquin and Herrera-Joancomart{\'\i}, Jordi and Livraga, Giovanni and Rios, Ruben},
+  series    = {LNCS},
+  volume    = {11025},
+  pages     = {94--110},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2018},
+  doi       = {10.1007/978-3-030-00305-0_8}
+}
+
+% verified: https://github.com/transparency-dev/armored-witness (README: hardware witness on USB armory, Apache-2.0, "sunsetting and will be archived in early 2027", superseded by witness-network.org); GitHub API repo created_at 2023-08-18; https://transparency.dev/summit2024/witness.html (ArmoredWitness talks, 9 Oct 2024); https://blog.transparency.dev/can-i-get-a-witness-network (published 2024-11-07: 15 devices with custodians, operated by TrustFabric)
+@misc{armoredwitness,
+  author       = {{Transparency.dev}},
+  title        = {{ArmoredWitness}: Hardware Transparency-Log Witness},
+  howpublished = {GitHub repository \texttt{transparency-dev/armored-witness}},
+  year         = {2023},
+  url          = {https://github.com/transparency-dev/armored-witness},
+  note         = {Accessed Dec. 2026},
+  x-checknote  = {No transparency.dev landing page exists (transparency.dev/armored-witness returns 404); the GitHub repository is the canonical home. Year = repository creation (Aug. 2023). The repo names the "Transparency.dev team"; Google TrustFabric is named as operator only in the 2024-11-07 transparency.dev blog post. The subtitle is descriptive: the README title is just "ArmoredWitness"}
+}
+
+% =====================================================================
+% Consensus / broadcast background
+% =====================================================================
+
+% verified: https://api.crossref.org/works/10.14722/ndss.2020.24082 (title, 3 authors, Proc. NDSS 2020, Internet Society, San Diego); https://www.ndss-symposium.org/ndss-paper/the-attack-of-the-clones-against-proof-of-authority/ (title, authors)
+@inproceedings{ekparinya2020clones,
+  author    = {Ekparinya, Parinya and Gramoli, Vincent and Jourjon, Guillaume},
+  title     = {The Attack of the Clones Against Proof-of-Authority},
+  booktitle = {Proc. Network and Distributed System Security Symp. (NDSS)},
+  address   = {San Diego, CA, USA},
+  publisher = {Internet Society},
+  year      = {2020},
+  doi       = {10.14722/ndss.2020.24082},
+  x-checknote = {NDSS papers have no page numbers. Month omitted: the conference date is not shown on the paper page or in Crossref}
+}
+
+% verified: https://api.crossref.org/works/10.1145/191177.191194 (title + subtitle, author, Proc. 2nd ACM CCS '94, pp. 68-80, 1994, Fairfax VA, ACM Press New York). ACM DL page returned HTTP 403.
+@inproceedings{reiter1994rampart,
+  author    = {Reiter, Michael K.},
+  title     = {Secure Agreement Protocols: Reliable and Atomic Group Multicast in {Rampart}},
+  booktitle = {Proc. 2nd ACM Conf. Computer and Communications Security (CCS)},
+  address   = {Fairfax, VA, USA},
+  publisher = {ACM},
+  pages     = {68--80},
+  year      = {1994},
+  doi       = {10.1145/191177.191194}
+}
+
+% verified: https://link.springer.com/book/10.1007/978-3-642-15260-3 (title, authors, edition number 2, Springer-Verlag Berlin Heidelberg 2011, hardcover ISBN 978-3-642-15259-7, eBook ISBN 978-3-642-15260-3, XIX+367 pp.); https://api.crossref.org/works/10.1007/978-3-642-15260-3
+@book{cachin2011book,
+  author    = {Cachin, Christian and Guerraoui, Rachid and Rodrigues, Lu{\'\i}s},
+  title     = {Introduction to Reliable and Secure Distributed Programming},
+  edition   = {2nd},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {2011},
+  isbn      = {978-3-642-15259-7},
+  doi       = {10.1007/978-3-642-15260-3}
+}
+
+% =====================================================================
+% PQ blockchains
+% =====================================================================
+
+% verified: https://api.crossref.org/works/10.1109/SP40001.2021.00096 (title, 5 authors, 2021 IEEE S&P, pp. 626-641, May 2021, San Francisco); https://specs.algorand.co/crypto/crypto-state-proofs (links ePrint 2020/1568 as the technical report)
+@inproceedings{micali2002novomodo,
+  author    = {Micali, Silvio},
+  title     = {{NOVOMODO}: Scalable Certificate Validation and Simplified {PKI} Management},
+  booktitle = {Proc. 1st Annual PKI Research Workshop},
+  year      = {2002}
+}
+
+@inproceedings{bernstein2009cost,
+  author    = {Bernstein, Daniel J.},
+  title     = {Cost Analysis of Hash Collisions: Will Quantum Computers Make {SHARCS} Obsolete?},
+  booktitle = {Proc. Workshop on Special-Purpose Hardware for Attacking Cryptographic Systems (SHARCS)},
+  year      = {2009}
+}
+
+@inproceedings{micali2021compact,
+  author    = {Micali, Silvio and Reyzin, Leonid and Vlachos, Georgios and Wahby, Riad S. and Zeldovich, Nickolai},
+  title     = {Compact Certificates of Collective Knowledge},
+  booktitle = {Proc. IEEE Symp. Security and Privacy (S\&P)},
+  address   = {San Francisco, CA, USA},
+  publisher = {IEEE},
+  pages     = {626--641},
+  month     = may,
+  year      = {2021},
+  doi       = {10.1109/SP40001.2021.00096},
+  note      = {Full version: Cryptology ePrint Archive, Paper 2020/1568}
+}
+
+% verified: https://specs.algorand.co/crypto/crypto-state-proofs (State Proofs "a.k.a. Compact Certificates", <=640 reveals, KeyLifeTime 256); https://specs.algorand.co/crypto/crypto-falcon (FALCON-1024, CT-format signature 1538 B); https://dev.algorand.co/concepts/protocol/state-proofs/ (State Proof interval 256 rounds); https://api.github.com/repos/algorand/go-algorand/releases/tags/v3.9.2-stable (State Proofs shipped in Algorand 3.9.2, released 2022-09-05)
+@misc{algorand_stateproofs,
+  author       = {{Algorand Foundation}},
+  title        = {{State Proofs}},
+  howpublished = {Algorand Specifications},
+  year         = {2022},
+  url          = {https://specs.algorand.co/crypto/crypto-state-proofs},
+  note         = {{State Proofs} were introduced in the consensus upgrade of go-algorand v3.9.2 (Sept. 2022). Accessed Dec. 2026},
+  x-checknote  = {The spec page carries no date or version; year = release that activated State Proofs (go-algorand v3.9.2-stable, 2022-09-05). Author: the page links the algorandfoundation/specs GitHub repository but does not itself name a publisher; "Algorand Foundation" is taken from that repository owner}
+}
+
+% verified: https://docs.theqrl.org/build/fundamentals/whitepaper (official whitepaper link, written 2016 by core developers); https://github.com/theQRL/Whitepaper/raw/master/QRL_whitepaper.pdf (p.1: title "Quantum Resistant Ledger (QRL)", contact address at theqrl.org, "October 2016 (revised)")
+@misc{qrl,
+  title        = {{Quantum Resistant Ledger (QRL)}},
+  howpublished = {Whitepaper},
+  month        = oct,
+  year         = {2016},
+  url          = {https://github.com/theQRL/Whitepaper/raw/master/QRL_whitepaper.pdf},
+  note         = {Accessed Dec. 2026},
+  x-checknote  = {The PDF names no individual author (only a contact address at theqrl.org); docs.theqrl.org credits "core developers and cryptographers", so no author is printed. Dated "October 2016 (revised)"; the PDF in the repository was last replaced in commit 922cf05 (2019-02-11, "New Whitepaper"), which keeps the Oct. 2016 date line}
+}
+
+% =====================================================================
+% Hash-based signature analysis
+% =====================================================================
+
+% verified: https://eprint.iacr.org/2023/1905 (exact title, sole author S. Fluhrer, received 2023-12-11, revised 2023-12-13; abstract: revisits Bruinderink-Huelsing "Oops, I did it again" analysis of Winternitz OTS key reuse)
+@misc{fluhrer2023,
+  author       = {Fluhrer, Scott},
+  title        = {Oops, {I} Did It Again Revisited: Another Look at Reusing One-Time Signatures},
+  howpublished = {Cryptology ePrint Archive, Paper 2023/1905},
+  year         = {2023},
+  url          = {https://eprint.iacr.org/2023/1905}
+}
+
+% verified: https://link.springer.com/chapter/10.1007/978-3-319-49100-4_12 and Crossref (title, author, Security Standardisation Research, LNCS vol. 10074, pp. 261-273, 2016, editors Chen, McGrew, Mitchell, Springer Cham)
+@inproceedings{katz2016lms,
+  author    = {Katz, Jonathan},
+  title     = {Analysis of a Proposed Hash-Based Signature Standard},
+  booktitle = {Security Standardisation Research (SSR 2016)},
+  editor    = {Chen, Lidong and McGrew, David and Mitchell, Chris},
+  series    = {LNCS},
+  volume    = {10074},
+  pages     = {261--273},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2016},
+  doi       = {10.1007/978-3-319-49100-4_12}
+}
+
+% verified: https://link.springer.com/chapter/10.1007/978-3-319-72565-9_13 and Crossref (title, author, Selected Areas in Cryptography - SAC 2017, LNCS vol. 10719, pp. 263-280, editors Adams, Camenisch, Springer Cham; print year 2018, online 2017-12-23)
+@inproceedings{eaton2017lms,
+  author    = {Eaton, Edward},
+  title     = {{Leighton-Micali} Hash-Based Signatures in the Quantum Random-Oracle Model},
+  booktitle = {Selected Areas in Cryptography -- SAC 2017},
+  editor    = {Adams, Carlisle and Camenisch, Jan},
+  series    = {LNCS},
+  volume    = {10719},
+  pages     = {263--280},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2018},
+  doi       = {10.1007/978-3-319-72565-9_13},
+  x-checknote = {Conference held 2017; Springer gives publication year 2018 (first online 23 Dec. 2017)}
+}
+
+% =====================================================================
+% LoRaWAN FUOTA simulation
+% =====================================================================
+
+% verified: https://api.crossref.org/works/10.1109/WoWMoM49955.2020.00018 (title, 4 authors, WoWMoM 2020, pp. 16-25, Cork, Ireland, Aug. 31-Sep. 3 2020); https://arxiv.org/abs/2002.08735 (abstract: "we developed FUOTASim, a simulation tool ...")
+@inproceedings{fuotasim,
+  author    = {Abdelfadeel, Khaled and Farrell, Tom and McDonald, David and Pesch, Dirk},
+  title     = {How to Make Firmware Updates over {LoRaWAN} Possible},
+  booktitle = {Proc. IEEE 21st Int. Symp. ``A World of Wireless, Mobile and Multimedia Networks'' (WoWMoM)},
+  address   = {Cork, Ireland},
+  publisher = {IEEE},
+  pages     = {16--25},
+  month     = aug,
+  year      = {2020},
+  doi       = {10.1109/WoWMoM49955.2020.00018}
+}
+
+% verified: https://www.mdpi.com/1424-8220/21/19/6488 and https://api.crossref.org/works (title, 5 authors, Sensors 21(19), art. 6488, 2021-09-28; text: "we extended the FUOTAsim simulation tool to support multiple gateways", citing Abdelfadeel et al. WoWMoM 2020 as ref. [4])
+@article{fuotasim2021,
+  author  = {Charilaou, Christia and Lavdas, Spyros and Khalifeh, Ala and Vassiliou, Vasos and Zinonos, Zinon},
+  title   = {Firmware Update Using Multiple Gateways in {LoRaWAN} Networks},
+  journal = {Sensors},
+  volume  = {21},
+  number  = {19},
+  pages   = {6488},
+  month   = sep,
+  year    = {2021},
+  doi     = {10.3390/s21196488},
+  x-checknote = {Multi-gateway extension of FUOTAsim by a different group (not Abdelfadeel et al.). pages = MDPI article number}
+}
+
+% =====================================================================
+% Constrained-device PQC guidance and secure-boot rollback protection
+% =====================================================================
+
+% verified: https://datatracker.ietf.org/doc/draft-ietf-pquip-pqc-hsm-constrained/ and https://www.ietf.org/archive/id/draft-ietf-pquip-pqc-hsm-constrained-12.txt (title, 4 authors with full names, latest revision -12 dated 15 Nov. 2026, Informational, IESG-approved 2026-11-19, in RFC Editor queue, no RFC number yet)
+@techreport{pquip_hsm,
+  author      = {Reddy, Tirumaleswar and Wing, Dan and Salter, Ben and Kwiatkowski, Kris},
+  title       = {Adapting Constrained Devices for Post-Quantum Cryptography},
+  institution = {Internet Engineering Task Force},
+  type        = {Internet-Draft},
+  number      = {draft-ietf-pquip-pqc-hsm-constrained-12},
+  month       = nov,
+  year        = {2026},
+  url         = {https://datatracker.ietf.org/doc/draft-ietf-pquip-pqc-hsm-constrained/},
+  note        = {Work in progress; approved by the IESG and in RFC Editor queue as of Dec. 2026}
+}
+
+% verified: https://docs.mcuboot.com/design.html, section "Downgrade prevention" (software-based: MCUBOOT_DOWNGRADE_PREVENTION, overwrite-only; hardware-based: security counter in protected TLV, MCUBOOT_HW_ROLLBACK_PROT, bootutil/security_cnt.h)
+@misc{mcuboot,
+  title        = {{MCUboot} Bootloader Design: Downgrade Prevention},
+  howpublished = {MCUboot documentation},
+  url          = {https://docs.mcuboot.com/design.html#downgrade-prevention},
+  note         = {Accessed Dec. 2026},
+  x-checknote  = {Page gives no date or version; no year printed. Page title is "Bootloader" (design.html); section title "Downgrade prevention"}
+}
+
+% verified: https://trustedfirmware-m.readthedocs.io/en/latest/design_docs/booting/secure_boot_rollback_protection.html (title "Rollback protection in TF-M secure boot", author Tamas Ban, Arm Limited, Copyright 2019-2020; security counter in protected TLV, NV counters via tfm_plat_nv_counters.h); https://trustedfirmware-m.readthedocs.io/en/latest/design_docs/booting/tfm_secure_boot.html ("Security counter" section: last valid counter stored in a non-volatile trusted component)
+@misc{tfm,
+  author       = {Ban, Tamas},
+  title        = {Rollback Protection in {TF-M} Secure Boot},
+  howpublished = {Trusted Firmware-M design documentation, Arm Limited},
+  year         = {2020},
+  url          = {https://trustedfirmware-m.readthedocs.io/en/latest/design_docs/booting/secure_boot_rollback_protection.html},
+  note         = {Accessed Dec. 2026},
+  x-checknote  = {Year from the page's copyright line "2019-2020, Arm Limited". Companion page: design_docs/booting/tfm_secure_boot.html (Security counter section)}
+}
+
+% =====================================================================
+% Added 2026-12-10 (second batch): gossip, light clients, Semaphore
+% =====================================================================
+
+% verified: https://api.crossref.org/works/10.1109/CNS.2015.7346853 (title, 5 authors, 2015 IEEE CNS, pp. 415-423, Sept. 2015, Florence, Italy, IEEE); https://export.arxiv.org/api/query?id_list=1511.01514 (same title and authors, arXiv 1511.01514, 4 Nov. 2015)
+@inproceedings{chuat2015gossip,
+  author    = {Chuat, Laurent and Szalachowski, Pawel and Perrig, Adrian and Laurie, Ben and Messeri, Eran},
+  title     = {Efficient Gossip Protocols for Verifying the Consistency of Certificate Logs},
+  booktitle = {Proc. IEEE Conf. Communications and Network Security (CNS)},
+  address   = {Florence, Italy},
+  publisher = {IEEE},
+  pages     = {415--423},
+  month     = sep,
+  year      = {2015},
+  doi       = {10.1109/CNS.2015.7346853}
+}
+
+% verified: https://export.arxiv.org/api/query?id_list=1807.04938 and https://arxiv.org/abs/1807.04938 (title, 3 authors, v1 2018-07-13, v3 2019-11-22; no journal-ref or comment, i.e. not peer-reviewed)
+@misc{tendermint_lc,
+  author       = {Buchman, Ethan and Kwon, Jae and Milosevic, Zarko},
+  title        = {The Latest Gossip on {BFT} Consensus},
+  howpublished = {arXiv:1807.04938 [cs.DC]},
+  year         = {2018},
+  url          = {https://arxiv.org/abs/1807.04938},
+  note         = {v3, Nov. 2019},
+  x-checknote  = {arXiv preprint only; no peer-reviewed version is listed on arXiv. The paper specifies Tendermint consensus, not light-client (skipping/bisection) verification; cite tendermint_lcspec for the latter}
+}
+
+% verified: https://github.com/cometbft/cometbft/blob/main/spec/light-client/verification/verification_001_published.md (title "Light Client Verification"; status "thoroughly reviewed ... formalized in TLA+ and model checked"; skipping verification with max(1/3, trustThreshold) of trusted voting power and bisection); https://github.com/cometbft/cometbft/blob/main/spec/light-client/README.md (directory overview); GitHub API commit history of the file (first commit in this repo 2021-03-01 "spec: merge rust-spec", last 2025-12-17)
+@misc{tendermint_lcspec,
+  author       = {{CometBFT}},
+  title        = {Light Client Verification},
+  howpublished = {CometBFT specification},
+  url          = {https://github.com/cometbft/cometbft/blob/main/spec/light-client/verification/verification_001_published.md},
+  note         = {Formerly part of the Tendermint specification. Accessed Dec. 2026},
+  x-checknote  = {No authors, date or version in the document; no year printed. File first appears in the cometbft repo on 2021-03-01 (merged from the earlier Tendermint rust-spec) and was last changed 2025-12-17. The docs.cometbft.com spec URLs now redirect to docs.cosmos.network, so the GitHub file is used as the stable URL}
+}
+
+% verified: https://semaphore.pse.dev/whitepaper-v1.pdf (p.1: title "Community Proposal: Semaphore: Zero-Knowledge Signaling on Ethereum", authors K. Gurkan (Ethereum Foundation and C Labs), Koh W. J. (Ethereum Foundation), B. Whitehat (Independent), dated February 2, 2020); https://docs.semaphore.pse.dev/ (current protocol documentation, resolves HTTP 200)
+@misc{semaphore,
+  author       = {Gurkan, Kobi and Koh, Wei Jie and Whitehat, Barry},
+  title        = {Community Proposal: {Semaphore}: Zero-Knowledge Signaling on {Ethereum}},
+  howpublished = {Whitepaper, version 1},
+  month        = feb,
+  year         = {2020},
+  url          = {https://semaphore.pse.dev/whitepaper-v1.pdf},
+  note         = {Current protocol documentation: \url{https://docs.semaphore.pse.dev/}. Accessed Dec. 2026},
+  x-checknote  = {Hosted at semaphore.pse.dev; publisher not printed because the PDF names no publisher and lists the Ethereum Foundation only as an author affiliation. "Koh Wei Jie" is printed on the PDF in that order; family name taken as Koh. The v1 whitepaper predates Semaphore V4 (Poseidon identity commitments plus EdDSA keys), which the docs describe}
+}
+
+% =====================================================================
+% pqm4 benchmark data (memory table)
+% =====================================================================
+
+% verified: https://raw.githubusercontent.com/mupq/pqm4/master/benchmarks.md (legacy tables; last changed in commit cfb7d62, 2026-12-07); https://github.com/mupq/pqm4/tree/master/results (reproduced per-family pages: stack/ml-dsa.md, stack/slh-dsa.md, size/ml-dsa.md, size/slh-dsa.md, speed/*.md, each giving commit, platform, toolchain, clock); repository HEAD 1e8dc49 (2026-12-07)
+@misc{pqm4bench,
+  author       = {Kannwischer, Matthias J. and Petri, Richard and Rijneveld, Joost and Schwabe, Peter and Stoffelen, Ko},
+  title        = {{PQM4} Benchmarks: Speed, Stack and Code Size on {ARM} {Cortex-M4}},
+  howpublished = {GitHub repository \texttt{mupq/pqm4}, files \texttt{benchmarks.md} and \texttt{results/}},
+  url          = {https://github.com/mupq/pqm4/blob/master/benchmarks.md},
+  note         = {Commit 1e8dc49 (Dec. 7, 2026); platform Nucleo-L4R5ZI. Accessed Dec. 2026},
+  x-checknote  = {Author list copied from the existing pqm4 entry in refs.bib; the descriptive title is ours (the file is titled "Speed Evaluation"/"Memory Evaluation"/"Size Evaluation")}
+}
+
+% ---------------------------------------------------------------------
+% pqm4 verification memory numbers (fetched 2026-12-10)
+% ---------------------------------------------------------------------
+% Board/clock for cycle counts: platform nucleo-l4r5zi (STM32L4R5ZI, Cortex-M4F,
+%   2 MB flash, 640 KB RAM), the default measurement board since the Round-4
+%   update (README). Benchmark clock CLOCK_BENCHMARK = 20 MHz, 0 wait states
+%   (common/hal-opencm3.c, NUCLEO_L4R5_BOARD branch: _clock_freq = 20000000;
+%   every results/speed/*.md page says "Clock: 20 MHz (CLOCK_BENCHMARK)").
+%   NOTE: README still says "All cycle counts were obtained at 24MHz"; that
+%   value is the stm32f4discovery benchmark clock in the same HAL file and is
+%   stale for the Nucleo-L4R5ZI.
+% Stack: bytes measured by the *_stack binaries; excludes keys, signature and
+%   message buffers allocated outside the procedure (README).
+% Code size: .text+.data+.bss of the WHOLE scheme implementation (keygen + sign +
+%   verify together, not verify only), excluding common code such as SHA-2/
+%   SHA-3/Keccak and libc (README). No verify-only code size is published.
+%
+% (A) Reproduced pages, results/ (Nucleo-L4R5ZI, Arm GNU Toolchain 15.3.Rel1,
+%     -O3, AIO=1, no LTO):
+%   scheme              impl      verify stack [B]  code size total [B]  source
+%   ML-DSA-44           m4fstack        2,576            23,644          results/stack/ml-dsa.md, results/size/ml-dsa.md (m4fstack rows: commit cfb7d62, 2026-12-07)
+%   ML-DSA-44           m4f             8,912            19,456          (commit 481b2e3, 2026-10-22)
+%   ML-DSA-44           clean          36,304             8,288
+%   ML-DSA-65           m4fstack        2,576            23,004
+%   ML-DSA-65           m4f             9,888            19,060
+%   ML-DSA-65           clean          57,736             7,900
+%   ML-DSA-87           m4fstack        2,680            23,420
+%   ML-DSA-87           m4f            12,056            19,460
+%   ML-DSA-87           clean          92,840             8,240
+%   SLH-DSA-SHA2-128s   ref             2,320             6,444          results/stack/slh-dsa.md, results/size/slh-dsa.md (commit 7a62926, 2026-11-08)
+%   Falcon-512          --  not in results/ (only in legacy benchmarks.md)
+%
+% (B) Legacy tables, benchmarks.md (README: Arm GNU Toolchain 11.3.Rel1; board
+%     not stated per row; the cfb7d62 commit message says the ML-DSA m4fstack
+%     rows were measured on the Nucleo-L4R5ZI):
+%   scheme                        impl      verify stack [B]  code size total [B]
+%   ML-DSA-44                     m4fstack        2,584            23,724
+%   ML-DSA-44                     m4f             8,912            19,592
+%   ML-DSA-44                     clean          36,308             8,212
+%   ML-DSA-65                     m4fstack        2,584            23,044
+%   ML-DSA-65                     m4f             9,888            19,328
+%   ML-DSA-65                     clean          57,736             7,724
+%   ML-DSA-87                     m4fstack        2,584            23,468
+%   ML-DSA-87                     m4f            12,060            19,500
+%   ML-DSA-87                     clean          92,948             8,036
+%   Falcon-512 (fndsa_provisional-512)  m4f       2,976           103,789
+%   Falcon-512 (fndsa_provisional-512)  ref       3,260           103,077
+%   SPHINCS+-SHA2-128s-simple     clean           1,968             5,264
+%   (Falcon code size is ~103 KB for both -512 and -1024 and covers keygen +
+%    sign + verify, so it is a poor proxy for a verify-only bootloader.
+%    sphincs-sha2-128s-simple is the SPHINCS+ round-3 code, not the FIPS 205
+%    slh-dsa-sha2-128s ref of table (A).)
+%
+% Verify cycle counts at 20 MHz, for reference (AVG):
+%   results/speed/ml-dsa.md: ML-DSA-44 m4f 1,420,317; m4fstack 2,914,021;
+%     ML-DSA-65 m4f 2,415,782; m4fstack 5,114,438; ML-DSA-87 m4f 4,193,890;
+%     m4fstack 8,744,077.
+%   results/speed/slh-dsa.md: SLH-DSA-SHA2-128s ref 7,469,531.
+%   benchmarks.md (legacy): fndsa_provisional-512 m4f 396,949; ref 731,387.
+
+% verified 2026-12-11 (citation check): arXiv abstract pages, Crossref, publisher/author PDFs, official docs
+@misc{ioffe2026quasi,
+  author       = {Maksym Ioffe and Dahlia Malkhi},
+  title        = {{QUASI}: Post-Quantum Quorum Attestation of Pre-Validated Statements},
+  howpublished = {arXiv:2611.10403; also Cryptology ePrint Archive, Paper 2026/2810},
+  year         = {2026},
+  month        = nov,
+  url          = {https://arxiv.org/abs/2611.10403}
+}
+
+@misc{jalalzai2026quantumcadence,
+  author       = {Mohammad Mussadiq Jalalzai and Tobias Klenze and Jovan Komatovic},
+  title        = {Quantum Cadence: Post-Quantum Consensus with Multiple Concurrent Proposers},
+  howpublished = {arXiv:2610.32803},
+  year         = {2026},
+  month        = oct,
+  url          = {https://arxiv.org/abs/2610.32803}
+}
+
+@misc{duif2026signingtwice,
+  author       = {Niels Duif and Daan S. Meijer},
+  title        = {Signing It Twice: Mitigating the Effects of State Reuse for Stateful Signatures},
+  howpublished = {Cryptology ePrint Archive, Paper 2026/1321},
+  year         = {2026},
+  url          = {https://eprint.iacr.org/2026/1321}
+}
+
+@inproceedings{ramezan2024zkiot,
+  author    = {Gholamreza Ramezan and Ehsan Meamari},
+  title     = {zk-{IoT}: Securing the {Internet of Things} with Zero-Knowledge Proofs on Blockchain Platforms},
+  booktitle = {Proc. IEEE Int. Conf. Blockchain and Cryptocurrency (ICBC)},
+  year      = {2024},
+  pages     = {1--7},
+  doi       = {10.1109/ICBC59979.2024.10634342}
+}
+
+@misc{tangade2026zkscalhard,
+  author       = {Shrikant Tangade and Bansi Pambhar and Valeria Loscri and Mauro Conti},
+  title        = {zk-{ScalHard}: Scalable and Hardware-Rooted Proactive Attestation for Secure Pull-based {OTA} Updates in Zonal {SDVs}},
+  howpublished = {arXiv:2607.07371v3 (technical report)},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2607.07371}
+}
+
+@misc{moller2026signiflogged,
+  author       = {Niels M{\"o}ller},
+  title        = {{TKey} sign-if-logged pre-release},
+  howpublished = {Glasklar Teknik blog},
+  year         = {2026},
+  month        = apr,
+  url          = {https://www.glasklarteknik.se/post/sign-if-logged-prerelease/}
+}
+
+@misc{ttnfup,
+  author       = {{The Things Network}},
+  title        = {Duty Cycle and Fair Use Policy},
+  howpublished = {Online documentation},
+  year         = {2026},
+  url          = {https://www.thethingsnetwork.org/docs/lorawan/duty-cycle/},
+  note         = {Accessed Dec. 2026}
+}
+
+@misc{lora_tr002,
+  author       = {{LoRa Alliance}},
+  title        = {{FUOTA} Process Summary},
+  howpublished = {Technical Recommendation TR002 v1.0.0},
+  year         = {2019},
+  month        = jan,
+  url          = {https://lora-alliance.org/wp-content/uploads/2020/11/tr002-fuota_process_summary-v1.0.0.pdf}
+}
+
+@article{borkotoky2025fuota,
+  author  = {Siddhartha S. Borkotoky},
+  title   = {Balancing the Energy Consumption and Latency of Over-the-Air Firmware Updates in {LoRaWAN}},
+  journal = {IEEE Trans. Ind. Informat.},
+  volume  = {21},
+  number  = {10},
+  pages   = {7403--7411},
+  year    = {2025},
+  doi     = {10.1109/TII.2025.3563539}
+}
+
+@article{desimone2025incremental,
+  author  = {Andrea De Simone and Giovanna Turvani and Fabrizio Riente},
+  title   = {Incremental firmware update over-the-air for low-power {IoT} devices over {LoRaWAN}},
+  journal = {Internet of Things},
+  volume  = {34},
+  pages   = {101772},
+  year    = {2025},
+  doi     = {10.1016/j.iot.2025.101772}
+}
+
+% verified 2026-12-11: api.crossref.org/works/10.3390/s22020530 and PMC8781858 (Ethereum, device queries a node)
+@article{tsaur2022,
+  author  = {Tsaur, Woei-Jiunn and Chang, Jen-Chun and Chen, Chin-Ling},
+  title   = {A Highly Secure {IoT} Firmware Update Mechanism Using Blockchain},
+  journal = {Sensors},
+  volume  = {22},
+  number  = {2},
+  pages   = {530},
+  year    = {2022},
+  doi     = {10.3390/s22020530}
+}
+
+% verified 2026-12-11: bibliographic data on Crossref and OpenAlex; cited only for what the abstract states
+@article{solomon2023,
+  author  = {Solomon, Gabriel and Zhang, Peng and Brooks, Rachael and Liu, Yuhong},
+  title   = {A Secure and Cost-Efficient Blockchain Facilitated {IoT} Software Update Framework},
+  journal = {IEEE Access},
+  volume  = {11},
+  pages   = {44879--44894},
+  year    = {2023},
+  doi     = {10.1109/ACCESS.2023.3272899}
+}
+
+% verified 2026-12-11: api.crossref.org/works/10.1109/jiot.2023.3321954 and publisher PDF (TU Delft repository): Geth/Clique, light-node inverters, ECDSA
+@article{akkaoui2024,
+  author  = {Akkaoui, Raifa and Stefanov, Alexandru and Palensky, Peter and Epema, Dick H. J.},
+  title   = {Resilient, Auditable, and Secure {IoT}-Enabled Smart Inverter Firmware Amendments With Blockchain},
+  journal = {IEEE Internet Things J.},
+  volume  = {11},
+  number  = {5},
+  pages   = {8945--8960},
+  year    = {2024},
+  doi     = {10.1109/JIOT.2023.3321954}
+}
+
+% verified 2026-12-11: petsymposium.org/popets/2022/popets-2022-0075.php
+@article{meiklejohn2022sct,
+  author  = {Meiklejohn, Sarah and DeBlasio, Joe and O'Brien, Devon and Thompson, Chris and Yeo, Kevin and Stark, Emily},
+  title   = {{SoK}: {SCT} Auditing in Certificate Transparency},
+  journal = {Proc. Privacy Enhancing Technologies},
+  volume  = {2022},
+  number  = {3},
+  pages   = {336--353},
+  year    = {2022},
+  doi     = {10.56553/popets-2022-0075}
+}
+
+@article{vandenabeele2017,
+  author  = {Van den Abeele, Floris and Haxhibeqiri, Jetmir and Moerman, Ingrid and Hoebeke, Jeroen},
+  title   = {Scalability Analysis of Large-Scale {LoRaWAN} Networks in ns-3},
+  journal = {IEEE Internet Things J.},
+  volume  = {4},
+  number  = {6},
+  pages   = {2186--2198},
+  year    = {2017},
+  doi     = {10.1109/JIOT.2017.2768498}
+}
+
+@article{kocak2026,
+  author  = {Ko{\c{c}}ak, Nuri Furkan and Karadeniz, Ahmet Mehmet and K{\'o}czy, L{\'a}szl{\'o} T.},
+  title   = {Spreading-Factor Usage and Airtime in Urban {LoRaWAN} Traffic: Passive Gateway Monitoring with Machine Learning},
+  journal = {Sensors},
+  volume  = {26},
+  number  = {21},
+  pages   = {6855},
+  year    = {2026},
+  doi     = {10.3390/s26216855}
+}
+
+@misc{scott2020deployment,
+  author       = {Michael Scott},
+  title        = {On the Deployment of Curve Based Cryptography for the {Internet of Things}},
+  howpublished = {Cryptology {ePrint} Archive, Paper 2020/514},
+  year         = {2020},
+  url          = {https://eprint.iacr.org/2020/514}
+}
+
+@inproceedings{kumar2019jedi,
+  author    = {Sam Kumar and Yuncong Hu and Michael P. Andersen and Raluca Ada Popa and David E. Culler},
+  title     = {{JEDI}: Many-to-Many End-to-End Encryption and Key Delegation for {IoT}},
+  booktitle = {Proc. 28th USENIX Security Symposium},
+  pages     = {1519--1536},
+  year      = {2019}
+}
+
+@inproceedings{szydlo2004,
+  author    = {Michael Szydlo},
+  title     = {Merkle Tree Traversal in Log Space and Time},
+  booktitle = {Advances in Cryptology -- {EUROCRYPT} 2004},
+  series    = {LNCS},
+  volume    = {3027},
+  publisher = {Springer},
+  year      = {2004},
+  doi       = {10.1007/978-3-540-24676-3_32}
+}
+
+@techreport{rfc9943,
+  author      = {Birkholz, Henk and Delignat-Lavaud, Antoine and Fournet, C{\'e}dric and Deshpande, Yogesh and Lasker, Steve},
+  title       = {An Architecture for Trustworthy and Transparent Digital Supply Chains},
+  institution = {Internet Engineering Task Force},
+  type        = {RFC},
+  number      = {9943},
+  month       = jun,
+  year        = {2026},
+  url         = {https://www.rfc-editor.org/rfc/rfc9943}
+}
+
+@techreport{rfc9942,
+  author      = {Steele, Orie and Birkholz, Henk and Delignat-Lavaud, Antoine and Fournet, C{\'e}dric},
+  title       = {{CBOR} Object Signing and Encryption ({COSE}) Receipts},
+  institution = {Internet Engineering Task Force},
+  type        = {RFC},
+  number      = {9942},
+  month       = jun,
+  year        = {2026},
+  url         = {https://www.rfc-editor.org/rfc/rfc9942}
+}
+
+@techreport{scitt_iot_draft,
+  author      = {Aoki, Nobuo},
+  title       = {Applying {SCITT} to Hardware, {IoT} Device, and Cloud Compute Resource Supply Chains},
+  institution = {Internet Engineering Task Force},
+  type        = {Internet-Draft},
+  number      = {draft-nobuo-scitt-hardware-iot-cloud-use-cases-00},
+  month       = jul,
+  year        = {2026},
+  url         = {https://datatracker.ietf.org/doc/draft-nobuo-scitt-hardware-iot-cloud-use-cases/},
+  note        = {Work in progress}
+}
+
+@misc{trustfabric_pq,
+  author       = {{Transparency.dev}},
+  title        = {{TrustFabric} and Post-Quantum},
+  howpublished = {Transparency.dev blog (undated)},
+  url          = {https://blog.transparency.dev/trustfabric-and-post-quantum},
+  note         = {Tessera logs accept ML-DSA keys; staging witnesses return ML-DSA-44 cosignatures. Accessed Dec. 2026}
+}
+
+@misc{tessera,
+  author       = {{Transparency.dev}},
+  title        = {Tessera: A {Go} Library for Tile-Based Transparency Logs},
+  howpublished = {GitHub repository \texttt{transparency-dev/tessera}},
+  year         = {2026},
+  url          = {https://github.com/transparency-dev/tessera},
+  note         = {Accessed Dec. 2026}
+}
+
+@article{zhandry2015collision,
+  author  = {Zhandry, Mark},
+  title   = {A Note on the Quantum Collision and Set Equality Problems},
+  journal = {Quantum Information and Computation},
+  volume  = {15},
+  number  = {7--8},
+  pages   = {557--567},
+  year    = {2015},
+  doi     = {10.26421/QIC15.7-8-2}
+}

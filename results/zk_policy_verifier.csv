@@ -1,0 +1,15 @@
+circuit,test,accepted,expected,reason
+logc_policy_plain_l20_s32_p8,"honest proof, cosigned roots and policy",True,True,accepted
+logc_policy_plain_l20_s32_p8,same proof again (nullifier replay),False,False,nullifier already counted for this epoch
+logc_policy_plain_l20_s32_p8,statement with k-1=3 witness signatures,False,False,fewer than k=4 valid witness signatures over the Poseidon roots
+logc_policy_plain_l20_s32_p8,valid Groth16 proof (snarkjs: True) against a gateway-forged policy root,False,False,public policy root is not the cosigned policy root
+logc_policy_plain_l20_s32_p8,operator proposes the forged policy root to the witnesses,False,False,Poseidon roots do not match the log: policy
+logc_policy_plain_l20_s32_p8,forged-policy proof with the witnesses' (absent) signatures,False,False,fewer than k=4 valid witness signatures over the Poseidon roots
+logc_policy_plain_l20_s32_p8,compliance count / enrolled devices,1/1000,1/1000,
+logc_policy_bound_l20_s32_p8,"honest proof, cosigned roots and policy",True,True,accepted
+logc_policy_bound_l20_s32_p8,same proof again (nullifier replay),False,False,nullifier already counted for this epoch
+logc_policy_bound_l20_s32_p8,statement with k-1=3 witness signatures,False,False,fewer than k=4 valid witness signatures over the Poseidon roots
+logc_policy_bound_l20_s32_p8,valid Groth16 proof (snarkjs: True) against a gateway-forged policy root,False,False,public policy root is not the cosigned policy root
+logc_policy_bound_l20_s32_p8,operator proposes the forged policy root to the witnesses,False,False,Poseidon roots do not match the log: policy
+logc_policy_bound_l20_s32_p8,forged-policy proof with the witnesses' (absent) signatures,False,False,fewer than k=4 valid witness signatures over the Poseidon roots
+logc_policy_bound_l20_s32_p8,compliance count / enrolled devices,1/1000,1/1000,

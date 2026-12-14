@@ -1,0 +1,22 @@
+circuit,witness,signal,mutation,r1csCheck,proofVerifies,rejected,failedAt
+logc_plain_l20_s32,honest (isOld0=0),main.logPathBits[0],1 - v,fail,False,True,constraint 5706
+logc_plain_l20_s32,honest (isOld0=0),main.logSiblings[0],v XOR 1,fail,False,True,constraint 5706
+logc_plain_l20_s32,honest (isOld0=0),main.devPathBits[0],1 - v,fail,False,True,constraint 516
+logc_plain_l20_s32,honest (isOld0=0),main.revIsOld0,1 - v,fail,False,True,constraint 19904
+logc_plain_l20_s32,honest (isOld0=0),main.revOldKey,v XOR 1,fail,False,True,constraint 10803
+logc_plain_l20_s32,honest (isOld0=0),main.seq,v + 1,fail,False,True,constraint 5386
+logc_plain_l20_s32,isOld0=1,main.revIsOld0,1 - v,fail,False,True,constraint 19904
+logc_plain_l20_s32,isOld0=1,main.revSiblings[0],v XOR 1,fail,False,True,constraint 11324
+logc_bound_l20_s32,honest (isOld0=0),main.logPathBits[0],1 - v,fail,False,True,constraint 5766
+logc_bound_l20_s32,honest (isOld0=0),main.logSiblings[0],v XOR 1,fail,False,True,constraint 5766
+logc_bound_l20_s32,honest (isOld0=0),main.devPathBits[0],1 - v,fail,False,True,constraint 576
+logc_bound_l20_s32,honest (isOld0=0),main.revIsOld0,1 - v,fail,False,True,constraint 20222
+logc_bound_l20_s32,honest (isOld0=0),main.revOldKey,v XOR 1,fail,False,True,constraint 11121
+logc_bound_l20_s32,honest (isOld0=0),main.seq,v + 1,fail,False,True,constraint 5446
+logc_bound_l20_s32,honest (isOld0=0),main.sigS,v XOR 1,fail,False,True,constraint 20685
+logc_bound_l20_s32,honest (isOld0=0),main.sigR8x,v XOR 1,fail,False,True,constraint 20420
+logc_bound_l20_s32,honest (isOld0=0),main.sigR8y,v XOR 1,fail,False,True,constraint 20421
+logc_bound_l20_s32,honest (isOld0=0),main.devPubAx,v XOR 1,fail,False,True,constraint 263
+logc_bound_l20_s32,honest (isOld0=0),main.devPubAy,v XOR 1,fail,False,True,constraint 266
+logc_bound_l20_s32,isOld0=1,main.revIsOld0,1 - v,fail,False,True,constraint 20222
+logc_bound_l20_s32,isOld0=1,main.revSiblings[0],v XOR 1,fail,False,True,constraint 11642

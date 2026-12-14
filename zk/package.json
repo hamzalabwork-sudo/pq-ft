@@ -1,0 +1,11 @@
+{
+  "name": "pqft-zk",
+  "private": true,
+  "description": "Patch-compliance circuit for PQ-FT (Groth16 via circom/snarkjs)",
+  "type": "commonjs",
+  "dependencies": {
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.8.0"
+  }
+}

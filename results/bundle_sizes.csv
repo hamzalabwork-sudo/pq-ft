@@ -1,0 +1,9 @@
+operator_scheme,witness_scheme,modelled,k,n,log_size,checkpoint_bytes,operator_sig_bytes,cosig_bytes_total,consistency_bytes,adopt_bytes,inclusion_bytes,nonrevocation_bytes,adopt_sha256_blocks,inclusion_sha256_blocks,entry_bytes,nonrevocation_sha256_blocks,witness_verify_cycles_m4,witness_verify_basis,log_msg_bytes,cosig_msg_bytes,witness_sha256_blocks_metered,lms_witness_verify_blocks_expected,lms_witness_verify_blocks_max,lms_witness_verify_blocks_bound,operator_verify_sha256_blocks,adopt_bytes_skip_opsig,adopt_sha256_blocks_skip_opsig
+lms-m24_h10-w8,ed25519,False,4,5,1048576,1348,900,304,480,1828,640,352,3915,79,2480,20,3068720,published cycles (lbi.pq.costs),158,166,0,,,,3861,924,54
+lms-m24_h10-w8,ml-dsa-44,False,4,5,1048576,10772,900,9728,480,11252,640,352,3915,79,2480,20,5686492,published cycles (lbi.pq.costs),158,166,0,,,,3861,10348,54
+lms-m24_h10-w8,ml-dsa-65,False,4,5,1048576,14328,900,13284,480,14808,640,352,3915,79,2480,20,9663776,published cycles (lbi.pq.costs),158,166,0,,,,3861,13904,54
+lms-m24_h10-w8,ml-dsa-87,False,4,5,1048576,19600,900,18556,480,20080,640,352,3915,79,2480,20,16772416,published cycles (lbi.pq.costs),158,166,0,,,,3861,19176,54
+lms-m24_h10-w8,falcon-512,True,4,5,1048576,3756,900,2712,480,4236,640,352,3915,79,2480,20,1587796,published cycles (lbi.pq.costs),158,166,0,,,,3861,3332,54
+lms-m24_h10-w8,slh-dsa-sha2-128s,True,4,5,1048576,32516,900,31472,480,32996,640,352,3915,79,2480,20,29887176,published cycles (lbi.pq.costs),158,166,0,,,,3861,32092,54
+lms-m24_h10-w8,lms-m24_h10-w8,False,4,5,1048576,4692,900,3648,480,5172,640,352,19104,79,2480,20,67538035,expected SHA-256 blocks x 4870,158,166,15189,3467.04,6411,6666,3861,4268,15243
+lms-m24_h10-w8,hybrid-ed25519-ml-dsa-44,False,4,5,1048576,11028,900,9984,480,11508,640,352,3915,79,2480,20,8755212,"published cycles, Ed25519 + PQ component",158,166,0,,,,3861,10604,54
