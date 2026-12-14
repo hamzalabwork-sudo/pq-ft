@@ -307,14 +307,21 @@ def composed() -> str:
     body = [[r["dist"], r["mean_days"], NAMES.get(r["bundle"], r["bundle"]), r["dr"],
              f"{num(r['lead_99_contact_days'], 1)} / {num(r['lead_999_contact_days'], 1)}",
              f"{num(r['lead_99_unicast_days'], 1)} / {num(r['lead_999_unicast_days'], 1)}",
-             f"{num(r['lead_99_multicast_days'], 1)} / {num(r['lead_999_multicast_days'], 1)}"]
+             f"{num(r['lead_99_multicast_days'], 1)} / {num(r['lead_999_multicast_days'], 1)}",
+             f"{num(r['lead_99_mc_sched0d_days'], 1)} / {num(r['lead_999_mc_sched0d_days'], 1)}",
+             f"{num(r['lead_99_mc_sched7d_days'], 1)} / {num(r['lead_999_mc_sched7d_days'], 1)}"]
             for r in rows("fleet_composed.csv")]
     return table("Lead time composed with LoRaWAN delivery (99\\% / 99.9\\%, days): a device's contact time plus "
                  "an independent draw from the per-device unicast completion times of a simulated 1{,}000-device "
                  "cell (pessimistic: all devices of the cell start together), or plus the cell's multicast "
-                 "completion time. Log-normal rows use $\\sigma{=}1.5$.",
-                 "tab:s-composed", r"@{}lrlrrrr@{}",
-                 ["Gaps", "Mean (d)", "Bundle", "DR", "Contact only", "+ unicast", "+ multicast"], body,
+                 "completion time as if one session started when the last device became reachable (+ multicast). "
+                 "Scheduled: sessions start at fixed times; a device reachable at $T$ joins the next session that "
+                 "starts after $T$, so late arrivals wait for the next group and early arrivals stay reachable; "
+                 "sessions run back to back (b2b, every session length) or weekly (every $\\max$(7~d, session "
+                 "length)). Log-normal rows use $\\sigma{=}1.5$.",
+                 "tab:s-composed", r"@{}lrlrrrrrr@{}",
+                 ["Gaps", "Mean (d)", "Bundle", "DR", "Contact only", "+ unicast", "+ multicast", "Sched.\\ b2b",
+                  "Sched.\\ weekly"], body,
                  long=True, size=r"\scriptsize")
 
 
@@ -331,6 +338,83 @@ def commitment() -> str:
                   "C (J)"], body,
                  note="Setup: unicast multicast-setup frames per device; one setup frame is a lower-bound "
                       "sensitivity whose message sizes we did not check against TS005.")
+
+
+def commitment_per() -> str:
+    body = [[r["dr"], num(float(r["per"]) * 100) + r"\%", num(r["frames"]), num(r["p_intact_unprotected"], 3),
+             num(r["frames_for_99pct"]), num(r["frames_for_999pct"]), num(r["mc_hours_for_999pct"], 1),
+             num(r["unicast_median_h"], 1), num(r["unicast_last_h"], 1)]
+            for r in rows("lorawan_commitment_per.csv")]
+    return table("The 767-B commitment under independent frame loss (\\texttt{lorawan\\_commitment\\_per.csv}; "
+                 "1{,}000 devices, one gateway). Intact: probability that one device receives every frame of an "
+                 "unprotected broadcast. 99\\%, 99.9\\%: frames to broadcast with erasure coding (any $m$ of the "
+                 "sent frames reconstruct the $m$ data frames) so that 99\\% or 99.9\\% of devices reconstruct it, "
+                 "given that the setup reached them. Mc.: simulated multicast completion with the 99.9\\% redundancy, "
+                 "including setup retries (3 setup frames per device, resent on loss); all devices reconstructed it "
+                 "in every run. Unicast: Class~A piggybacked unicast with lost frames resent (median and last device).",
+                 "tab:s-commitper", r"@{}rrrrrrrrr@{}",
+                 ["DR", "PER", "Frames", "Intact", "99\\%", "99.9\\%", "Mc.\\ (h)", "Uni.\\ med.\\ (h)",
+                  "Uni.\\ last (h)"], body)
+
+
+def fresh_sensitivity() -> str:
+    body = []
+    for r in rows("freshness_sensitivity.csv"):
+        if r["scheme"] != "ml-dsa-44" or r["devices"] != "1000" or not r["radio"].startswith("LoRa"):
+            continue
+        cls = _cls(r)
+        if cls not in ("A", "B-od", "C"):
+            continue
+        body.append([r["radio"].replace("LoRaWAN ", ""), cls, r["variant"].replace("mA", "~mA"),
+                     num(r["e_refresh_j"], 2), num(r["battery_pct_delta90d"], 1),
+                     _fmt_delta(r["recommended_delta_d"]),
+                     "--" if not r["battery_pct_at_recommended"] else num(r["battery_pct_at_recommended"], 1),
+                     "--" if not r["rx_current_ma_at_10pct"] else num(r["rx_current_ma_at_10pct"], 2)])
+    return table("Sensitivity of the freshness budget to the receive current and to host activity "
+                 "(\\texttt{freshness\\_sensitivity.csv}; ML-DSA-44, 1{,}000 devices per gateway, idle log). The "
+                 "receive energy scales linearly with the current: 4.6~mA (SX1262, DC-DC, the default), 5.3~mA (DC-DC, "
+                 "boosted LNA) and 10.1~mA (LDO, boosted LNA; SX1261/2 datasheet, Table 3-5); + host: an nRF52840 kept awake at 3.3~mA and 3.0~V while "
+                 "the radio receives. 90~d: battery share per decade at $\\Delta_{\\max}=90$~d. Rec.: as in "
+                 "Table~\\ref{tab:s-freshbudget} (--: no $\\Delta_{\\max}\\le 90$~d qualifies). 10\\% at: the "
+                 "receive current at which the recommended setting reaches 10\\% of the battery per decade "
+                 "(default variant only).",
+                 "tab:s-freshsens", r"@{}lllrrrrr@{}",
+                 ["Radio", "Cl.", "Receive", "J/refr.", "90~d (\\%)", "Rec.", "At rec.\\ (\\%)", "10\\% at (mA)"],
+                 body, long=True, size=r"\scriptsize", sep="3pt")
+
+
+def _small(x: str) -> str:
+    v = float(x)
+    if v == 0:
+        return "0"
+    m, e = f"{v:.1e}".split("e")
+    return f"${m}\\times10^{{{int(e)}}}$"
+
+
+def fresh_changing() -> str:
+    body = []
+    for r in rows("freshness_changing.csv"):
+        if r["scheme"] != "ml-dsa-44" or not r["radio"].startswith("LoRa"):
+            continue
+        occ = r["rx2_occupancy_pct_at_recommended"]
+        body.append([r["radio"].replace("LoRaWAN ", ""), _cls(r), num(float(r["per"]) * 100) + r"\%",
+                     num(r["frames"]), num(r["frames_sent"]), num(r["round_delivery"], 4),
+                     _small(r["stale_fraction_per_round"]),
+                     num(r["e_refresh_j"], 2), _fmt_delta(r["recommended_delta_d"]),
+                     "--" if not r["battery_pct_at_recommended"] else num(r["battery_pct_at_recommended"], 1),
+                     "--" if occ == "" else num(occ, 1)])
+    return table("Freshness on a log that changes (\\texttt{freshness\\_changing.csv}; ML-DSA-44, 1{,}000 devices, "
+                 "1{,}000 devices per gateway): a release or revocation in every refresh round, so each refresh is a "
+                 "full adoption (checkpoint, operator signature, consistency proof and $k$ cosignatures) rather than "
+                 "re-cosignatures. Frames are sent with the erasure-code redundancy with which 99\\% of devices reconstruct it at "
+                 "the given independent frame loss. Delivered: fraction of devices that reconstruct the round's "
+                 "checkpoint from the multicast (Class~A retransmits lost frames). A device that misses one round is "
+                 "still fresh, since it refreshes every $\\Delta_{\\max}/2$; Stale is the fraction per round that "
+                 "misses two rounds in a row and lets its view expire. Rec., At rec.\\ and Occ.: as in "
+                 "Table~\\ref{tab:s-freshbudget}.",
+                 "tab:s-freshchg", r"@{}llrrrrrrrrr@{}",
+                 ["Radio", "Cl.", "PER", "Fr.", "Sent", "Delivered", "Stale", "J/round", "Rec.", "At rec.\\ (\\%)",
+                  "Occ.\\ (\\%)"], body, long=True, size=r"\scriptsize", sep="2.5pt")
 
 
 def lorawan_loss() -> str:
@@ -716,7 +800,8 @@ def main() -> None:
              "safety": gateway_safety(), "splits": gateway_splits(), "frozen": frozen(),
              "freshbudget": fresh_budget(), "freshdev": fresh_devices(), "gateway": gateway_costs(), "deadline": deadline(),
              "revocation": revocation(), "quorum": quorum(), "zk": zk(), "gas": gas(),
-             "deadlineseeds": deadline_seeds(), "composed": composed(), "commitment": commitment(),
+             "deadlineseeds": deadline_seeds(), "composed": composed(), "commitment": commitment(), "commitper": commitment_per(),
+             "freshsens": fresh_sensitivity(), "freshchg": fresh_changing(),
              "loss": lorawan_loss(), "frag": fragmentation(), "breakeven": breakeven(),
              "uplink": uplink_sweep(), "classb": classb(), "adr": lorawan_adr(), "gateways": lorawan_gateways(), "zklog": zk_log(), "zkstark": zk_stark(), "fresh": freshness(), "tornado": tornado(), "radio": radio_sweep()}
     out = []

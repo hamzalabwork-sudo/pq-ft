@@ -151,6 +151,7 @@ class Witness:
     # was inserted
     frontier: list[bytes] | None = None
     complete_w6: bool = False  # require the new entries and check that every logged revocation was inserted
+    bootstrap_audit: bool = False  # joins an existing log: complete W6 over the prefix for its first checkpoint
 
     def rotate_log_key(self, scheme: SignatureScheme, pk: bytes, epoch0: int, *, log_indexed: bool) -> None:
         self._rotations.append((epoch0, scheme, pk, log_indexed))
@@ -208,7 +209,13 @@ class Witness:
                 self.evidence.append(Evidence("fork", self.last, scp))
                 return None, "fork: not consistent with last cosigned checkpoint"
         frontier = None
-        if self.complete_w6:  # complete W6: recompute the root from the new entries
+        # complete W6: recompute the root from the new entries. A witness that joins an existing log
+        # (bootstrap_audit, e.g. a PQ witness that starts at C*) must do so for its first checkpoint:
+        # otherwise the operator could hand it no insertions and a root, even the empty one, that drops
+        # revocations logged in the prefix.
+        first_with_prefix = (self.bootstrap_audit and last is None and cp.revocation_root is not None
+                             and cp.size > 0)
+        if self.complete_w6 or first_with_prefix:
             frontier, why = self._audit_entries(cp, last, audit, revocations or [])
             if why:
                 if why.startswith("revocation logged"):

@@ -34,13 +34,13 @@ A3 & B2 & P & executed & revoked (or no valid non-revocation proof) \\
 A3 & B2-PQ & P & executed & revoked (or no valid non-revocation proof) \\
 A3 & B3 & P & reasoned & revocation mapping in the contract; needs a state proof on device \\
 A3 & B4 & P & reasoned & revocation in application state; non-membership proof against the committed app hash \\
-A4 & \sysname{} & D & executed & device installed; malicious entry publicly witnessed: True \\
-A4 & \sysname{}-cl & D & executed & device installed; malicious entry publicly witnessed: True \\
+A4 & \sysname{} & D & executed & (i) private conflicting history: device rejected, checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; (ii) public: device installed; malicious entry publicly witnessed: True; whether a monitor recognises the release as malicious is not modelled \\
+A4 & \sysname{}-cl & D & executed & (i) private conflicting history: device rejected, checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; (ii) public: device installed; malicious entry publicly witnessed: True; whether a monitor recognises the release as malicious is not modelled \\
 A4 & B1 & \texttimes & executed & private branch accepted, invisible to others \\
 A4 & B2 & D & executed & stolen in-turn validator key seals the malicious manifest into block 3, honest validators extend it: device installed; manifest on the canonical chain in a header signed by validator 3: True; same block kept private and shown only to the victim: rejected, fewer than 2 confirmations; coerced vendor key alone (mempool): device installed, on chain: True \\
 A4 & B2-PQ & D & executed & stolen in-turn validator key seals the malicious manifest into block 3, honest validators extend it: device installed; manifest on the canonical chain in a header signed by validator 3: True; same block kept private and shown only to the victim: rejected, fewer than 2 confirmations; coerced vendor key alone (mempool): device installed, on chain: True \\
 A4 & B3 & -- & -- & no single log operator \\
-A4 & B4 & P & reasoned & one stolen validator key of seven cannot form a q = 5 commit \\
+A4 & B4 & D & reasoned & (i) private conflicting history: one stolen validator key of seven cannot form a q = 5 commit; (ii) public: the manifest signed with the coerced vendor key is valid, so honest proposers include it and devices install it, on chain for monitors \\
 A5 & \sysname{} & P & executed & equivocating log + 2 Byzantine witnesses safe: True; +3: unsafe True; multi-epoch (3 epochs, real Witness/DeviceVerifier, k=4 of n=5): same-epoch, f=2: both devices installed conflicting branches in 0/8 splits; cross-delivery evidence ['equivocation']; same-epoch, f=3: both devices installed conflicting branches in 2/4 splits; cross-delivery evidence ['equivocation']; different-epoch, f=2: both devices installed conflicting branches in 0/8 splits; cross-delivery evidence ['fork']; different-epoch, f=3: both devices installed conflicting branches in 2/4 splits; cross-delivery evidence ['fork'] \\
 A5 & \sysname{}-cl & P & executed & equivocating log + 2 Byzantine witnesses safe: True; +3: unsafe True; multi-epoch (3 epochs, real Witness/DeviceVerifier, k=4 of n=5): same-epoch, f=2: both devices installed conflicting branches in 0/8 splits; cross-delivery evidence ['equivocation']; same-epoch, f=3: both devices installed conflicting branches in 2/4 splits; cross-delivery evidence ['equivocation']; different-epoch, f=2: both devices installed conflicting branches in 0/8 splits; cross-delivery evidence ['fork']; different-epoch, f=3: both devices installed conflicting branches in 2/4 splits; cross-delivery evidence ['fork'] \\
 A5 & B1 & -- & -- & no replication or witnesses \\
@@ -69,15 +69,15 @@ A8 & B2 & -- & -- & no stateful signatures \\
 A8 & B2-PQ & -- & -- & no stateful signatures \\
 A8 & B3 & -- & -- & no stateful signatures \\
 A8 & B4 & -- & -- & no stateful signatures \\
-A9 & \sysname{} & P & executed & honest PQ witnesses: \{'bad log signature'\}; device: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; legacy entries still verifiable: True; ablation, witness-only re-anchoring: device installed; the forged entry is publicly witnessed (D at best); vendor-key variant (honest PQ operator and witnesses): forged classical-vendor manifest accepted by the log (True), checkpoint cosigned by 5/5 witnesses; migrated device: bad vendor signature; ablation without vendor-key migration: device installed \\
+A9 & \sysname{} & P & executed & honest PQ witnesses: \{'bad log signature'\}; device: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; legacy entries still verifiable: True; ablation, witness-only re-anchoring: device installed; the forged entry is publicly witnessed (D at best); vendor-key variant (honest PQ operator and witnesses): forged classical-vendor manifest accepted by the log (True), checkpoint cosigned by 5/5 witnesses; migrated device: bad vendor signature; ablation without vendor-key migration: device installed; operator-key ablation (PQ witnesses and vendor, Ed25519 operator): legacy leaves verify True; forged operator checkpoint adopted True; malicious image installed False (bad vendor signature); honest operator framed with W4 evidence True (equivocation: second checkpoint for a seen epoch) \\
 A9 & \sysname{}-cl & \texttimes & executed & device: installed; legacy entries still verifiable: True \\
 A9 & B1 & \texttimes & executed & device: installed; legacy entries still verifiable: True \\
 A9 & B2 & P & executed & hand-over block 5 (Ed25519-sealed, header commits to 5 ML-DSA-44 keys; PQ seals from height 8; device downloads a 219 B hand-over header and the 6590 B validator set once, then 2545 B per header); forged Ed25519-sealed histories branching before the hand-over (pre), after its confirmations (post), and extending the PQ head (ext), each with a classical-vendor image and the revoked v3; re-anchored: pre rejected (headers rejected: header does not extend the trusted chain), post rejected (headers rejected: header does not extend the trusted chain), ext rejected (headers rejected: bad validator signature (only the ml-dsa-44 set seals from height 8)); re-anchored at the hand-over: pre rejected (headers rejected: header does not extend the trusted chain), post rejected (headers rejected: bad validator signature (only the ml-dsa-44 set seals from height 8)), ext rejected (headers rejected: bad validator signature (only the ml-dsa-44 set seals from height 8)); not re-anchored: pre accepted (evil: installed, v3: bad vendor signature), post accepted (evil: installed, v3: bad vendor signature), ext rejected (headers rejected: bad validator signature); ablation: pre rejected (headers rejected: header does not extend the trusted chain), post rejected (headers rejected: header does not extend the trusted chain), ext accepted (evil: bad vendor signature, v3: installed); the not re-anchored device cannot follow the PQ chain either (headers rejected: bad validator signature); vendor-key variant (honest PQ validators include the forged-vendor manifest, on chain: True): re-anchored device that kept the classical vendor key: installed; with the migrated vendor key: bad vendor signature \\
 A9 & B2-PQ & -- & -- & post-quantum since genesis: no classical history \\
 A9 & B3 & dep. & reasoned & depends on Ethereum's own PQ migration \\
 A9 & B4 & -- & -- & post-quantum since genesis: no classical history \\
-A10 & \sysname{} & D & executed & device stays fresh (True) but cannot install the patch (manifest not in the trusted checkpoint); the vendor audits its promise against the witnessed checkpoint: broken-promise evidence True \\
-A10 & \sysname{}-cl & D & executed & device stays fresh (True) but cannot install the patch (manifest not in the trusted checkpoint); the vendor audits its promise against the witnessed checkpoint: broken-promise evidence True \\
+A10 & \sysname{} & D & executed & device stays fresh (True) but cannot install the patch (manifest not in the trusted checkpoint); the vendor audits its promise against the witnessed checkpoint: broken-promise evidence True, checked by a third party without the log True (16209 B, of which 64 B leaf and proof) \\
+A10 & \sysname{}-cl & D & executed & device stays fresh (True) but cannot install the patch (manifest not in the trusted checkpoint); the vendor audits its promise against the witnessed checkpoint: broken-promise evidence True, checked by a third party without the log True (757 B, of which 64 B leaf and proof) \\
 A10 & B1 & \texttimes & executed & device cannot install the patch (manifest not in the trusted checkpoint) and cannot tell; the vendor's view contains it, so its promise audit finds nothing (evidence: False) \\
 A10 & B2 & P & executed & included after 3 block(s) by an honest validator; device: installed \\
 A10 & B2-PQ & P & executed & included after 3 block(s) by an honest validator; device: installed \\
@@ -90,8 +90,8 @@ A11 & B2 & P & executed & 2 Byzantine validators, 2 unconfirmed blocks without t
 A11 & B2-PQ & P & executed & 2 Byzantine validators, 2 unconfirmed blocks without the revocation: revoked (or no valid non-revocation proof) \\
 A11 & B3 & P & reasoned & contract state can change only by transactions; revocations are not removable unless the contract allows it \\
 A11 & B4 & P & reasoned & honest validators refuse a state transition that removes a revocation \\
-A12 & \sysname{} & D & executed & 2 of 5 witnesses withhold: patch checkpoint has 3 < k=4 cosignatures, device at t=11: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; at t=102 (> Delta\_max=100): stale view: no recent witness cosignature (possible censorship), view fresh=False; with the new checkpoint: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; evidence records 0 (liveness lost, detected by the stale-view alarm). Control, 1 withholding: 4 cosignatures, device: installed \\
-A12 & \sysname{}-cl & D & executed & 2 of 5 witnesses withhold: patch checkpoint has 3 < k=4 cosignatures, device at t=11: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; at t=102 (> Delta\_max=100): stale view: no recent witness cosignature (possible censorship), view fresh=False; with the new checkpoint: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; evidence records 0 (liveness lost, detected by the stale-view alarm). Control, 1 withholding: 4 cosignatures, device: installed \\
+A12 & \sysname{} & D & executed & 2 of 5 witnesses withhold: patch checkpoint has 3 < k=4 cosignatures, device at t=11: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; at t=102 (> Delta\_max=100): stale view: no recent witness cosignature (possible censorship), view fresh=False; with the new checkpoint: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; evidence records 0 (liveness lost, detected by the stale-view alarm). Control, 1 withholding: 4 cosignatures, device: installed. At k=5 of n=7: 2 withhold, 5 cosign, device installed. Publisher stops proposing: device stale view: no recent witness cosignature (possible censorship) (no other party can propose) \\
+A12 & \sysname{}-cl & D & executed & 2 of 5 witnesses withhold: patch checkpoint has 3 < k=4 cosignatures, device at t=11: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; at t=102 (> Delta\_max=100): stale view: no recent witness cosignature (possible censorship), view fresh=False; with the new checkpoint: checkpoint rejected: fewer than k=4 valid, fresh witness cosignatures; evidence records 0 (liveness lost, detected by the stale-view alarm). Control, 1 withholding: 4 cosignatures, device: installed. At k=5 of n=7: 2 withhold, 5 cosign, device installed. Publisher stops proposing: device stale view: no recent witness cosignature (possible censorship) (no other party can propose) \\
 A12 & B1 & -- & -- & no witnesses \\
 A12 & B2 & P & executed & 2 of 5 validators withhold: the other 3 sealed 20 of 20 attempted blocks (sealing window 3), device: installed; control, 3 withhold: 2 block(s) sealed, then the sealing rule stalls the chain; device: fewer than 2 confirmations; after Delta\_max: stale view: no recent confirmed block (possible censorship) \\
 A12 & B2-PQ & P & executed & 2 of 5 validators withhold: the other 3 sealed 20 of 20 attempted blocks (sealing window 3), device: installed; control, 3 withhold: 2 block(s) sealed, then the sealing rule stalls the chain; device: fewer than 2 confirmations; after Delta\_max: stale view: no recent confirmed block (possible censorship) \\
@@ -517,33 +517,33 @@ lognormal & 1.0 & 0.0\% & 30 & 310.0 & 691.6 \\
 lognormal & 2.0 & 0.0\% & 1 & 411.5 & 1{,}903.3 \\
 lognormal & 2.0 & 0.0\% & 7 & 2{,}827.9 & 13{,}191.6 \\
 lognormal & 2.0 & 0.0\% & 30 & 12{,}137.1 & 57{,}890.2 \\
-periodic & -- & 0.1\% & 1 & 14.5 & $\infty$ \\
-periodic & -- & 0.1\% & 7 & 19.6 & $\infty$ \\
-periodic & -- & 0.1\% & 30 & 41.3 & $\infty$ \\
-poisson & -- & 0.1\% & 1 & 16.0 & $\infty$ \\
-poisson & -- & 0.1\% & 7 & 41.1 & $\infty$ \\
-poisson & -- & 0.1\% & 30 & 147.6 & $\infty$ \\
-lognormal & 1.5 & 0.1\% & 1 & 66.4 & $\infty$ \\
-lognormal & 1.5 & 0.1\% & 7 & 422.9 & $\infty$ \\
-lognormal & 1.5 & 0.1\% & 30 & 1{,}777.9 & $\infty$ \\
+periodic & -- & 0.1\% & 1 & 14.5 & 15.0 \\
+periodic & -- & 0.1\% & 7 & 19.6 & 21.0 \\
+periodic & -- & 0.1\% & 30 & 41.3 & 44.0 \\
+poisson & -- & 0.1\% & 1 & 16.0 & 27.4 \\
+poisson & -- & 0.1\% & 7 & 41.1 & 91.0 \\
+poisson & -- & 0.1\% & 30 & 147.6 & 373.5 \\
+lognormal & 1.5 & 0.1\% & 1 & 66.5 & 1{,}242.2 \\
+lognormal & 1.5 & 0.1\% & 7 & 422.9 & 10{,}135.4 \\
+lognormal & 1.5 & 0.1\% & 30 & 1{,}782.8 & 65{,}763.9 \\
 periodic & -- & 0.5\% & 1 & 14.6 & $\infty$ \\
 periodic & -- & 0.5\% & 7 & 20.0 & $\infty$ \\
 periodic & -- & 0.5\% & 30 & 42.0 & $\infty$ \\
 poisson & -- & 0.5\% & 1 & 16.6 & $\infty$ \\
-poisson & -- & 0.5\% & 7 & 45.3 & $\infty$ \\
-poisson & -- & 0.5\% & 30 & 163.6 & $\infty$ \\
-lognormal & 1.5 & 0.5\% & 1 & 89.8 & $\infty$ \\
-lognormal & 1.5 & 0.5\% & 7 & 592.5 & $\infty$ \\
-lognormal & 1.5 & 0.5\% & 30 & 2{,}461.5 & $\infty$ \\
-periodic & -- & 1.0\% & 1 & $\infty$ & $\infty$ \\
-periodic & -- & 1.0\% & 7 & $\infty$ & $\infty$ \\
-periodic & -- & 1.0\% & 30 & $\infty$ & $\infty$ \\
-poisson & -- & 1.0\% & 1 & $\infty$ & $\infty$ \\
-poisson & -- & 1.0\% & 7 & $\infty$ & $\infty$ \\
-poisson & -- & 1.0\% & 30 & $\infty$ & $\infty$ \\
-lognormal & 1.5 & 1.0\% & 1 & $\infty$ & $\infty$ \\
-lognormal & 1.5 & 1.0\% & 7 & $\infty$ & $\infty$ \\
-lognormal & 1.5 & 1.0\% & 30 & $\infty$ & $\infty$ \\
+poisson & -- & 0.5\% & 7 & 45.2 & $\infty$ \\
+poisson & -- & 0.5\% & 30 & 164.2 & $\infty$ \\
+lognormal & 1.5 & 0.5\% & 1 & 89.6 & $\infty$ \\
+lognormal & 1.5 & 0.5\% & 7 & 587.4 & $\infty$ \\
+lognormal & 1.5 & 0.5\% & 30 & 2{,}438.7 & $\infty$ \\
+periodic & -- & 1.0\% & 1 & 15.0 & $\infty$ \\
+periodic & -- & 1.0\% & 7 & 21.0 & $\infty$ \\
+periodic & -- & 1.0\% & 30 & 44.0 & $\infty$ \\
+poisson & -- & 1.0\% & 1 & 27.4 & $\infty$ \\
+poisson & -- & 1.0\% & 7 & 91.0 & $\infty$ \\
+poisson & -- & 1.0\% & 30 & 373.5 & $\infty$ \\
+lognormal & 1.5 & 1.0\% & 1 & 1{,}242.2 & $\infty$ \\
+lognormal & 1.5 & 1.0\% & 7 & 10{,}135.4 & $\infty$ \\
+lognormal & 1.5 & 1.0\% & 30 & 65{,}763.9 & $\infty$ \\
 \bottomrule
 \end{longtable}}
 }
@@ -731,70 +731,70 @@ lognormal & 1.5 & 30 & 1{,}670.6 $\pm$ 16.7 & 5{,}567.6 $\pm$ 141.5 \\
 \newcommand{\Stabcomposed}{%
 {\scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{longtable}{@{}lrlrrrr@{}}
-\caption{Lead time composed with LoRaWAN delivery (99\% / 99.9\%, days): a device's contact time plus an independent draw from the per-device unicast completion times of a simulated 1{,}000-device cell (pessimistic: all devices of the cell start together), or plus the cell's multicast completion time. Log-normal rows use $\sigma{=}1.5$.}\label{tab:s-composed}\\
+\begin{longtable}{@{}lrlrrrrrr@{}}
+\caption{Lead time composed with LoRaWAN delivery (99\% / 99.9\%, days): a device's contact time plus an independent draw from the per-device unicast completion times of a simulated 1{,}000-device cell (pessimistic: all devices of the cell start together), or plus the cell's multicast completion time as if one session started when the last device became reachable (+ multicast). Scheduled: sessions start at fixed times; a device reachable at $T$ joins the next session that starts after $T$, so late arrivals wait for the next group and early arrivals stay reachable; sessions run back to back (b2b, every session length) or weekly (every $\max$(7~d, session length)). Log-normal rows use $\sigma{=}1.5$.}\label{tab:s-composed}\\
 \toprule
-Gaps & Mean (d) & Bundle & DR & Contact only & + unicast & + multicast \\
+Gaps & Mean (d) & Bundle & DR & Contact only & + unicast & + multicast & Sched.\ b2b & Sched.\ weekly \\
 \midrule
 \endfirsthead
 \toprule
-Gaps & Mean (d) & Bundle & DR & Contact only & + unicast & + multicast \\
+Gaps & Mean (d) & Bundle & DR & Contact only & + unicast & + multicast & Sched.\ b2b & Sched.\ weekly \\
 \midrule
 \endhead
-periodic & 1 & ML-DSA-44 & 0 & 14.5 / 14.8 & 152.6 / 153.8 & 15.9 / 16.3 \\
-periodic & 1 & ML-DSA-44 & 3 & 14.5 / 14.8 & 34.7 / 35.5 & 15.0 / 15.4 \\
-periodic & 1 & ML-DSA-44 & 5 & 14.5 / 14.8 & 21.8 / 22.3 & 14.9 / 15.3 \\
-periodic & 1 & commitment & 0 & 14.5 / 14.8 & 20.0 / 20.6 & 15.8 / 16.1 \\
-periodic & 1 & commitment & 3 & 14.5 / 14.8 & 15.2 / 15.6 & 15.0 / 15.4 \\
-periodic & 1 & commitment & 5 & 14.5 / 14.8 & 14.8 / 15.1 & 14.9 / 15.3 \\
-periodic & 7 & ML-DSA-44 & 0 & 19.6 / 20.6 & 156.9 / 158.9 & 21.0 / 22.0 \\
-periodic & 7 & ML-DSA-44 & 3 & 19.6 / 20.6 & 39.5 / 40.8 & 20.1 / 21.1 \\
-periodic & 7 & ML-DSA-44 & 5 & 19.6 / 20.6 & 26.8 / 27.9 & 20.0 / 21.0 \\
-periodic & 7 & commitment & 0 & 19.6 / 20.6 & 24.9 / 26.1 & 20.9 / 21.9 \\
-periodic & 7 & commitment & 3 & 19.6 / 20.6 & 20.3 / 21.3 & 20.1 / 21.1 \\
-periodic & 7 & commitment & 5 & 19.6 / 20.6 & 19.9 / 20.8 & 20.0 / 21.0 \\
-periodic & 30 & ML-DSA-44 & 0 & 41.1 / 43.1 & 177.6 / 180.8 & 42.5 / 44.6 \\
-periodic & 30 & ML-DSA-44 & 3 & 41.1 / 43.1 & 60.9 / 63.2 & 41.7 / 43.7 \\
-periodic & 30 & ML-DSA-44 & 5 & 41.1 / 43.1 & 48.3 / 50.4 & 41.6 / 43.6 \\
-periodic & 30 & commitment & 0 & 41.1 / 43.1 & 46.4 / 48.5 & 42.4 / 44.5 \\
-periodic & 30 & commitment & 3 & 41.1 / 43.1 & 41.9 / 43.9 & 41.7 / 43.7 \\
-periodic & 30 & commitment & 5 & 41.1 / 43.1 & 41.4 / 43.4 & 41.6 / 43.6 \\
-poisson & 1 & ML-DSA-44 & 0 & 15.9 / 18.3 & 153.5 / 155.8 & 17.3 / 19.8 \\
-poisson & 1 & ML-DSA-44 & 3 & 15.9 / 18.3 & 35.9 / 38.4 & 16.5 / 18.9 \\
-poisson & 1 & ML-DSA-44 & 5 & 15.9 / 18.3 & 23.2 / 25.5 & 16.4 / 18.8 \\
-poisson & 1 & commitment & 0 & 15.9 / 18.3 & 21.3 / 23.7 & 17.2 / 19.6 \\
-poisson & 1 & commitment & 3 & 15.9 / 18.3 & 16.7 / 19.1 & 16.5 / 18.9 \\
-poisson & 1 & commitment & 5 & 15.9 / 18.3 & 16.2 / 18.6 & 16.4 / 18.8 \\
-poisson & 7 & ML-DSA-44 & 0 & 40.4 / 57.1 & 175.8 / 192.5 & 41.9 / 58.5 \\
-poisson & 7 & ML-DSA-44 & 3 & 40.4 / 57.1 & 60.2 / 76.8 & 41.0 / 57.7 \\
-poisson & 7 & ML-DSA-44 & 5 & 40.4 / 57.1 & 47.6 / 64.4 & 40.9 / 57.6 \\
-poisson & 7 & commitment & 0 & 40.4 / 57.1 & 45.6 / 62.4 & 41.7 / 58.4 \\
-poisson & 7 & commitment & 3 & 40.4 / 57.1 & 41.2 / 57.8 & 41.0 / 57.7 \\
-poisson & 7 & commitment & 5 & 40.4 / 57.1 & 40.7 / 57.4 & 40.9 / 57.6 \\
-poisson & 30 & ML-DSA-44 & 0 & 144.5 / 211.9 & 279.5 / 347.1 & 145.9 / 213.3 \\
-poisson & 30 & ML-DSA-44 & 3 & 144.5 / 211.9 & 164.1 / 231.5 & 145.1 / 212.4 \\
-poisson & 30 & ML-DSA-44 & 5 & 144.5 / 211.9 & 151.7 / 219.0 & 144.9 / 212.3 \\
-poisson & 30 & commitment & 0 & 144.5 / 211.9 & 149.6 / 217.2 & 145.8 / 213.2 \\
-poisson & 30 & commitment & 3 & 144.5 / 211.9 & 145.2 / 212.7 & 145.0 / 212.4 \\
-poisson & 30 & commitment & 5 & 144.5 / 211.9 & 144.8 / 212.1 & 144.9 / 212.3 \\
-lognormal & 1 & ML-DSA-44 & 0 & 63.2 / 190.2 & 198.0 / 324.3 & 64.6 / 191.6 \\
-lognormal & 1 & ML-DSA-44 & 3 & 63.2 / 190.2 & 82.7 / 209.6 & 63.7 / 190.8 \\
-lognormal & 1 & ML-DSA-44 & 5 & 63.2 / 190.2 & 70.3 / 197.2 & 63.6 / 190.6 \\
-lognormal & 1 & commitment & 0 & 63.2 / 190.2 & 68.3 / 195.1 & 64.5 / 191.5 \\
-lognormal & 1 & commitment & 3 & 63.2 / 190.2 & 63.9 / 191.0 & 63.7 / 190.8 \\
-lognormal & 1 & commitment & 5 & 63.2 / 190.2 & 63.5 / 190.5 & 63.6 / 190.6 \\
-lognormal & 7 & ML-DSA-44 & 0 & 397.5 / 1{,}272.0 & 532.2 / 1{,}406.1 & 398.9 / 1{,}273.4 \\
-lognormal & 7 & ML-DSA-44 & 3 & 397.5 / 1{,}272.0 & 417.5 / 1{,}292.1 & 398.1 / 1{,}272.5 \\
-lognormal & 7 & ML-DSA-44 & 5 & 397.5 / 1{,}272.0 & 404.5 / 1{,}278.6 & 397.9 / 1{,}272.4 \\
-lognormal & 7 & commitment & 0 & 397.5 / 1{,}272.0 & 402.8 / 1{,}277.9 & 398.8 / 1{,}273.3 \\
-lognormal & 7 & commitment & 3 & 397.5 / 1{,}272.0 & 398.4 / 1{,}272.9 & 398.1 / 1{,}272.5 \\
-lognormal & 7 & commitment & 5 & 397.5 / 1{,}272.0 & 397.8 / 1{,}272.4 & 397.9 / 1{,}272.4 \\
-lognormal & 30 & ML-DSA-44 & 0 & 1{,}673.9 / 5{,}495.4 & 1{,}808.2 / 5{,}631.9 & 1{,}675.3 / 5{,}496.8 \\
-lognormal & 30 & ML-DSA-44 & 3 & 1{,}673.9 / 5{,}495.4 & 1{,}694.0 / 5{,}515.6 & 1{,}674.5 / 5{,}496.0 \\
-lognormal & 30 & ML-DSA-44 & 5 & 1{,}673.9 / 5{,}495.4 & 1{,}681.4 / 5{,}502.8 & 1{,}674.4 / 5{,}495.8 \\
-lognormal & 30 & commitment & 0 & 1{,}673.9 / 5{,}495.4 & 1{,}679.2 / 5{,}499.2 & 1{,}675.2 / 5{,}496.7 \\
-lognormal & 30 & commitment & 3 & 1{,}673.9 / 5{,}495.4 & 1{,}674.6 / 5{,}496.2 & 1{,}674.5 / 5{,}496.0 \\
-lognormal & 30 & commitment & 5 & 1{,}673.9 / 5{,}495.4 & 1{,}674.2 / 5{,}495.7 & 1{,}674.4 / 5{,}495.8 \\
+periodic & 1 & ML-DSA-44 & 0 & 14.5 / 14.8 & 152.6 / 153.8 & 15.9 / 16.3 & 17.0 / 17.0 & 22.4 / 22.4 \\
+periodic & 1 & ML-DSA-44 & 3 & 14.5 / 14.8 & 34.7 / 35.5 & 15.0 / 15.4 & 15.6 / 15.6 & 21.6 / 21.6 \\
+periodic & 1 & ML-DSA-44 & 5 & 14.5 / 14.8 & 21.8 / 22.3 & 14.9 / 15.3 & 15.1 / 15.5 & 21.4 / 21.4 \\
+periodic & 1 & commitment & 0 & 14.5 / 14.8 & 20.0 / 20.6 & 15.8 / 16.1 & 16.9 / 16.9 & 22.3 / 22.3 \\
+periodic & 1 & commitment & 3 & 14.5 / 14.8 & 15.2 / 15.6 & 15.0 / 15.4 & 15.2 / 15.7 & 21.5 / 21.5 \\
+periodic & 1 & commitment & 5 & 14.5 / 14.8 & 14.8 / 15.1 & 14.9 / 15.3 & 15.0 / 15.4 & 21.4 / 21.4 \\
+periodic & 7 & ML-DSA-44 & 0 & 19.6 / 20.6 & 156.9 / 158.9 & 21.0 / 22.0 & 21.3 / 22.7 & 22.4 / 22.4 \\
+periodic & 7 & ML-DSA-44 & 3 & 19.6 / 20.6 & 39.5 / 40.8 & 20.1 / 21.1 & 20.6 / 21.1 & 21.6 / 21.6 \\
+periodic & 7 & ML-DSA-44 & 5 & 19.6 / 20.6 & 26.8 / 27.9 & 20.0 / 21.0 & 20.3 / 21.2 & 21.4 / 21.4 \\
+periodic & 7 & commitment & 0 & 19.6 / 20.6 & 24.9 / 26.1 & 20.9 / 21.9 & 22.2 / 22.2 & 22.3 / 22.3 \\
+periodic & 7 & commitment & 3 & 19.6 / 20.6 & 20.3 / 21.3 & 20.1 / 21.1 & 20.6 / 21.2 & 21.5 / 21.5 \\
+periodic & 7 & commitment & 5 & 19.6 / 20.6 & 19.9 / 20.8 & 20.0 / 21.0 & 20.1 / 21.4 & 21.4 / 21.4 \\
+periodic & 30 & ML-DSA-44 & 0 & 41.1 / 43.1 & 177.6 / 180.8 & 42.5 / 44.6 & 42.6 / 45.4 & 43.4 / 50.4 \\
+periodic & 30 & ML-DSA-44 & 3 & 41.1 / 43.1 & 60.9 / 63.2 & 41.7 / 43.7 & 42.2 / 43.9 & 42.6 / 49.6 \\
+periodic & 30 & ML-DSA-44 & 5 & 41.1 / 43.1 & 48.3 / 50.4 & 41.6 / 43.6 & 41.9 / 43.6 & 42.4 / 49.4 \\
+periodic & 30 & commitment & 0 & 41.1 / 43.1 & 46.4 / 48.5 & 42.4 / 44.5 & 43.0 / 45.6 & 43.3 / 50.3 \\
+periodic & 30 & commitment & 3 & 41.1 / 43.1 & 41.9 / 43.9 & 41.7 / 43.7 & 41.8 / 44.0 & 42.5 / 49.5 \\
+periodic & 30 & commitment & 5 & 41.1 / 43.1 & 41.4 / 43.4 & 41.6 / 43.6 & 42.0 / 43.7 & 42.4 / 49.4 \\
+poisson & 1 & ML-DSA-44 & 0 & 15.9 / 18.3 & 153.5 / 155.8 & 17.3 / 19.8 & 18.5 / 19.9 & 22.4 / 22.4 \\
+poisson & 1 & ML-DSA-44 & 3 & 15.9 / 18.3 & 35.9 / 38.4 & 16.5 / 18.9 & 16.7 / 19.4 & 21.6 / 21.6 \\
+poisson & 1 & ML-DSA-44 & 5 & 15.9 / 18.3 & 23.2 / 25.5 & 16.4 / 18.8 & 16.4 / 19.0 & 21.4 / 21.4 \\
+poisson & 1 & commitment & 0 & 15.9 / 18.3 & 21.3 / 23.7 & 17.2 / 19.6 & 18.2 / 20.8 & 22.3 / 22.3 \\
+poisson & 1 & commitment & 3 & 15.9 / 18.3 & 16.7 / 19.1 & 16.5 / 18.9 & 16.8 / 19.0 & 21.5 / 21.5 \\
+poisson & 1 & commitment & 5 & 15.9 / 18.3 & 16.2 / 18.6 & 16.4 / 18.8 & 16.7 / 18.8 & 21.4 / 21.4 \\
+poisson & 7 & ML-DSA-44 & 0 & 40.4 / 57.1 & 175.8 / 192.5 & 41.9 / 58.5 & 42.6 / 59.6 & 43.4 / 64.4 \\
+poisson & 7 & ML-DSA-44 & 3 & 40.4 / 57.1 & 60.2 / 76.8 & 41.0 / 57.7 & 41.1 / 57.8 & 42.6 / 63.6 \\
+poisson & 7 & ML-DSA-44 & 5 & 40.4 / 57.1 & 47.6 / 64.4 & 40.9 / 57.6 & 41.0 / 57.8 & 42.4 / 63.4 \\
+poisson & 7 & commitment & 0 & 40.4 / 57.1 & 45.6 / 62.4 & 41.7 / 58.4 & 43.0 / 58.6 & 43.3 / 64.3 \\
+poisson & 7 & commitment & 3 & 40.4 / 57.1 & 41.2 / 57.8 & 41.0 / 57.7 & 41.3 / 58.1 & 42.5 / 63.5 \\
+poisson & 7 & commitment & 5 & 40.4 / 57.1 & 40.7 / 57.4 & 40.9 / 57.6 & 41.1 / 57.8 & 42.4 / 63.4 \\
+poisson & 30 & ML-DSA-44 & 0 & 144.5 / 211.9 & 279.5 / 347.1 & 145.9 / 213.3 & 146.3 / 214.4 & 148.4 / 218.4 \\
+poisson & 30 & ML-DSA-44 & 3 & 144.5 / 211.9 & 164.1 / 231.5 & 145.1 / 212.4 & 145.6 / 212.8 & 147.6 / 217.6 \\
+poisson & 30 & ML-DSA-44 & 5 & 144.5 / 211.9 & 151.7 / 219.0 & 144.9 / 212.3 & 145.0 / 212.4 & 147.4 / 217.4 \\
+poisson & 30 & commitment & 0 & 144.5 / 211.9 & 149.6 / 217.2 & 145.8 / 213.2 & 145.9 / 213.7 & 148.3 / 218.3 \\
+poisson & 30 & commitment & 3 & 144.5 / 211.9 & 145.2 / 212.7 & 145.0 / 212.4 & 145.5 / 212.9 & 147.5 / 217.5 \\
+poisson & 30 & commitment & 5 & 144.5 / 211.9 & 144.8 / 212.1 & 144.9 / 212.3 & 145.1 / 212.3 & 147.4 / 217.4 \\
+lognormal & 1 & ML-DSA-44 & 0 & 63.2 / 190.2 & 198.0 / 324.3 & 64.6 / 191.6 & 65.3 / 191.7 & 71.4 / 197.4 \\
+lognormal & 1 & ML-DSA-44 & 3 & 63.2 / 190.2 & 82.7 / 209.6 & 63.7 / 190.8 & 63.9 / 191.1 & 70.6 / 196.6 \\
+lognormal & 1 & ML-DSA-44 & 5 & 63.2 / 190.2 & 70.3 / 197.2 & 63.6 / 190.6 & 63.9 / 190.8 & 70.4 / 196.4 \\
+lognormal & 1 & commitment & 0 & 63.2 / 190.2 & 68.3 / 195.1 & 64.5 / 191.5 & 65.2 / 191.5 & 71.3 / 197.3 \\
+lognormal & 1 & commitment & 3 & 63.2 / 190.2 & 63.9 / 191.0 & 63.7 / 190.8 & 64.1 / 191.1 & 70.5 / 196.5 \\
+lognormal & 1 & commitment & 5 & 63.2 / 190.2 & 63.5 / 190.5 & 63.6 / 190.6 & 63.8 / 190.9 & 70.4 / 196.4 \\
+lognormal & 7 & ML-DSA-44 & 0 & 397.5 / 1{,}272.0 & 532.2 / 1{,}406.1 & 398.9 / 1{,}273.4 & 399.0 / 1{,}273.8 & 400.4 / 1{,}275.4 \\
+lognormal & 7 & ML-DSA-44 & 3 & 397.5 / 1{,}272.0 & 417.5 / 1{,}292.1 & 398.1 / 1{,}272.5 & 398.4 / 1{,}272.9 & 399.6 / 1{,}274.6 \\
+lognormal & 7 & ML-DSA-44 & 5 & 397.5 / 1{,}272.0 & 404.5 / 1{,}278.6 & 397.9 / 1{,}272.4 & 398.0 / 1{,}272.5 & 399.4 / 1{,}274.4 \\
+lognormal & 7 & commitment & 0 & 397.5 / 1{,}272.0 & 402.8 / 1{,}277.9 & 398.8 / 1{,}273.3 & 400.0 / 1{,}274.4 & 400.3 / 1{,}275.3 \\
+lognormal & 7 & commitment & 3 & 397.5 / 1{,}272.0 & 398.4 / 1{,}272.9 & 398.1 / 1{,}272.5 & 398.6 / 1{,}272.8 & 399.5 / 1{,}274.6 \\
+lognormal & 7 & commitment & 5 & 397.5 / 1{,}272.0 & 397.8 / 1{,}272.4 & 397.9 / 1{,}272.4 & 398.1 / 1{,}272.7 & 399.4 / 1{,}274.4 \\
+lognormal & 30 & ML-DSA-44 & 0 & 1{,}673.9 / 5{,}495.4 & 1{,}808.2 / 5{,}631.9 & 1{,}675.3 / 5{,}496.8 & 1{,}675.7 / 5{,}497.0 & 1{,}681.4 / 5{,}503.4 \\
+lognormal & 30 & ML-DSA-44 & 3 & 1{,}673.9 / 5{,}495.4 & 1{,}694.0 / 5{,}515.6 & 1{,}674.5 / 5{,}496.0 & 1{,}674.7 / 5{,}496.2 & 1{,}680.6 / 5{,}502.6 \\
+lognormal & 30 & ML-DSA-44 & 5 & 1{,}673.9 / 5{,}495.4 & 1{,}681.4 / 5{,}502.8 & 1{,}674.4 / 5{,}495.8 & 1{,}674.8 / 5{,}496.1 & 1{,}680.4 / 5{,}502.4 \\
+lognormal & 30 & commitment & 0 & 1{,}673.9 / 5{,}495.4 & 1{,}679.2 / 5{,}499.2 & 1{,}675.2 / 5{,}496.7 & 1{,}675.7 / 5{,}497.4 & 1{,}681.3 / 5{,}503.3 \\
+lognormal & 30 & commitment & 3 & 1{,}673.9 / 5{,}495.4 & 1{,}674.6 / 5{,}496.2 & 1{,}674.5 / 5{,}496.0 & 1{,}674.6 / 5{,}496.4 & 1{,}680.5 / 5{,}502.5 \\
+lognormal & 30 & commitment & 5 & 1{,}673.9 / 5{,}495.4 & 1{,}674.2 / 5{,}495.7 & 1{,}674.4 / 5{,}495.8 & 1{,}674.7 / 5{,}495.9 & 1{,}680.4 / 5{,}502.4 \\
 \bottomrule
 \end{longtable}}
 }
@@ -827,6 +827,143 @@ DR & Devices & Frames & Uni.\ med. & Uni.\ last & Setup & Mc. & A-pig.\ (J) & C 
 \end{tabular}
 \par\smallskip{\scriptsize Setup: unicast multicast-setup frames per device; one setup frame is a lower-bound sensitivity whose message sizes we did not check against TS005.}
 \end{table}
+}
+
+% ---- commitper ----
+\newcommand{\Stabcommitper}{%
+\begin{table}[htbp]
+\centering
+\caption{The 767-B commitment under independent frame loss (\texttt{lorawan\_commitment\_per.csv}; 1{,}000 devices, one gateway). Intact: probability that one device receives every frame of an unprotected broadcast. 99\%, 99.9\%: frames to broadcast with erasure coding (any $m$ of the sent frames reconstruct the $m$ data frames) so that 99\% or 99.9\% of devices reconstruct it, given that the setup reached them. Mc.: simulated multicast completion with the 99.9\% redundancy, including setup retries (3 setup frames per device, resent on loss); all devices reconstructed it in every run. Unicast: Class~A piggybacked unicast with lost frames resent (median and last device).}
+\label{tab:s-commitper}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+DR & PER & Frames & Intact & 99\% & 99.9\% & Mc.\ (h) & Uni.\ med.\ (h) & Uni.\ last (h) \\
+\midrule
+0 & 0\% & 16 & 1.000 & 16 & 16 & 31.3 & 126.1 & 151.8 \\
+0 & 1\% & 16 & 0.851 & 18 & 18 & 33.3 & 128.4 & 153.8 \\
+0 & 5\% & 16 & 0.440 & 20 & 21 & 34.9 & 133.3 & 159.8 \\
+0 & 10\% & 16 & 0.185 & 22 & 24 & 35.2 & 141.0 & 170.3 \\
+3 & 0\% & 7 & 1.000 & 7 & 7 & 13.0 & 17.9 & 26.2 \\
+3 & 1\% & 7 & 0.932 & 8 & 9 & 13.2 & 17.9 & 27.4 \\
+3 & 5\% & 7 & 0.698 & 9 & 11 & 14.2 & 18.6 & 28.6 \\
+3 & 10\% & 7 & 0.478 & 11 & 12 & 14.9 & 19.6 & 29.3 \\
+5 & 0\% & 4 & 1.000 & 4 & 4 & 10.3 & 6.8 & 11.7 \\
+5 & 1\% & 4 & 0.961 & 5 & 5 & 10.7 & 6.9 & 12.4 \\
+5 & 5\% & 4 & 0.815 & 6 & 7 & 10.2 & 7.1 & 14.8 \\
+5 & 10\% & 4 & 0.656 & 7 & 8 & 12.2 & 7.5 & 15.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+% ---- freshsens ----
+\newcommand{\Stabfreshsens}{%
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}lllrrrrr@{}}
+\caption{Sensitivity of the freshness budget to the receive current and to host activity (\texttt{freshness\_sensitivity.csv}; ML-DSA-44, 1{,}000 devices per gateway, idle log). The receive energy scales linearly with the current: 4.6~mA (SX1262, DC-DC, the default), 5.3~mA (DC-DC, boosted LNA) and 10.1~mA (LDO, boosted LNA; SX1261/2 datasheet, Table 3-5); + host: an nRF52840 kept awake at 3.3~mA and 3.0~V while the radio receives. 90~d: battery share per decade at $\Delta_{\max}=90$~d. Rec.: as in Table~\ref{tab:s-freshbudget} (--: no $\Delta_{\max}\le 90$~d qualifies). 10\% at: the receive current at which the recommended setting reaches 10\% of the battery per decade (default variant only).}\label{tab:s-freshsens}\\
+\toprule
+Radio & Cl. & Receive & J/refr. & 90~d (\%) & Rec. & At rec.\ (\%) & 10\% at (mA) \\
+\midrule
+\endfirsthead
+\toprule
+Radio & Cl. & Receive & J/refr. & 90~d (\%) & Rec. & At rec.\ (\%) & 10\% at (mA) \\
+\midrule
+\endhead
+DR0 & A & 4.6 ~mA & 8.09 & 5.5 & -- & -- & -- \\
+DR0 & A & 5.3 ~mA & 9.32 & 6.4 & -- & -- & -- \\
+DR0 & A & 10.1 ~mA & 17.77 & 12.1 & -- & -- & -- \\
+DR0 & A & 4.6 ~mA + host & 13.37 & 9.1 & -- & -- & -- \\
+DR0 & A & 10.1 ~mA + host & 23.04 & 15.7 & -- & -- & -- \\
+DR0 & B-od & 4.6 ~mA & 10.33 & 7.1 & 90~d & 7.1 & 6.51 \\
+DR0 & B-od & 5.3 ~mA & 11.91 & 8.1 & 90~d & 8.1 & -- \\
+DR0 & B-od & 10.1 ~mA & 22.69 & 15.5 & -- & -- & -- \\
+DR0 & B-od & 4.6 ~mA + host & 17.07 & 11.7 & -- & -- & -- \\
+DR0 & B-od & 10.1 ~mA + host & 29.43 & 20.1 & -- & -- & -- \\
+DR0 & C & 4.6 ~mA & 81.12 & 55.4 & -- & -- & -- \\
+DR0 & C & 5.3 ~mA & 93.47 & 63.9 & -- & -- & -- \\
+DR0 & C & 10.1 ~mA & 178.11 & 121.7 & -- & -- & -- \\
+DR0 & C & 4.6 ~mA + host & 134.03 & 91.6 & -- & -- & -- \\
+DR0 & C & 10.1 ~mA + host & 231.02 & 157.8 & -- & -- & -- \\
+DR3 & A & 4.6 ~mA & 0.87 & 0.6 & 90~d & 0.6 & 77.39 \\
+DR3 & A & 5.3 ~mA & 1.00 & 0.7 & 90~d & 0.7 & -- \\
+DR3 & A & 10.1 ~mA & 1.91 & 1.3 & 90~d & 1.3 & -- \\
+DR3 & A & 4.6 ~mA + host & 1.44 & 1.0 & 90~d & 1.0 & -- \\
+DR3 & A & 10.1 ~mA + host & 2.48 & 1.7 & 90~d & 1.7 & -- \\
+DR3 & B-od & 4.6 ~mA & 2.86 & 2.0 & 30~d & 5.9 & 7.84 \\
+DR3 & B-od & 5.3 ~mA & 3.30 & 2.3 & 30~d & 6.8 & -- \\
+DR3 & B-od & 10.1 ~mA & 6.28 & 4.3 & 90~d & 4.3 & -- \\
+DR3 & B-od & 4.6 ~mA + host & 4.73 & 3.2 & 30~d & 9.7 & -- \\
+DR3 & B-od & 10.1 ~mA + host & 8.15 & 5.6 & 90~d & 5.6 & -- \\
+DR3 & C & 4.6 ~mA & 8.76 & 6.0 & 90~d & 6.0 & 7.68 \\
+DR3 & C & 5.3 ~mA & 10.10 & 6.9 & 90~d & 6.9 & -- \\
+DR3 & C & 10.1 ~mA & 19.24 & 13.1 & -- & -- & -- \\
+DR3 & C & 4.6 ~mA + host & 14.48 & 9.9 & 90~d & 9.9 & -- \\
+DR3 & C & 10.1 ~mA + host & 24.96 & 17.1 & -- & -- & -- \\
+DR5 & A & 4.6 ~mA & 0.25 & 0.2 & 30~d & 0.5 & 91.43 \\
+DR5 & A & 5.3 ~mA & 0.28 & 0.2 & 30~d & 0.6 & -- \\
+DR5 & A & 10.1 ~mA & 0.54 & 0.4 & 30~d & 1.1 & -- \\
+DR5 & A & 4.6 ~mA + host & 0.41 & 0.3 & 30~d & 0.8 & -- \\
+DR5 & A & 10.1 ~mA + host & 0.70 & 0.5 & 30~d & 1.4 & -- \\
+DR5 & B-od & 4.6 ~mA & 2.21 & 1.5 & 30~d & 4.5 & 10.15 \\
+DR5 & B-od & 5.3 ~mA & 2.55 & 1.7 & 30~d & 5.2 & -- \\
+DR5 & B-od & 10.1 ~mA & 4.85 & 3.3 & 30~d & 9.9 & -- \\
+DR5 & B-od & 4.6 ~mA + host & 3.65 & 2.5 & 30~d & 7.5 & -- \\
+DR5 & B-od & 10.1 ~mA + host & 6.30 & 4.3 & 90~d & 4.3 & -- \\
+DR5 & C & 4.6 ~mA & 2.48 & 1.7 & 30~d & 5.1 & 9.05 \\
+DR5 & C & 5.3 ~mA & 2.86 & 2.0 & 30~d & 5.9 & -- \\
+DR5 & C & 10.1 ~mA & 5.45 & 3.7 & 90~d & 3.7 & -- \\
+DR5 & C & 4.6 ~mA + host & 4.10 & 2.8 & 30~d & 8.4 & -- \\
+DR5 & C & 10.1 ~mA + host & 7.06 & 4.8 & 90~d & 4.8 & -- \\
+\bottomrule
+\end{longtable}}
+}
+
+% ---- freshchg ----
+\newcommand{\Stabfreshchg}{%
+{\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}llrrrrrrrrr@{}}
+\caption{Freshness on a log that changes (\texttt{freshness\_changing.csv}; ML-DSA-44, 1{,}000 devices, 1{,}000 devices per gateway): a release or revocation in every refresh round, so each refresh is a full adoption (checkpoint, operator signature, consistency proof and $k$ cosignatures) rather than re-cosignatures. Frames are sent with the erasure-code redundancy with which 99\% of devices reconstruct it at the given independent frame loss. Delivered: fraction of devices that reconstruct the round's checkpoint from the multicast (Class~A retransmits lost frames). A device that misses one round is still fresh, since it refreshes every $\Delta_{\max}/2$; Stale is the fraction per round that misses two rounds in a row and lets its view expire. Rec., At rec.\ and Occ.: as in Table~\ref{tab:s-freshbudget}.}\label{tab:s-freshchg}\\
+\toprule
+Radio & Cl. & PER & Fr. & Sent & Delivered & Stale & J/round & Rec. & At rec.\ (\%) & Occ.\ (\%) \\
+\midrule
+\endfirsthead
+\toprule
+Radio & Cl. & PER & Fr. & Sent & Delivered & Stale & J/round & Rec. & At rec.\ (\%) & Occ.\ (\%) \\
+\midrule
+\endhead
+DR0 & A & 0\% & 221 & 221 & 1.0000 & 0 & 9.36 & -- & -- & -- \\
+DR0 & A & 1\% & 221 & 223 & 1.0000 & 0 & 9.46 & -- & -- & -- \\
+DR0 & A & 5\% & 221 & 233 & 1.0000 & 0 & 9.85 & -- & -- & -- \\
+DR0 & B-od & 0\% & 221 & 221 & 1.0000 & 0 & 11.63 & 90~d & 7.9 & 2.3 \\
+DR0 & B-od & 1\% & 221 & 227 & 0.9916 & $7.0\times10^{-5}$ & 11.95 & 90~d & 8.2 & 2.4 \\
+DR0 & B-od & 5\% & 221 & 242 & 0.9946 & $2.9\times10^{-5}$ & 12.74 & 90~d & 8.7 & 2.5 \\
+DR0 & C & 0\% & 221 & 221 & 1.0000 & 0 & 93.84 & -- & -- & -- \\
+DR0 & C & 1\% & 221 & 227 & 0.9916 & $7.0\times10^{-5}$ & 96.39 & -- & -- & -- \\
+DR0 & C & 5\% & 221 & 242 & 0.9946 & $2.9\times10^{-5}$ & 102.76 & -- & -- & -- \\
+DR3 & A & 0\% & 98 & 98 & 1.0000 & 0 & 1.01 & 90~d & 0.7 & 17.1 \\
+DR3 & A & 1\% & 98 & 99 & 1.0000 & 0 & 1.02 & 90~d & 0.7 & 17.2 \\
+DR3 & A & 5\% & 98 & 103 & 1.0000 & 0 & 1.06 & 90~d & 0.7 & 18.0 \\
+DR3 & B-od & 0\% & 98 & 98 & 1.0000 & 0 & 3.00 & 30~d & 6.1 & 1.6 \\
+DR3 & B-od & 1\% & 98 & 102 & 0.9963 & $1.4\times10^{-5}$ & 3.12 & 30~d & 6.4 & 1.7 \\
+DR3 & B-od & 5\% & 98 & 109 & 0.9915 & $7.2\times10^{-5}$ & 3.33 & 30~d & 6.8 & 1.8 \\
+DR3 & C & 0\% & 98 & 98 & 1.0000 & 0 & 10.10 & 90~d & 6.9 & 0.5 \\
+DR3 & C & 1\% & 98 & 102 & 0.9963 & $1.4\times10^{-5}$ & 10.51 & 90~d & 7.2 & 0.6 \\
+DR3 & C & 5\% & 98 & 109 & 0.9915 & $7.2\times10^{-5}$ & 11.23 & 90~d & 7.7 & 0.6 \\
+DR5 & A & 0\% & 51 & 51 & 1.0000 & 0 & 0.28 & 30~d & 0.6 & 14.5 \\
+DR5 & A & 1\% & 51 & 52 & 1.0000 & 0 & 0.29 & 30~d & 0.6 & 14.7 \\
+DR5 & A & 5\% & 51 & 54 & 1.0000 & 0 & 0.30 & 30~d & 0.6 & 15.3 \\
+DR5 & B-od & 0\% & 51 & 51 & 1.0000 & 0 & 2.25 & 30~d & 4.6 & 0.9 \\
+DR5 & B-od & 1\% & 51 & 54 & 0.9979 & $4.5\times10^{-6}$ & 2.38 & 30~d & 4.9 & 0.9 \\
+DR5 & B-od & 5\% & 51 & 58 & 0.9920 & $6.4\times10^{-5}$ & 2.56 & 30~d & 5.2 & 1.0 \\
+DR5 & C & 0\% & 51 & 51 & 1.0000 & 0 & 2.87 & 30~d & 5.9 & 0.9 \\
+DR5 & C & 1\% & 51 & 54 & 0.9979 & $4.5\times10^{-6}$ & 3.04 & 30~d & 6.2 & 0.9 \\
+DR5 & C & 5\% & 51 & 58 & 0.9920 & $6.4\times10^{-5}$ & 3.27 & 30~d & 6.7 & 1.0 \\
+\bottomrule
+\end{longtable}}
 }
 
 % ---- loss ----

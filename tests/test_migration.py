@@ -35,7 +35,8 @@ class Fleet:
             old = w.last.checkpoint.size if w.last else 0
             cs, why = w.cosign(scp, log.consistency_proof(old, scp.checkpoint.size), now,
                                log.revocation_delta(old, scp.checkpoint.size),
-                               rotations=log.rotation_delta(old, scp.checkpoint.size) if w.last else [])
+                               rotations=log.rotation_delta(old, scp.checkpoint.size) if w.last else [],
+                               audit=None if w.last else log.entry_audit(0, scp.checkpoint.size))
             assert cs is not None, (w.name, why)
             log.add_cosignature(scp.checkpoint.epoch, cs)
         return scp
@@ -73,7 +74,7 @@ class Fleet:
         self.log.rotate_key(LMS, self.op_pq, log_indexed=True, logged=True)
         ann = self.publish(now)  # epoch e0 - 1, signed by the old key, announces the rotation
         assert ann.checkpoint.epoch + 1 == e0
-        self.pq = [Witness(f"pq{i}", ML, pq_keys[i], ED, self.op.pk, ORIGIN) for i in range(N)]
+        self.pq = [Witness(f"pq{i}", ML, pq_keys[i], ED, self.op.pk, ORIGIN, bootstrap_audit=True) for i in range(N)]
         for w in self.pq:
             w.rotate_log_key(LMS, self.op_pq.pk, e0, log_indexed=True)
         self.log.append(b"lbi-migration/v1\n" + self.op_pq.pk + self.vendor_pq.key.pk)
@@ -276,3 +277,40 @@ def test_provisioned_freeze_date_keeps_classical_updates_until_then():
     pkg = UpdatePackage(sm, i, f.log.inclusion_proof(i, size), f.log.revocation_proof(sm.revocation_id()))
     assert dev.install(pkg, now=4) == (True, "installed")
     assert dev.install(f.package(dev.device, sm), now=60) == (False, "frozen: waiting for the committed PQ anchors")
+
+
+def test_revocations_carry_across_the_handover_to_pq_witnesses():
+    """An image revoked before the migration stays revoked afterwards: a PQ witness that starts at C*
+    without history recomputes the revocation root from the prefix's entries (complete W6 from the
+    empty tree), so it refuses a C* whose revocation root drops a logged revocation even when the
+    operator hands it no insertions, and the device refuses the image even when it is re-signed with
+    the PQ vendor key."""
+    f, dev = started()
+    bad = f.release(2)
+    f.publish(2)
+    f.log.revoke(bad.revocation_id())
+    f.publish(3)
+    # a fresh PQ witness refuses a checkpoint whose revocation root omits the logged revocation
+    dropped = copy.deepcopy(f.log)
+    dropped.revocations = SparseMerkleTree()
+    dropped.append(b"filler")
+    dscp = dropped.checkpoint()
+    fresh = Witness("probe", ML, ML.keygen(b"probe"), ED, f.op.pk, ORIGIN, bootstrap_audit=True)
+    size = dscp.checkpoint.size
+    assert fresh.cosign(dscp, [], 4, [])[1] == "complete W6 needs the entries since the last cosigned checkpoint"
+    cs, why = fresh.cosign(dscp, [], 4, [], audit=dropped.entry_audit(0, size))
+    assert cs is None and why == "revocation logged but not inserted (or inserted twice)"
+    # the genuine migration: the PQ witnesses check the inherited root and cosign C*
+    f.migrate(now=4)
+    assert f.commit(dev, now=5)[0]
+    t = dev.device.verifier.trusted
+    assert dev.receive_anchors(f.anchors, f.log.consistency_proof(t.size, f.cstar.checkpoint.size)) == (
+        True, "anchored")
+    assert f.cstar.checkpoint.revocation_root == f.log.revocations.root
+    # the same image, re-released under the PQ vendor key, is still refused as revoked
+    again = f.release(3, f.vendor_pq)
+    again_bad = f.vendor_pq.sign(CLASS, 4, b"image 2")
+    f.log.append(again_bad.entry())
+    f.publish(6)
+    assert dev.install(f.package(dev.device, again_bad), now=7) == (False, "revoked (or no valid non-revocation proof)")
+    assert dev.install(f.package(dev.device, again), now=7) == (True, "installed")

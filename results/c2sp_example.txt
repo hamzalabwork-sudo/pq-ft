@@ -1,0 +1,31 @@
+# operator-signed message (LMS index = epoch - e0)
+lbi-checkpoint/v1
+fw.example/pqft-log
+1048576
+S4w6Jg71qDmHmVLlk0uW0RlM+5Xnq8A4YfrRb10sBVY=
+epoch 4242
+revocation qWQtXQ5IjvRuUv6r17FgVW2unn9uUecxuD7rxi212Go=
+
+# witness-signed message, provisioned policy (no policy line)
+lbi-cosignature/v1
+time 1767225600
+fw.example/pqft-log
+1048576
+S4w6Jg71qDmHmVLlk0uW0RlM+5Xnq8A4YfrRb10sBVY=
+epoch 4242
+revocation qWQtXQ5IjvRuUv6r17FgVW2unn9uUecxuD7rxi212Go=
+
+# witness-signed message after a logged policy change
+lbi-cosignature/v1
+time 1767225600
+policy 8elTkl6ddY0KBrUVm46aK0yGoHhZnyfRY1+P+Cek7Rk= -
+fw.example/pqft-log
+1048576
+S4w6Jg71qDmHmVLlk0uW0RlM+5Xnq8A4YfrRb10sBVY=
+epoch 4242
+revocation qWQtXQ5IjvRuUv6r17FgVW2unn9uUecxuD7rxi212Go=
+
+# wire layout (bytes)
+checkpoint body            140
+operator key id + LMS sig  4 + 900 (SHA-256/192, h=10, w=8)
+per cosignature            4 key id + 8 time + 2420 ML-DSA-44 sig

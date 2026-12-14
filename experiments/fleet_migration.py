@@ -79,11 +79,18 @@ T95_9 = 2.262157  # Student t, 0.975 quantile, 9 degrees of freedom (10 seeds)
 
 
 def _quantiles(t: np.ndarray, dormant: float = 0.0) -> tuple[float, float]:
-    """99% / 99.9% quantiles in days; inf when the target is not below the reachable fraction
-    1 - dormant (at the boundary the sample quantile would only reflect sampling noise)."""
+    """Days until at least 99% / 99.9% of the devices are migrated. With an exact dormant fraction, a
+    target equal to the reachable fraction 1 - dormant is met when the last reachable device migrates
+    (the largest finite time); a larger target is never met (inf)."""
     out = []
     for q in (0.99, 0.999):
-        v = np.quantile(t, q) if q < 1 - dormant - 1e-12 else np.inf
+        reach = 1 - dormant
+        if q > reach + 1e-12:
+            v = np.inf
+        elif q > reach - 1e-12:
+            v = np.max(t[np.isfinite(t)])
+        else:
+            v = np.quantile(t, q)
         out.append(float(v) / DAY if np.isfinite(v) else float("inf"))
     return out[0], out[1]
 
@@ -325,6 +332,40 @@ def per_cells() -> list[dict]:
     return rows
 
 
+def commitment_per() -> list[dict]:
+    """The logged commitment (16 frames at DR0) under independent frame loss: the probability that an
+    unprotected broadcast arrives intact, the broadcast frames an ideal erasure code needs for 99% and
+    99.9% of devices, and unicast with retransmission (the simulator retransmits lost frames)."""
+    rows = []
+    b = len(commitment_bytes())
+    for dr in (0, 3, 5):
+        for per in PERS:
+            uni = lorawan_cell(b, 1000, HOUR, dr=dr, mode="unicast", seed=1, per=per)
+            frames = uni.frames_per_device
+            s99, r99 = redundancy_for(frames, per, 0.99)
+            s999, r999 = redundancy_for(frames, per, 0.999)
+            mc = lorawan_cell(b, 1000, HOUR, dr=dr, mode="multicast", seed=1, per=per, redundancy=r999)
+            rows.append({"bundle": "commitment", "bundle_bytes": b, "dr": dr, "devices": 1000, "per": per,
+                         "frames": frames, "p_intact_unprotected": (1 - per) ** frames,
+                         "frames_for_99pct": s99, "frames_for_999pct": s999,
+                         "mc_complete_sim_for_999pct": mc.fraction_done,
+                         "mc_hours_for_999pct": float(np.max(mc.completion_s[np.isfinite(mc.completion_s)])) / HOUR,
+                         "unicast_median_h": uni.median_s / HOUR, "unicast_last_h": uni.last_s / HOUR})
+            r = rows[-1]
+            print(f"commitment PER {per:.2f} DR{dr}: {frames} frames intact w.p. {r['p_intact_unprotected']:.3f}; "
+                  f"99% needs {s99}, 99.9% needs {s999} frames; multicast {r['mc_hours_for_999pct']:.1f} h; "
+                  f"unicast last {r['unicast_last_h']:.1f} h")
+    return rows
+
+
+SESSION_CADENCES_D = (0, 7)  # 0: back-to-back sessions
+
+
+def _next_session(t: np.ndarray, period: float) -> np.ndarray:
+    """Start of the first session at or after t, for sessions starting at 0, period, 2*period, ..."""
+    return np.ceil(t / period) * period
+
+
 def composed() -> list[dict]:
     """Lead time for a LoRaWAN fleet. A device becomes reachable at its contact-model migration
     time T (same seeds as fleet_deadline_q.csv) and from then on needs D, its delivery time through
@@ -348,11 +389,20 @@ def composed() -> list[dict]:
             for (label, dr), (uni, mc) in cells.items():
                 tu = t + rng.choice(uni, size=t.size, replace=True)
                 u99, u999 = np.quantile(tu, [0.99, 0.999]) / DAY
-                rows.append({"dist": dist, "mean_days": m, "sigma": 1.5 if dist == "lognormal" else "",
-                             "bundle": label, "bundle_bytes": sizes[label], "dr": dr, "cell_devices": 1000,
-                             "lead_99_contact_days": c99, "lead_999_contact_days": c999,
-                             "lead_99_unicast_days": u99, "lead_999_unicast_days": u999,
-                             "lead_99_multicast_days": c99 + mc / DAY, "lead_999_multicast_days": c999 + mc / DAY})
+                row = {"dist": dist, "mean_days": m, "sigma": 1.5 if dist == "lognormal" else "",
+                       "bundle": label, "bundle_bytes": sizes[label], "dr": dr, "cell_devices": 1000,
+                       "lead_99_contact_days": c99, "lead_999_contact_days": c999,
+                       "lead_99_unicast_days": u99, "lead_999_unicast_days": u999,
+                       "lead_99_multicast_days": c99 + mc / DAY, "lead_999_multicast_days": c999 + mc / DAY}
+                # scheduled sessions: a device reachable at T joins the next session, which starts every
+                # max(cadence, session length) and lasts the whole cell's session (conservative for the
+                # smaller groups of late arrivals); it is assumed to stay reachable once it has made contact
+                for cad in SESSION_CADENCES_D:
+                    period = max(cad * DAY, mc)
+                    ts = _next_session(t, period) + mc
+                    s99, s999 = np.quantile(ts, [0.99, 0.999]) / DAY
+                    row[f"lead_99_mc_sched{cad}d_days"], row[f"lead_999_mc_sched{cad}d_days"] = s99, s999
+                rows.append(row)
                 print(f"composed {dist:9s} mean {m:2d} {label:10s} DR{dr}: 99% {c99:.1f} -> {u99:.1f} d (unicast), "
                       f"99.9% {c999:.1f} -> {u999:.1f} d")
     return rows
@@ -554,7 +604,7 @@ def frozen_cells() -> list[dict]:
 
 
 PARTS = ["deadline", "cells", "commitment", "frag", "seeds", "per", "composed", "uplink", "classb", "adr", "gateways",
-         "frozen"]
+         "frozen", "commitper"]
 
 
 def main() -> None:
@@ -588,6 +638,8 @@ def main() -> None:
         write("lorawan_gateways.csv", gateway_cells())
     if "frozen" in parts:
         write("lorawan_frozen.csv", frozen_cells())
+    if "commitper" in parts:
+        write("lorawan_commitment_per.csv", commitment_per())
 
 
 if __name__ == "__main__":

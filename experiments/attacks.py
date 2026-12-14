@@ -38,7 +38,7 @@ from lbi.baseline.minichain import LightClientDevice, PoAChain, encode_valset, u
 from lbi.consensus.protocols import run_cosign
 from lbi.consensus.sim import CryptoTiming
 from lbi.log.checkpoint import Checkpoint, Cosignature, SignedCheckpoint, cosig_message
-from lbi.log.promise import audit_promise
+from lbi.log.promise import audit_promise, verify_broken_promise
 from lbi.log.tlog import TransparencyLog
 from lbi.log.verifier import DeviceVerifier, TrustPolicy
 from lbi.log.witness import Witness
@@ -71,7 +71,8 @@ class Cell:
 # Log-based designs: PQ-FT, PQ-FT-cl, B1
 # =============================================================================
 class LogWorld:
-    def __init__(self, design: str):
+    def __init__(self, design: str, n_w: int = None, k: int = None):
+        n_w, k = n_w or N_W, k or K
         self.design = design
         pq = design == "pqft"
         self.vendor_scheme = ML if pq else ED
@@ -81,12 +82,12 @@ class LogWorld:
         self.log.revocations = SparseMerkleTree()
         self.promise_scheme = ML if pq else ED
         self.log.set_promise_key(self.promise_scheme, self.promise_scheme.keygen(b"promise-" + design.encode()))
-        n = 0 if design == "b1" else N_W
+        n = 0 if design == "b1" else n_w
         ws = ML if pq else ED
         self.witnesses = [Witness(f"w{i}", ws, ws.keygen(b"w%d" % i), op, self.op_key.pk, ORIGIN, log_indexed=pq,
                                   complete_w6=True) for i in range(n)]
         self.policy = TrustPolicy(ORIGIN, op, self.op_key.pk, {w.name: (w.scheme, w.key.pk) for w in self.witnesses},
-                                  0 if design == "b1" else K, log_indexed=pq,
+                                  0 if design == "b1" else k, log_indexed=pq,
                                   max_age=None if design == "b1" else MAX_AGE)
         self.vendor = Vendor(self.vendor_scheme, self.vendor_scheme.keygen(b"vendor-" + design.encode()))
 
@@ -132,8 +133,9 @@ class LogWorld:
         return sum(len(w.evidence) for w in self.witnesses)
 
 
-def setup(design: str) -> tuple[LogWorld, FirmwareDevice, FirmwareDevice, SignedManifest]:
-    w = LogWorld(design)
+def setup(design: str, n_w: int = None, k: int = None) -> tuple[LogWorld, FirmwareDevice, FirmwareDevice,
+                                                                 SignedManifest]:
+    w = LogWorld(design, n_w, k)
     s1 = w.release(1, b"fw v1")
     w.publish(0)
     victim, other = w.device(), w.device()
@@ -272,6 +274,17 @@ def log_A4(design: str) -> Cell:
         fork, fscp = fork_with(w, evil)
         ok, why = victim.install(w.package(evil, victim, fscp, fork), now=11)
         return Cell("X" if ok else "P", True, "private branch " + ("accepted, invisible to others" if ok else why))
+    # endpoint (i): a private conflicting history shown only to the victim (as in A1)
+    fork = copy.deepcopy(w.log)          # the thief's branch point
+    w.release(2, b"honest v2")
+    w.publish(5)                          # the public history moves on, cosigned by the witnesses
+    fork.append(evil.entry())
+    fscp = fork.checkpoint()              # conflicts with what the witnesses cosigned
+    w.cosign_all(fscp, fork, 10)
+    priv = copy.deepcopy(victim)
+    ok_p, why_p = priv.install(w.package(evil, priv, fscp, fork), now=11)
+    # endpoint (ii): public inclusion and installation of the validly signed malicious manifest
+    w, victim, _, _ = setup(design)
     thief = copy.deepcopy(w.log)  # the thief holds the key and the log state
     thief.append(evil.entry())
     scp = thief.checkpoint()
@@ -281,7 +294,9 @@ def log_A4(design: str) -> Cell:
     # ... so the entry is in the checkpoint every witness now serves: monitors see it.
     # (A private branch instead is A1: refused by the witnesses.)
     return Cell("D" if public else ("X" if ok else "P"), True,
-                f"device {'installed' if ok else 'rejected'}; malicious entry publicly witnessed: {public}")
+                f"(i) private conflicting history: device {'installed' if ok_p else 'rejected, ' + why_p}; "
+                f"(ii) public: device {'installed' if ok else 'rejected'}; malicious entry publicly witnessed: "
+                f"{public}; whether a monitor recognises the release as malicious is not modelled")
 
 
 def log_A5(design: str) -> Cell:
@@ -380,9 +395,14 @@ def log_A10(design: str) -> Cell:
                     f"so its promise audit finds nothing (evidence: {ev is not None})")
     ev = audit_promise(promise, w.promise_scheme, w.log.promise_key.pk, scp, w.log.entries,
                        w.log.scheme, w.op_key.pk)
-    return Cell("D" if ev is not None else "X", True,
+    # an independent party checks the evidence with the operator's two public keys only
+    third = ev is not None and verify_broken_promise(ev, w.promise_scheme, w.log.promise_key.pk,
+                                                     w.log.scheme, w.op_key.pk)
+    size = f"{ev.wire_size()} B, of which {32 * (1 + len(ev.proof))} B leaf and proof" if ev else "none"
+    return Cell("D" if third else "X", True,
                 f"device stays fresh ({fresh}) but cannot install the patch ({why}); the vendor audits its "
-                f"promise against the witnessed checkpoint: broken-promise evidence {ev is not None}")
+                f"promise against the witnessed checkpoint: broken-promise evidence {ev is not None}, "
+                f"checked by a third party without the log {third} ({size})")
 
 
 def log_A8(design: str) -> Cell:
@@ -749,11 +769,25 @@ def log_A12(design: str) -> Cell:
             fresh = victim.verifier.is_fresh(late)
     ok1, why1, c1 = res[1]
     _, why_2, c2 = res[2]
+    # the same two withholding witnesses at B4's tolerance: k = 5 of n = 7
+    w7, v7, _, _ = setup(design, 7, 5)
+    patch7 = w7.release(2, b"security patch")
+    scp7 = w7.log.checkpoint()
+    w7.cosign_all(scp7, w7.log, 10, witnesses=w7.witnesses[2:])
+    ok7, why7 = v7.install(w7.package(patch7, v7, scp7), now=11)
+    # a publisher (operator) that stops proposing: no new checkpoint at all
+    w0, v0, _, _ = setup(design)
+    patch0 = w0.vendor.sign(CLASS, 2, b"security patch")
+    late0 = 1 + MAX_AGE + 1
+    ok0, why0 = v0.install(UpdatePackage(patch0, 0, [], None, w0.log.checkpoints[0], []), now=late0)
     out = "D" if not ok3 and not ok2 and "stale view" in why2 and not fresh else ("X" if ok3 else "P")
     return Cell(out, True, f"2 of {N_W} witnesses withhold: patch checkpoint has {c2} < k={K} cosignatures, "
                            f"device at t=11: {why_2}; at t={late} (> Delta_max={MAX_AGE}): {why2}, view fresh={fresh}; "
                            f"with the new checkpoint: {why3}; evidence records {w.evidence()} (liveness lost, "
-                           f"detected by the stale-view alarm). Control, 1 withholding: {c1} cosignatures, device: {why1}")
+                           f"detected by the stale-view alarm). Control, 1 withholding: {c1} cosignatures, device: {why1}. "
+                           f"At k=5 of n=7: 2 withhold, {len(scp7.cosigs)} cosign, device "
+                           f"{'installed' if ok7 else 'rejected (' + why7 + ')'}. Publisher stops proposing: device "
+                           f"{'installed' if ok0 else why0} (no other party can propose)")
 
 
 def b2_A12(scheme) -> Cell:
@@ -892,6 +926,70 @@ def log_A9_vendor() -> tuple[str, dict]:
     note = (f"vendor-key variant (honest PQ operator and witnesses): forged classical-vendor manifest accepted "
             f"by the log ({logged}), checkpoint cosigned by {len(s2.cosigs)}/{N_W} witnesses; migrated device: "
             f"{why_m}; ablation without vendor-key migration: device {why_l}")
+    return note, res
+
+
+def log_A9_operator() -> tuple[str, dict]:
+    """Operator-key ablation. PQ witnesses and a PQ vendor key, but the operator keeps its
+    Ed25519 key. After Q-day the adversary recovers that key. Reported separately: whether
+    legacy leaves still verify, whether a forged checkpoint is accepted, whether a malicious
+    image is installed, and whether the honest operator can be framed with W4 evidence."""
+    vendor_cl = Vendor(ED, ED.keygen(b"legacy-vendor"))
+    vendor_pq = Vendor(ML, ML.keygen(b"pq-vendor"))
+    op = ED.keygen(b"classical-operator-a9o")
+    log = TransparencyLog(ORIGIN, ED, op)
+    log.revocations = SparseMerkleTree()
+    ws = [Witness(f"pq{i}", ML, ML.keygen(b"pq%d" % i), ED, op.pk, ORIGIN) for i in range(N_W)]
+    policy = TrustPolicy(ORIGIN, ED, op.pk, {x.name: (ML, x.key.pk) for x in ws}, K, max_age=MAX_AGE)
+    legacy = [vendor_cl.sign(CLASS, i + 1, b"fw-%d" % i) for i in range(8)]
+    for sm in legacy:
+        log.append(sm.entry())
+    v9 = vendor_pq.sign(CLASS, 9, b"fw-9")
+    log.append(v9.entry())
+
+    def cosign(scp, lg, now, witnesses):
+        for x in witnesses:
+            old = x.last.checkpoint.size if x.last else 0
+            cs, _ = x.cosign(scp, lg.consistency_proof(old, scp.checkpoint.size), now,
+                             lg.revocation_delta(old, scp.checkpoint.size))
+            if cs is not None:
+                scp.cosigs.append(cs)
+        return scp
+
+    s1 = cosign(log.checkpoint(), log, 10, ws)
+    dev = FirmwareDevice(DeviceVerifier(policy), ED, vendor_cl.key.pk, CLASS)
+    dev.migrate_vendor_key(ML, vendor_pq.key.pk)
+    i9 = log.entries.index(v9.entry())
+    ok, why = dev.install(UpdatePackage(v9, i9, log.inclusion_proof(i9, s1.checkpoint.size),
+                                        log.revocation_proof(v9.revocation_id()), s1, []), now=11)
+    assert ok, why
+    base = s1.checkpoint.size
+    legacy_ok = all(dev.verifier.check_inclusion(sm.entry(), i, log.inclusion_proof(i, base))
+                    for i, sm in enumerate(legacy))
+    # --- Q-day: the recovered Ed25519 operator key signs a forged, consistent extension ---
+    evil = vendor_cl.sign(CLASS, 99, b"MALICIOUS image, classical vendor signature")
+    forged = copy.deepcopy(log)
+    forged.append(evil.entry())
+    fscp = cosign(forged.checkpoint(), forged, 30, ws[:K])
+    adopted, why_a = dev.verifier.adopt(fscp, forged.consistency_proof(base, fscp.checkpoint.size), 31)
+    idx = forged.entries.index(evil.entry())
+    installed, why_i = dev.install(UpdatePackage(evil, idx, forged.inclusion_proof(idx, fscp.checkpoint.size),
+                                                 forged.revocation_proof(evil.revocation_id()), fscp, []), now=31)
+    # framing: a second checkpoint for the same epoch, also "signed by the operator", shown to the last witness
+    other = copy.deepcopy(log)
+    other.append(b"another forged entry")
+    fc = fscp.checkpoint
+    ocp = Checkpoint(ORIGIN, other.size, other.tree.root(), fc.epoch, fc.revocation_root)
+    oscp = SignedCheckpoint(ocp, ED.sign(op.sk, ocp.log_message()))
+    before = len(ws[0].evidence)  # ws[0] cosigned fscp at this epoch
+    _, why_f = ws[0].cosign(oscp, other.consistency_proof(base, ocp.size), 31,
+                            other.revocation_delta(base, ocp.size))
+    framed = len(ws[0].evidence) > before
+    res = dict(legacy_ok=legacy_ok, forged_checkpoint_adopted=adopted, malicious_installed=installed, framed=framed)
+    note = (f"operator-key ablation (PQ witnesses and vendor, Ed25519 operator): legacy leaves verify "
+            f"{legacy_ok}; forged operator checkpoint adopted {adopted}"
+            f"{'' if adopted else ' (' + why_a + ')'}; malicious image installed {installed}"
+            f"{'' if installed else ' (' + why_i + ')'}; honest operator framed with W4 evidence {framed} ({why_f})")
     return note, res
 
 
@@ -1291,7 +1389,9 @@ B4 = {
     "A2": Cell("P", False, "height and sequence-number checks on device", "reasoned"),
     "A3": Cell("P", False, "revocation in application state; non-membership proof against the committed app hash",
                "reasoned"),
-    "A4": Cell("P", False, "one stolen validator key of seven cannot form a q = 5 commit", "reasoned"),
+    "A4": Cell("D", False, "(i) private conflicting history: one stolen validator key of seven cannot form a "
+               "q = 5 commit; (ii) public: the manifest signed with the coerced vendor key is valid, so honest "
+               "proposers include it and devices install it, on chain for monitors", "reasoned"),
     "A5": Cell("P", False, "f = 2 < N/3 Byzantine validators cannot commit a conflicting block", "reasoned"),
     "A6": Cell("P", False, "validator, vendor and light-client signatures are post-quantum", "reasoned"),
     "A7": Cell("D", False, "a network adversary can still hide new commits from a device: stale-view alarm",
@@ -1325,6 +1425,7 @@ def run_all(regrind: bool = False) -> dict[tuple[str, str], Cell]:
         out[(a, "b4")] = B4[a]
     out[("A9", "pqft")].note += "; ablation, " + log_A9_ablation()
     out[("A9", "pqft")].note += "; " + log_A9_vendor()[0]
+    out[("A9", "pqft")].note += "; " + log_A9_operator()[0]
     for d in ("pqft", "pqft-cl"):
         out[("A5", d)].note += "; " + log_A5_multi(d)
     out[("A8", "pqft")].note += "; executed LM-OTS reuse forgery, " + log_A8_forgery(regrind)[0]

@@ -301,6 +301,49 @@ def test_inclusion_promise_turns_omission_into_evidence():
     assert audit_promise(broken, ED, log.promise_key.pk, scp, log.entries[:-1] + [b"x"], ML, log.key.pk) is None
 
 
+def test_broken_promise_evidence_is_compact_and_checkable_without_the_log():
+    import dataclasses
+    from lbi.crypto.hashing import leaf_hash
+    from lbi.log.promise import BrokenPromise, audit_promise, verify_broken_promise
+    ED = get_scheme("ed25519")
+    log, ws, policy = make_setup(n_witnesses=3, k=2)
+    log.set_promise_key(ED, ED.keygen(b"promise"))
+    for i in range(37):
+        log.append(b"filler %d" % i)
+    broken = log.submit(b"patch", censor=True)
+    assert broken.index == 37 and broken.leaf == leaf_hash(b"patch")
+    keys = (ED, log.promise_key.pk, ML, log.key.pk)
+
+    # (a) the checkpoint at the deadline is too small to hold index 37
+    small = publish(log, ws)
+    ev = audit_promise(broken, ED, log.promise_key.pk, small, log.entries, ML, log.key.pk)
+    assert ev is not None and ev.found_leaf is None and verify_broken_promise(ev, *keys)
+
+    # (b) the index is filled by another entry: evidence is one leaf and its proof
+    for i in range(30):
+        log.append(b"later %d" % i)
+    later = publish(log, ws, old_size=small.checkpoint.size)
+    ev = audit_promise(broken, ED, log.promise_key.pk, later, log.entries, ML, log.key.pk)
+    assert ev is not None and ev.found_leaf == leaf_hash(b"later 0")
+    assert verify_broken_promise(ev, *keys)
+    assert len(ev.proof) <= (later.checkpoint.size - 1).bit_length() + 1
+    extra = ev.wire_size() - ev.promise.wire_size() - later.wire_size()
+    assert extra == 32 * (1 + len(ev.proof)) <= 32 * ((later.checkpoint.size - 1).bit_length() + 2)
+
+    # forged evidence is refused: the promised leaf itself, a wrong proof, a deadline not yet due
+    assert not verify_broken_promise(dataclasses.replace(ev, found_leaf=broken.leaf), *keys)
+    assert not verify_broken_promise(dataclasses.replace(ev, proof=ev.proof[:-1]), *keys)
+    early = dataclasses.replace(broken, deadline=later.checkpoint.epoch + 1)
+    assert not verify_broken_promise(BrokenPromise(early, later, ev.found_leaf, ev.proof), *keys)
+    assert not verify_broken_promise(dataclasses.replace(ev, found_leaf=None, proof=()), *keys)
+
+    # a kept promise yields no evidence
+    kept = log.submit(b"patch-2")
+    log.append(b"after")
+    assert audit_promise(kept, ED, log.promise_key.pk, publish(log, ws, old_size=later.checkpoint.size), log.entries,
+                         ML, log.key.pk) is None
+
+
 def test_operator_key_rotation_and_stateful_witness_index():
     ED = get_scheme("ed25519")
     log, ws, policy = make_setup(ED, n_witnesses=3, k=2, witness_scheme=LMS)

@@ -41,6 +41,20 @@ Other radios: airtime-based receive energy only (lower bounds), no duty-cycle li
 
 Writes results/freshness_budget.csv: one row per scheme, kind, radio and class, with the energy per
 device-decade and the cell feasibility at Delta_max = 1, 7 and 30 days, and the recommended Delta_max.
+
+Two further tables (1,000 devices per gateway, LoRaWAN):
+  results/freshness_sensitivity.csv  the same rows with the receive current varied (4.6 mA DC-DC default,
+           5.3 mA DC-DC with boosted LNA, 10.1 mA LDO with boosted LNA) and with the host MCU awake while the
+           radio receives (nRF52840, 3.3 mA at 3.0 V); every LoRaWAN energy term of this model is receive
+           time x current, so the energy scales exactly. Also the receive current at which the
+           recommended Delta_max would exceed 10% of the battery per decade.
+  results/freshness_changing.csv     a log that changes between refreshes: every refresh is an adoption
+           (``adopt`` bytes), and frames are lost independently (PER 0, 1%, 5%). Multicast rounds (B-od, C)
+           carry erasure-code redundancy for 99% of devices per round (lbi.iot.fleet.redundancy_for), which
+           scales their frames, energy and gateway time; unicast (A) retransmits lost frames, scaling them
+           by 1 / (1 - PER). A device that misses one round is still fresh (refresh every Delta_max / 2);
+           it goes stale only if it misses two consecutive rounds, so the fraction stale per round is
+           (1 - delivery)^2 for multicast and 0 for unicast rounds that fit.
 """
 from __future__ import annotations
 
@@ -48,9 +62,10 @@ import csv
 import math
 from pathlib import Path
 
-from lbi.iot.fleet import lorawan_cell, lorawan_classb_cell
-from lbi.iot.radio import (BEACON_PERIOD_S, EU868_SF, SX1262_RX_A, beacon_time_on_air, ble_1m, ieee802154,
-                           lorawan_classb_energy, lorawan_device_energy, lorawan_eu868, nbiot_bc66, ping_window_s)
+from lbi.iot.fleet import lorawan_cell, lorawan_classb_cell, multicast_completion, redundancy_for
+from lbi.iot.radio import (BEACON_PERIOD_S, EU868_SF, NRF52840, SX1262_RX_A, beacon_time_on_air, ble_1m,
+                           ieee802154, lorawan_classb_energy, lorawan_device_energy, lorawan_eu868, nbiot_bc66,
+                           ping_window_s)
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -191,6 +206,83 @@ def feasible(row: dict, delta_d: float) -> bool:
     return fits(row, delta_d) and (occ == "" or occ <= OCCUPANCY_BUDGET)
 
 
+RX_VARIANTS = (("4.6 mA", 4.6e-3, False), ("5.3 mA", 5.3e-3, False), ("10.1 mA", 10.1e-3, False),
+               ("4.6 mA + host", 4.6e-3, True), ("10.1 mA + host", 10.1e-3, True))
+PERS = (0.0, 0.01, 0.05)
+
+
+def energy_scale(rx_a: float, host: bool) -> float:
+    """Factor on the receive energy for receive current rx_a, plus the host MCU awake while receiving."""
+    p = rx_a * 3.3 + (NRF52840.current_a * NRF52840.voltage if host else 0.0)
+    return p / (SX1262_RX_A * 3.3)
+
+
+def recommend(row: dict, scale: float = 1.0) -> float | str:
+    """Smallest Delta_max on the menu that is feasible and costs at most 10% of the battery per decade."""
+    return next((d for d in DELTAS_D if feasible(row, d) and scale * decade(row, d) <= 0.10 * BATTERY_J), "")
+
+
+def sensitivity(rows: list[dict]) -> list[dict]:
+    out = []
+    for r in rows:
+        if r["devices"] != 1000 or r["kind"] != "refresh" or r["scheme"] not in ("ml-dsa-44", "falcon-512"):
+            continue
+        for label, rx_a, host in RX_VARIANTS:
+            k = energy_scale(rx_a, host)
+            rec = recommend(r, k)
+            out.append({"scheme": r["scheme"], "radio": r["radio"], "rx_class": r["rx_class"], "devices": 1000,
+                        "variant": label, "energy_scale": k, "e_refresh_j": k * r["e_refresh_j"],
+                        "recommended_delta_d": rec,
+                        "battery_pct_at_recommended": "" if rec == "" else 100 * k * decade(r, rec) / BATTERY_J,
+                        "battery_pct_delta90d": 100 * k * decade(r, 90) / BATTERY_J})
+        rec0 = r["recommended_delta_d"]
+        if rec0 != "":  # receive current at which the default recommendation would reach 10% per decade
+            i_star = SX1262_RX_A * 0.10 * BATTERY_J / decade(r, rec0)
+            out[-1 - len(RX_VARIANTS) + 1]["rx_current_ma_at_10pct"] = 1e3 * i_star
+    return out
+
+
+def changing(rows: list[dict]) -> list[dict]:
+    out = []
+    for r in rows:
+        if (r["devices"] != 1000 or r["kind"] != "adopt" or r["scheme"] not in ("ml-dsa-44", "falcon-512")
+                or r["rx_class"].startswith("B (")):
+            continue
+        multicast = r["rx_class"].startswith(("B-od", "C"))
+        for per in PERS:
+            if multicast:
+                sent, _ = redundancy_for(r["frames"], per, 0.99)
+                factor = sent / r["frames"]
+                delivery = multicast_completion(r["frames"], sent, per)
+                stale = (1 - delivery) ** 2
+            else:
+                factor, delivery, stale = 1 / (1 - per), 1.0, 0.0
+            x = {**r, "e_refresh_j": factor * r["e_refresh_j"],
+                 "gateway_h_per_round": factor * r["gateway_h_per_round"],
+                 "cell_round_h": factor * r["cell_round_h"], "device_delivery_h": factor * r["device_delivery_h"]}
+            rec = recommend(x)
+            out.append({"scheme": r["scheme"], "radio": r["radio"], "rx_class": r["rx_class"], "devices": 1000,
+                        "kind": "adopt every round", "per": per, "frames": r["frames"],
+                        "frames_sent": round(factor * r["frames"]), "round_delivery": delivery,
+                        "stale_fraction_per_round": stale, "e_refresh_j": x["e_refresh_j"],
+                        "recommended_delta_d": rec,
+                        "battery_pct_at_recommended": "" if rec == "" else 100 * decade(x, rec) / BATTERY_J,
+                        "rx2_occupancy_pct_at_recommended": "" if rec == "" else 100 * occupancy(x, rec)})
+    return out
+
+
+def write_csv(name: str, rows: list[dict]) -> None:
+    fields = []
+    for r in rows:
+        for k in r:
+            if k not in fields:
+                fields.append(k)
+    with open(RESULTS / name, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+
+
 def main() -> None:
     sz = sizes()
     rows = []
@@ -237,6 +329,21 @@ def main() -> None:
                   f"min Dmax={r['min_feasible_delta_d']} d  rec={r['recommended_delta_d']} d  "
                   f"decade@7d={r['decade_j_delta7d']:.0f} J ({r['decade_battery_pct_delta7d']:.1f}%)")
     print("wrote results/freshness_budget.csv")
+    sens, chg = sensitivity(rows), changing(rows)
+    write_csv("freshness_sensitivity.csv", sens)
+    write_csv("freshness_changing.csv", chg)
+    for r in sens:
+        if r["scheme"] == "ml-dsa-44":
+            print(f"sens {r['radio']:14s} {r['rx_class'][:8]:8s} {r['variant']:15s} rec={r['recommended_delta_d']} d "
+                  f"pct@rec={r['battery_pct_at_recommended'] if r['battery_pct_at_recommended'] == '' else round(r['battery_pct_at_recommended'], 1)} "
+                  f"I*={round(r['rx_current_ma_at_10pct'], 2) if 'rx_current_ma_at_10pct' in r else ''}")
+    for r in chg:
+        if r["scheme"] == "ml-dsa-44":
+            print(f"chg {r['radio']:14s} {r['rx_class'][:8]:8s} PER {r['per']:.2f}: sent {r['frames_sent']}/{r['frames']} "
+                  f"stale/round {r['stale_fraction_per_round']:.1e} rec={r['recommended_delta_d']} d "
+                  f"pct={r['battery_pct_at_recommended'] if r['battery_pct_at_recommended'] == '' else round(r['battery_pct_at_recommended'], 1)} "
+                  f"occ={r['rx2_occupancy_pct_at_recommended'] if r['rx2_occupancy_pct_at_recommended'] == '' else round(r['rx2_occupancy_pct_at_recommended'], 1)}")
+    print("wrote results/freshness_sensitivity.csv, results/freshness_changing.csv")
 
 
 if __name__ == "__main__":

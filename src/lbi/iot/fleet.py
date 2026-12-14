@@ -95,10 +95,12 @@ class ContactModel:
 
 def migration_times(model: ContactModel, n: int, ramp_s: float, dormant: float = 0.0,
                     seed: int = 0) -> np.ndarray:
-    """Time (from rollout start) at which each device holds the PQ trust anchors; inf if never."""
+    """Time (from rollout start) at which each device holds the PQ trust anchors; inf if never.
+    Exactly round(n * dormant) devices, chosen at random, are dormant."""
     rng = np.random.default_rng(seed)
     t = rng.uniform(0.0, ramp_s, n) + model.residual(rng, n)
-    t[rng.uniform(0.0, 1.0, n) < dormant] = np.inf
+    if dormant > 0:
+        t[rng.choice(n, size=round(n * dormant), replace=False)] = np.inf
     return t
 
 

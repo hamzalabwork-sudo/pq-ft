@@ -56,7 +56,7 @@ Let $\rho_0 \to \rho_1 \to \dots \to \rho_m$ be a chain that a witness accepts u
 \begin{proof}
 Take one step. Let $T$ be the sparse tree that the operator committed to under $\rho_{i-1}$. A valid non-membership proof for $x_i$ supplies the siblings of the path to $x_i$; if any of them differed from the corresponding node of $T$, the two disagreeing paths to the same root would contain a collision of $H$. So the siblings are those of $T$, and the root recomputed with $x_i$ set is the root of $T' = T$ with leaf $x_i$ set to $\textsf{revoked}$. $T'$ differs from $T$ only at $x_i$ and its ancestors, so every key present in $T$ is present in $T'$. A later non-membership proof for such a key under $\rho_i$ would again yield a collision. Induction over the steps completes the proof.
 \end{proof}
-W6 additionally requires each $x_i$ to be backed by a logged entry $\texttt{revoke/v1}\,\|\,x_i$ in the interval $[s_w,s)$, with an inclusion proof. This keeps the revocation tree a function of the log, so that monitors can recompute it, but it is not needed for the add-only property.
+W6 additionally requires each $x_i$ to be backed by a logged entry $\texttt{revoke/v1}\,\|\,x_i$ in the interval $[s_w,s)$, with an inclusion proof. This keeps the revocation tree a function of the log, so that monitors can recompute it, but it is not needed for the add-only property. Completeness, i.e.\ that every logged revocation is inserted, needs complete W6 and, for a witness without history such as a PQ witness at $C^\star$, a recomputation of its first revocation root over the whole prefix (Proposition~\ref{prop:g-complete}).
 
 \subsection{Lemma~\ref{M-lem:reuse} (reuse implies equivocation)}
 \begin{proof}
@@ -111,6 +111,43 @@ Table~\ref{tab:s-attacks} lists, for every cell of Table~\ref{M-tab:attacks}, th
 
 \Stabattacks
 
+\section{Cost Model and Device Results: Details}
+\label{sec:costmodel}
+This section holds details of the cost model and of RQ2--RQ3 that the main paper summarises.
+\emph{Key budget.} Log-indexed LMS turns key lifetime into a function of the checkpoint cadence (\S\ref{M-sec:c2}): $h{=}20$ costs devices only \res{\RlmsSigBytesPerLevel~B} and \res{\RlmsBlocksPerLevel} hash blocks per extra level but costs the operator \res{$\RlmsKeygenHashesHtwenty$} hash calls of key generation ($w{=}4$). A stateful witness key covers $2^h$ epochs from $e_{0,w}$, and with one heartbeat per refresh it lasts $2^h\Delta_{\max}/2$, for example \res{\RfbLmsKeyYearsSeven} years at $h{=}10$ and $\Delta_{\max}=7$~d; it must be rotated by a policy entry before then. Rotation reuses the C3 mechanism, and our tests execute it, including for a device offline across it.
+
+\emph{Hash-chain heartbeats.} For an idle log, NOVOMODO-style hash chains~\cite{micali2002novomodo} could replace the $k$ re-cosignatures of a refresh by $k$ 32-B chain values, about 3 frames at DR0 instead of \res{\RfbFramesDRzero}; \S\ref{sec:catchup} sketches the construction and its limits. We have not implemented it, so Table~\ref{M-tab:fresh} excludes it, but it is the most promising way around the DR0 freshness constraint.
+
+\emph{Patch compliance.} The log also supports zero-knowledge patch-compliance proofs (\S\ref{sec:zk}): a gateway proves that an enrolled device runs a logged, unrevoked manifest of at least a minimum version, without revealing the device, using Groth16 over Poseidon trees whose roots witnesses recompute from the log and sign. This extension is classical. Its unbound variant needs no device change if Groth16 is replaced before Q-day; its device-bound variant relies on device EdDSA keys over Baby Jubjub, so replacing it does need a device update.
+
+\emph{Cortex-M4 cost model.} We calibrated this constant on the LMS verification cycles that Campos et al.~\cite{campos2020lms} measured on a Cortex-M4 (SHA-256, $h=10$): dividing them by our block counts for the same parameters gives \res{4{,}718} ($w=4$) and \res{5{,}029} ($w=8$) cycles per block, and we use their mean. The band these two values span moves LMS times by about $\pm$3\% (Table~\ref{tab:s-lms}); an optimised or hardware-assisted SHA-256 at 1{,}000--2{,}500 cycles per block would cut them by up to 5$\times$, which changes one conclusion below (Table~\ref{tab:s-breakeven}). Because chain lengths depend on the message, LMS verification time varies. We use one basis throughout: the exact expectation, with the 95th percentile and the largest attainable count (\res{\RlmsMaxOverExp$\times$} the expectation at $w{=}8$) where a time budget matters; counts metered on our particular checkpoint are only in the supplement. The measurements used reference C code, so the constant is conservative. The tree height matters little for verification, so we use $h=10$ throughout; a deployment would choose $h$ for key lifetime (\S\ref{M-sec:c2}). pqm4 counts cycles on an STM32L4R5 Cortex-M4 at 20~MHz with no flash wait states~\cite{pqm4bench}; converting them to a 168~MHz STM32F407, which needs wait states, therefore gives lower bounds on time. pqm4 also reports verification stacks of \res{8.9~kB} for the ML-DSA-44 code whose cycles we use, \res{3.0~kB} for Falcon-512 and \res{2.3~kB} for SLH-DSA-128s~\cite{pqm4bench} (Table~\ref{M-tab:budget}). Wait states only slow the CPU, which strengthens the conclusion below that the radio dominates; as an indication of their size, the same pairing code took 1.34$\times$ more cycles on a Cortex-M4 at 120~MHz than at 24~MHz~\cite{scott2020deployment}. A device need not buffer the whole adoption bundle (\res{\RadoptBytesMldsaA~B} with ML-DSA-44 witnesses): the checkpoint arrives first, and each signature and each consistency-proof hash can be checked as it arrives, so the largest element held at once is one ML-DSA-44 cosignature of 2{,}420~B; the device commits the new view only after all checks pass. Our prototype buffers the bundle.
+
+\emph{LMS key generation.} The cost is key generation, which an operator runs once, offline: $2^h(p\,2^w+2)+2^h-1$ SHA-256 calls, \res{$\RlmsKeygenHashesHtwenty$} for $h=20$, $w=4$. With liboqs~0.17.0 on one core of an Intel Core i5-12400F (OpenSSL SHA-256), it took \res{\RkeygenMeasWfourS~s} at $h=20$, $w=4$ and \res{\RkeygenMeasWeightMin~min} at $w=8$ for the SHA-256/256 sets that liboqs offers; scaled per SHA-256 compression to our SHA-256/192 sets, this is about \res{\RkeygenScaledWfourMin} and \res{\RkeygenScaledWeightMin~min}, and \res{\RkeygenScaledWfourHtwentyfiveH~h} and \res{\RkeygenScaledWeightHtwentyfiveH~h} at $h=25$. Leaves are independent, so the work parallelises.
+
+\emph{Log size, revocation depth and amortisation.} \emph{Log size hardly matters.} An inclusion proof grows from \res{\RinclBytesSten~B} at $s{=}2^{10}$ to \res{\RinclBytesSthirtytwo~B} at $s{=}2^{32}$, and its verification from \res{\RinclMsSten} to \res{\RinclMsSthirtytwo~ms} on the Cortex-M4. We measured sizes and SHA-256 block counts on real logs up to $2^{16}$ entries; they match $32\lceil\log_2 s\rceil$ bytes and $2\lceil\log_2 s\rceil{+}1$ blocks exactly, which we use beyond that. The worst-case consistency proof never exceeded $\lceil \log_2 s\rceil{+}1$ hashes in any sampled pair. Log growth is thus negligible next to the PQ signatures.
+
+\emph{Revocation cost depends on $R$, not on $D$.} With the skipping verifier, non-revocation costs a mean of about \res{\RrevBlocksKilo} SHA-256 blocks (\res{\RrevMsKilo~ms}) for $R{=}1{,}000$ revoked entries and \res{\RrevBlocksTenKilo} blocks (\res{\RrevMsTenKilo~ms}) for $R{=}10{,}000$, for every depth $D \in \{64, 128, 192, 256\}$; $2\log_2 R$ predicts 20 and 27. Proofs grow by one byte per 8 levels of bitmap: \res{\RrevProofKilo~B} for $R{=}1{,}000$ and \res{\RrevProofTenKilo~B} for $R{=}10{,}000$. The verifier stores $32D$ bytes of default hashes (8~KiB at $D{=}256$). Keys truncated to $D$ bits resist quantum second-preimage search only up to $2^{D/2}$, and collisions, at $2^{D/3}$, only matter to a party that chooses both colliding manifests, that is, the vendor itself. Since $D$ no longer costs time, we keep $D{=}256$.
+
+\emph{Amortisation.} One adoption pays for any number $M$ of inclusion and non-revocation checks against the same checkpoint, for example the components of a multi-image update or the devices a gateway checks for. With ML-DSA-44 witnesses, adoption accounts for half of the bytes until $M \approx$ \res{\RamHalfBytes} and half of the CPU time until $M \approx$ \res{\RamHalfMs}, because the hash-only proofs are now cheap. At $M{=}100$ a check costs \res{\RamHundredBytes~B} and \res{\RamHundredMs~ms}, close to the hash-only floor of \res{\RproofsBytes~B} and \res{\RproofsMs~ms} (Fig.~\ref{fig:amortisation}).
+
+\emph{The operator's Winternitz parameter.} \emph{The operator's Winternitz parameter is a radio-dependent choice.} Moving the operator from $w{=}4$ to $w{=}8$ saves \res{\RwSavedBytes~B} per check but adds \res{\RwCpuMJnrf~mJ} of CPU on the nRF52840 (\res{\RwCpuMsStm~ms} and \res{\RwCpuMJstm~mJ} on the STM32F407). It therefore pays off when receiving a byte costs more than \res{\RwBreakNrf~$\mu$J} (nRF52840) or \res{\RwBreakStm~$\mu$J} (STM32F407), with the blocks metered on our checkpoint (\res{\RwBreakNrfExp} and \res{\RwBreakStmExp~$\mu$J} with expected counts). LoRa (\res{\RuJBsfSeven~$\mu$J/B} at SF7, \res{\RmJBsfTwelve~mJ/B} at SF12) and NB-IoT (\res{\RuJBnbiot~$\mu$J/B}) favour $w{=}8$; BLE (\res{\RuJBble~$\mu$J/B}) and 802.15.4 (\res{\RuJBzigbee~$\mu$J/B}) favour $w{=}4$ (Fig.~\ref{fig:crossover}). With a SHA-256 four to five times faster (1{,}000 cycles per block), 802.15.4 on the nRF52840 flips to $w{=}8$; no other radio changes (Table~\ref{tab:s-breakeven}). The operator's parameter should therefore be chosen per deployment.
+
+\emph{Freshness of an idle log with stateful witnesses.} Stateful witnesses re-serve their cosignature, so an idle log needs one heartbeat epoch per refresh, which devices adopt; we therefore price LMS witnesses with the adoption bundle, and at $\Delta_{\max}=7$~d an $h{=}10$ witness key lasts \res{\RfbLmsKeyYearsSeven} years.
+
+\emph{Standing Class~B and batched clockless freshness.} A standing Class~B group serves the cell fastest but costs at least \res{\RfbClassBMinPct\%} of the battery per decade in beacon tracking alone. Batching clockless freshness (\S\ref{M-sec:discussion}) saves gateway airtime, not device energy: the shared signatures still reach each device by multicast, \res{\RfbBatchDRzeroCJ~J} per check by Class~C at DR0.
+
+\emph{Smaller witness signatures.} Smaller witness signatures shorten the rounds, but our Falcon-512 is a size-accurate stand-in for FN-DSA, which C2SP cosignatures do not define, and LMS witnesses need a key per log and heartbeat epochs.
+
+\emph{FPending, ADR and RX1.} FPending would let one device pull its frames back to back (the dedicated mode of Table~\ref{M-tab:lorawan}), but not shorten delivery to the whole cell, which the gateway's 10\% duty cycle bounds: 1{,}000 devices $\times$ \res{\RloraFramesDRzero} frames $\times$ \res{\RloraAirDRzero~s} of airtime need at least \res{\RloraBoundDays~days} at DR0. A mix of data rates under ADR helps only if RX2 follows each device's rate: with the SF shares of a simulated single-gateway cell (43\% SF12)~\cite{vandenabeele2017}, the median falls to \res{\RadrVdaMed~days}, but with RX2 at the default DR0 it stays at \res{\RadrVdaMedRxtwoDRzero~days}. Answering also in RX1, on the uplink channel's 1\% sub-band, adds about a tenth of capacity: \res{\RadrRxoneMed~days} at DR0 (Table~\ref{tab:s-adr}).
+
+\emph{Class~B multicast energy.} Class~B multicast sits between the two: the gateway sends one frame per ping slot of the group on the same sub-band, and in our analytic model a ping slot every \res{\RcbPingS~s} delivers the ML-DSA-44 update at DR0 in \res{\RcbDelivH~h} (broadcast \res{\RcbBroadcastH} instead of \res{\RccBroadcastH~h}) for \res{\RcbJ~J}, \res{\RcbCRatio$\times$} less than Class~C and close to the piggybacked cost; at DR3, with a slot every \res{\RcbPingSDRthree~s}, it takes \res{\RcbDelivHDRthree~h} and \res{\RcbJDRthree~J} (Table~\ref{tab:s-classb}). Because both classes receive the same frames and a Class~C receiver listens for about their airtime divided by the duty cycle, Class~B saves at most 10$\times$ here, not the 550$\times$ reported in simulation by FUOTAsim~\cite{fuotasim} (\S\ref{sec:lorawan}). At DR3 the three modes cost \res{\RloraPiggyJDRthree}, \res{\RloraDedJDRthree} and \res{\RloraClassCJDRthree~J}, and at DR5 \res{\RloraPiggyJDRfive}, \res{\RloraDedJDRfive} and \res{\RloraClassCJDRfive~J}.
+
+\emph{PoA header catch-up.} Our PoA headers are \res{\RpoaHeaderEd~B} with Ed25519 validators and \res{\RpoaHeaderMldsa~B} with ML-DSA-44. With one block per minute, a device offline for one day downloads \res{\RpoaDayKBEd~kB} (Ed25519) or \res{\RpoaDayMBMldsa~MB} (ML-DSA-44), and after 30~days \res{\RpoaMonthMBEd~MB} or \res{\RpoaMonthMBMldsa~MB}.
+
+\emph{Where constant catch-up helps.} Constant catch-up is therefore an advantage only over per-header light clients such as our B2 client and longest-chain clients; a PoA client that trusts Clique's signer-recency rule under synchrony could skip headers too; against a BFT chain, the log's advantages are that witnesses need no consensus among themselves and that its PQ security does not depend on the chain's migration (A6, A9). Ethereum's committee-based light client is compared in \S\ref{sec:catchup}.
+
+\emph{Why W11 gives freshness without a clock.} With $f<2k-n$, no checkpoint newer than the device's view had $k$ cosignatures when the device drew $N$, since an honest witness in both quorums would have answered with an older checkpoint than its latest, violating W11. Executed variants of A7 (checkpoint withheld, two Byzantine signatures over the old checkpoint, replays) were detected; three Byzantine witnesses froze the device.
+
 \section{LoRaWAN Delivery and Device Energy}
 \label{sec:lorawan}
 Table~\ref{tab:s-lorawan} extends Table~\ref{M-tab:lorawan} to cells with 100 devices, to 10 instead of 3 unicast setup frames per device, and to 25\% redundant multicast frames, which a deployment would add against frame loss. Setup frames dominate multicast delivery: with 10 instead of 3 per device, delivery to 1{,}000 devices at DR0 grows from about 34 to about 99 hours, whereas redundancy adds less than an hour. Class~C energy grows with redundancy, because the receiver listens for every broadcast frame, but not with the number of setup frames, which are piggybacked on Class~A uplinks. Table~\ref{tab:s-deadline} gives the lead-time quantiles behind Fig.~\ref{fig:deadline}.
@@ -122,6 +159,10 @@ Table~\ref{tab:s-lorawan} extends Table~\ref{M-tab:lorawan} to cells with 100 de
 \emph{Frame loss, seeds and fragmentation.} Table~\ref{tab:s-per} gives delivery under packet error rates of 1--10\%, Table~\ref{tab:s-lorawan-seeds} the spread over 10 seeds, and Table~\ref{tab:s-frag} the effect of the 3-byte TS004 fragmentation header, which the main tables omit.
 
 \Stabcommitment
+
+\emph{Commitment under frame loss.} Table~\ref{tab:s-commitment} assumes no loss. Table~\ref{tab:s-commitper} sizes the commitment broadcast for the 99.9\% target of \S\ref{M-sec:rq2}: the number of erasure-coded frames that lets 99.9\% of devices reconstruct it at independent frame loss of 1--10\%, and the simulated multicast completion with setup retries. At DR0 and 1\% loss it needs \res{\RcpFramesOne} frames instead of 16 and \res{\RcpMcOneH~h} instead of \res{\RcommitMcH~h}.
+
+\Stabcommitper
 \Stabfrozen
 
 \emph{Delivery time of one update check.} At 1\% duty cycle on the 868.0--868.6~MHz sub-band~\cite{erc7003}, a single gateway needs at least \res{\RchkMinDelivHEd~h} to deliver the Ed25519-witnessed check at SF12 and \res{\RchkMinDelivHMldsaA~h} for ML-DSA-44. The RX2 channel at 869.525~MHz allows 10\%, which cuts these times tenfold. The device's energy depends on its receive mode as well as on airtime: a Class~C receiver listens while the gateway waits out its duty cycle (\S\ref{M-sec:rq2}).
@@ -149,7 +190,7 @@ Devices that never connect before the deadline cannot be reached at any lead tim
 \label{fig:deadline}
 \end{figure}
 
-Table~\ref{tab:s-deadline} extends Fig.~\ref{fig:deadline} to log-normal shapes $\sigma\in\{0.5,1,1.5,2\}$ and to fleets with 0.1--1\% dormant devices, Table~\ref{tab:s-deadline-seeds} gives the spread over 10 seeds, and Table~\ref{tab:s-composed} composes the contact model with LoRaWAN delivery.
+Table~\ref{tab:s-deadline} extends Fig.~\ref{fig:deadline} to log-normal shapes $\sigma\in\{0.5,1,1.5,2\}$ and to fleets with 0.1--1\% dormant devices, Table~\ref{tab:s-deadline-seeds} gives the spread over 10 seeds, and Table~\ref{tab:s-composed} composes the contact model with LoRaWAN delivery. The target is \emph{at least} 99.9\% of a finite fleet: with exactly 0.1\% dormant devices it is reached when every other device has migrated, which takes finite time for bounded periodic gaps and a long tail for unbounded ones; a dormant share above 0.1\% never reaches it ($\infty$). The scheduled columns of Table~\ref{tab:s-composed} replace the single session that starts when the last device becomes reachable by sessions at fixed times: a device reachable at time $T$ joins the next session that starts after $T$, and stays in the group, so early arrivals remain reachable and late arrivals wait for the next session.
 
 \Stabdeadline
 \Stabdeadlineseeds
@@ -220,6 +261,11 @@ Table~\ref{tab:s-catchup} gives the bytes behind the catch-up comparison of \S\r
 
 \Stabfreshdev
 
+\emph{Receive current, host activity and a changing log.} Table~\ref{tab:s-freshsens} repeats the budget with the receive current at 4.6, 5.3 and 10.1~mA and with an nRF52840 host kept awake at 3.3~mA during reception; the energy scales linearly, and the DR0 on-demand Class~B setting crosses 10\% of the battery per decade near \res{\RsensTenPctMa}~mA. Table~\ref{tab:s-freshchg} replaces the idle log by one with a release or revocation in every round, so that every refresh is a full adoption, sent with the erasure-code redundancy with which 99\% of devices reconstruct it at the given loss; a device that misses one round is still fresh, since it refreshes every $\Delta_{\max}/2$, and goes stale only if it misses two in a row. The recommended settings of Table~\ref{M-tab:fresh} remain feasible at DR0 (on-demand Class~B), DR3 and DR5, at a slightly higher battery share and occupancy. A refresh trace measured on hardware would calibrate both tables; we have none.
+
+\Stabfreshsens
+\Stabfreshchg
+
 \section{LMS Tree Height and Revocation Parameters}
 \label{sec:lms}
 Table~\ref{tab:s-lms} supports the key-lifecycle discussion of \S\ref{M-sec:c2}: each tree level adds 24~B to a signature and 2 SHA-256 blocks to its verification, while key generation grows as $2^h$. Table~\ref{tab:s-revocation} gives the non-revocation costs for all combinations of $R$ and $D$, and Table~\ref{tab:s-quorum} the full quorum design space, including how many Byzantine witnesses are tolerated if they also withhold their cosignatures (Byz.+live).
@@ -272,7 +318,9 @@ Table~\ref{tab:s-safety} gives the safety runs: every protocol was safe with up 
 
 \subsection{Gateway agreement: details}
 \label{sec:gateway-detail}
-This subsection gives the per-protocol results that \S\ref{M-sec:rq4} of the main paper summarises; the like-for-like comparison, with a transferable certificate at every gateway, is there. We compare five protocols for gateways to agree on the next checkpoint, which give different guarantees:
+This subsection gives the comparison that \S\ref{M-sec:rq4} of the main paper summarises. We simulated the normal case of Raft, PBFT, MAC-PBFT, basic (non-pipelined) HotStuff and the witness round among $n\in\{4,7,10,13\}$ gateways with real signatures, 25~ms delays and 1--100~Mbit/s uplinks; view changes are not modelled, so these are normal-case costs. The gateways replicate the log; the witnesses are separate parties, and the cosigning round runs between the log and them. For a like-for-like end state, a transferable certificate at every gateway, Raft plus cosigning plus shipping the \res{\RgwCosCertKB}-kB certificate to the other gateways moves \res{\RgwRaftCosDistKB~kB} per checkpoint at $n=13$ with ML-DSA-44, against \res{\RgwPbftKB~kB} for PBFT (\res{\RgwPbftAllRatio$\times$}), \res{\RgwMacKB~kB} for MAC-PBFT (\res{\RgwMacAllRatio$\times$}) and \res{\RgwHsKB~kB} for basic HotStuff (\res{\RgwHsAllRatio$\times$}), whose leader forwards unaggregated PQ quorum certificates. With the certificate at one node, collector MAC-PBFT moves \res{\RgwCollRaftCosRatio$\times$} the bytes of Raft plus cosigning; at $n=4$ it moves fewer than cosigning alone (\res{\RgwCollKBnFour} against \res{\RgwCosKBnFour~kB}). At one checkpoint per minute every option stays under 1\% of thirteen 1-Mbit/s uplinks, so the choice rests on the trust model and operations, not bandwidth. Every protocol was safe with up to its design tolerance and unsafe beyond it, for every split of the honest nodes, including uneven ones (\res{\RsplitConfigs} split configurations, \res{\RsplitRuns} runs; Tables~\ref{tab:s-safety} and~\ref{tab:s-splits}, which also report runs in which no honest node decided). Confidence intervals reflect network jitter; drawing CPU times from measured samples changed no ranking. Per-protocol results follow.
+
+We compare five protocols for gateways to agree on the next checkpoint, which give different guarantees:
 \begin{itemize}
 \item Raft, which is crash-tolerant and sends unsigned messages;
 \item PBFT, MAC-PBFT and basic (non-pipelined) HotStuff, which tolerate $f$ Byzantine nodes among $n=3f+1$;
@@ -368,11 +416,33 @@ The prototype is organised in layers that share one signature interface, so any 
 \item \textbf{Baselines.} A minimal proof-of-authority chain with Clique-style sealing~\cite{eip225}, block-level revocation roots and a light-client device that checks every header (B2, and B2-PQ with ML-DSA-44 validator keys); a skipping light client for a BFT chain, for the catch-up comparison; and two Solidity contracts, a firmware registry and a root anchor, measured with Foundry on a local devnet (B3). The classical patch-compliance extension (Groth16 circuits, witness-signed Poseidon roots, an attestation contract) is described and evaluated in the supplement (\S\ref{sec:zk}).
 \end{itemize}
 
+\emph{Checkpoint and cosignature bytes.} The \sysname{} profile keeps the C2SP checkpoint structure (origin, size, base64 root, extension lines) but uses its own signature headers and binds the extension lines in every cosignature, so it is not wire-compatible with C2SP. The messages below are produced by \texttt{lbi.log.checkpoint} (\texttt{experiments/c2sp\_example.py}, \texttt{results/c2sp\_example.txt}); each line ends with a newline. The operator signs, with the LMS one-time key of index $e-e_0$,
+{\scriptsize\begin{verbatim}
+lbi-checkpoint/v1
+fw.example/pqft-log
+1048576
+S4w6Jg71qDmHmVLlk0uW0RlM+5Xnq8A4YfrRb10sBVY=
+epoch 4242
+revocation qWQtXQ5IjvRuUv6r17FgVW2unn9uUecxuD7rxi212Go=
+\end{verbatim}}
+\noindent and a witness signs the same body under the cosignature header, with its time and, after a logged policy change, the hashes of the policy in force and of an announced one (``-'' if none):
+{\scriptsize\begin{verbatim}
+lbi-cosignature/v1
+time 1767225600
+policy 8elTkl6ddY0KBrUVm46aK0yGoHhZnyfRY1+P+Cek7Rk= -
+fw.example/pqft-log
+1048576
+...
+\end{verbatim}}
+\noindent On the wire a device receives the 140-B body, a 4-B operator key identifier with the 900-B LMS signature (SHA-256/192, $h{=}10$, $w{=}8$), and per cosignature a 4-B key identifier, an 8-B time and the 2{,}420-B ML-DSA-44 signature. A witness counts towards $k$ only if it runs this profile (\S\ref{M-sec:model}).
+
+\emph{Boot record.} \texttt{lbi.app.bootstate} models the record that the bootloader persists across a migration and a trial boot, and \texttt{tests/test\_bootstate.py} tears every write of a full migration at every byte offset (\S\ref{M-sec:integration}). It is a model of the flash, not a board measurement.
+
 \textbf{Validation.}
 \begin{itemize}
 \item \textbf{LMS.} Our implementation verifies both RFC~8554 test vectors. Key generation from the RFC's private seed reproduces its published public key bit for bit.
 \item \textbf{Merkle trees.} Roots and every inclusion and consistency proof are checked against a direct transcription of the RFC~9162 definition exhaustively for all tree sizes up to 300, with property-based mutation tests on random sizes, and against the 8-leaf known answer used by CT implementations.
-\item \textbf{Test suite.} \res{281} automated tests, including property-based tests and the attack scenarios of Table~\ref{M-tab:attacks}; \res{280} pass by default, six of which need circom, Node or Foundry and are skipped without them, and one, a six-minute regrind of the A8 forgery, runs on demand. For the simulator, they check the textbook message counts of each protocol, for example $(n{-}1)^2$ prepares and $n(n{-}1)$ commits in PBFT.
+\item \textbf{Test suite.} \res{287} automated tests, including property-based tests and the attack scenarios of Table~\ref{M-tab:attacks}; \res{286} pass by default, six of which need circom, Node or Foundry and are skipped without them, and one, a six-minute regrind of the A8 forgery, runs on demand. For the simulator, they check the textbook message counts of each protocol, for example $(n{-}1)^2$ prepares and $n(n{-}1)$ commits in PBFT.
 \end{itemize}
 
 \section{Reproducibility}
@@ -395,7 +465,10 @@ Mechanised model (\S\ref{M-sec:security}, \S\ref{sec:proofs}) & \texttt{formal/r
 Rotation catch-up (\S\ref{M-sec:c2}) & \texttt{rotation\_catchup.py} \\
 Fig.~\ref{fig:deadline}, Table~\ref{M-tab:lorawan}, Tables~\ref{tab:s-lorawan}, \ref{tab:s-commitment}--\ref{tab:s-composed} & \texttt{fleet\_migration.py} \\
 Frozen interval, Table~\ref{tab:s-frozen} & \texttt{fleet\_migration.py --part frozen} \\
-Commitment-first state machine (\S\ref{M-sec:c3}) & \texttt{tests/test\_migration.py} \\
+Commitment-first state machine (\S\ref{M-sec:c3}), revocation hand-over & \texttt{tests/test\_migration.py} \\
+Boot record under power loss (\S\ref{M-sec:integration}) & \texttt{tests/test\_bootstate.py} \\
+Omission evidence (Proposition~\ref{prop:g-omit}) & \texttt{tests/test\_log.py}, \texttt{attacks.py} \\
+Checkpoint bytes (\S\ref{sec:impl}) & \texttt{c2sp\_example.py} \\
 Image-keyed revocation, complete W6, A11 (\S\ref{M-sec:revocation}) & \texttt{tests/test\_revocation.py}, \texttt{attacks.py} \\
 Table~\ref{M-tab:bundle} & \texttt{bundle\_sizes.py} \\
 Table~\ref{M-tab:energy}, Fig.~\ref{fig:energy}, Fig.~\ref{fig:crossover} & \texttt{device\_energy.py}, \texttt{plots.py} \\
@@ -410,7 +483,7 @@ B3 light-client cost (\S\ref{M-sec:baselines}) & \texttt{b3\_light\_client.py} \
 On-chain gas, Table~\ref{tab:s-gas} & \texttt{eth\_gas.py} \\
 \S\ref{sec:zk}, Table~\ref{tab:s-zk} & \texttt{zk\_compliance.py} \\
 Clockless freshness and A7 (\S\ref{M-sec:discussion}), Table~\ref{tab:s-fresh} & \texttt{freshness\_nonce.py} \\
-Freshness budget, Table~\ref{M-tab:fresh}, Table~\ref{tab:s-freshbudget} & \texttt{freshness\_budget.py} \\
+Freshness budget, Table~\ref{M-tab:fresh}, Tables~\ref{tab:s-freshbudget}, \ref{tab:s-freshsens}, \ref{tab:s-freshchg} & \texttt{freshness\_budget.py} \\
 Compliance proofs on a running log, Table~\ref{tab:s-zk-log} & \texttt{zk\_log\_compliance.py} \\
 Per-class policy, witnessed on-chain roots (\S\ref{sec:zk}) & \texttt{zk\_policy\_compliance.py} \\
 Transparent prover, Table~\ref{tab:s-zk-stark} & \texttt{zk/stark/run.sh} (Docker; Plonky2~1.1.0) \\

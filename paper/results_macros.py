@@ -924,7 +924,76 @@ def update_check_macros() -> None:
     m("RsplitRuns", num(sum(int(r["runs"]) for r in sp)), "sum over gateway_safety_splits.csv of runs")
 
 
+def round4() -> None:
+    section("Transparency overhead vs. full boot check; commitment under loss; freshness sensitivity; dormant fleets")
+    b = rows("b3_light_client.csv")
+    pqm = one(b, design="PQ-FT", variant="ml-dsa-44 witnesses, lms-m24_h10-w8 operator", scenario="check")
+    entry = f(one(rows("bundle_sizes.csv"), witness_scheme="ml-dsa-44")["entry_bytes"])
+    m("RtransBytes", num(pqm["bytes_total"]), "b3_light_client.csv: bytes_total [PQ-FT, ml-dsa-44, check]")
+    m("RtransEntryBytes", num(f(pqm["bytes_total"]) + entry),
+      "b3_light_client.csv: bytes_total [PQ-FT, ml-dsa-44, check] + bundle_sizes.csv: entry_bytes [ml-dsa-44]")
+    img = 100_000
+    blocks = -(-(img + 9) // 64)  # SHA-256 padding: 1 byte 0x80 + 8-byte length
+    hash_ms = blocks * CPB / F_M4 * 1e3
+    m("RbootImgBlocks", num(blocks), "model: ceil((100,000 + 9) / 64) SHA-256 blocks for a 100-kB image")
+    m("RbootHashMs", num(hash_ms), "model: image blocks * 4,870 cycles / 168 MHz, in ms")
+    vend = f(one(rows("bundle_sizes.csv"), witness_scheme="ml-dsa-44")["witness_verify_cycles_m4"]) / 4 / F_M4 * 1e3
+    m("RbootVendorMs", num(vend, 1), "bundle_sizes.csv: witness_verify_cycles_m4 / k / 168 MHz [ml-dsa-44], one ML-DSA-44 verify")
+    tr = f(one(rows("device_energy.csv"), operator="lms-m24_h10-w8", witness="ml-dsa-44")["STM32F407 @168 MHz|cpu_ms"])
+    m("RbootTotalMs", num(tr + hash_ms + vend),
+      "transparency check (device_energy.csv STM32F407 cpu_ms [ml-dsa-44]) + image hash + vendor verify, in ms")
+
+    cp = rows("lorawan_commitment_per.csv")
+    one_ = one(cp, dr="0", per="0.01")
+    m("RcpIntactPct", num(f(one_["p_intact_unprotected"]) * 100), "lorawan_commitment_per.csv: p_intact_unprotected * 100 [dr=0, per=0.01]")
+    m("RcpFramesOne", num(one_["frames_for_999pct"]), "lorawan_commitment_per.csv: frames_for_999pct [dr=0, per=0.01]")
+    m("RcpFramesFive", num(one(cp, dr="0", per="0.05")["frames_for_999pct"]), "lorawan_commitment_per.csv: frames_for_999pct [dr=0, per=0.05]")
+    m("RcpFramesTen", num(one(cp, dr="0", per="0.1")["frames_for_999pct"]), "lorawan_commitment_per.csv: frames_for_999pct [dr=0, per=0.1]")
+    m("RcpMcOneH", num(one_["mc_hours_for_999pct"], 1), "lorawan_commitment_per.csv: mc_hours_for_999pct [dr=0, per=0.01]")
+    m("RcpMcTenH", num(one(cp, dr="0", per="0.1")["mc_hours_for_999pct"], 1), "lorawan_commitment_per.csv: mc_hours_for_999pct [dr=0, per=0.1]")
+    m("RcpUniLastTenH", num(one(cp, dr="0", per="0.1")["unicast_last_h"]), "lorawan_commitment_per.csv: unicast_last_h [dr=0, per=0.1]")
+
+    co = rows("fleet_composed.csv")
+    for bun, key in (("commitment", "Commit"), ("ml-dsa-44", "Upd")):
+        r = one(co, dist="poisson", mean_days="7", bundle=bun, dr="0")
+        src = f"fleet_composed.csv [poisson, mean 7 d, dr=0, bundle={bun}]"
+        m(f"Rsched{key}Contact", num(r["lead_999_contact_days"], 1), f"{src}: lead_999_contact_days")
+        m(f"Rsched{key}Mc", num(r["lead_999_multicast_days"], 1), f"{src}: lead_999_multicast_days")
+        m(f"Rsched{key}Btb", num(r["lead_999_mc_sched0d_days"], 1), f"{src}: lead_999_mc_sched0d_days")
+        m(f"Rsched{key}Week", num(r["lead_999_mc_sched7d_days"], 1), f"{src}: lead_999_mc_sched7d_days")
+
+    fs = [r for r in rows("freshness_sensitivity.csv") if r["scheme"] == "ml-dsa-44" and r["devices"] == "1000"
+          and r["radio"] == "LoRaWAN DR0" and r["rx_class"].startswith("B-od")]
+    for var, key in (("4.6 mA", "Base"), ("5.3 mA", "Boost"), ("10.1 mA", "Ten"), ("4.6 mA + host", "Host")):
+        r = [x for x in fs if x["variant"] == var]
+        r = r[0]  # first block of rows: the idle-log refresh
+        m(f"Rsens{key}", num(r["battery_pct_delta90d"], 1),
+          f"freshness_sensitivity.csv: battery_pct_delta90d [ml-dsa-44, DR0, B-od, 1000, {var}]")
+    m("RsensTenPctMa", num(fs[0]["rx_current_ma_at_10pct"], 1),
+      "freshness_sensitivity.csv: rx_current_ma_at_10pct [ml-dsa-44, DR0, B-od, 1000, 4.6 mA]")
+
+    fc = [r for r in rows("freshness_changing.csv") if r["scheme"] == "ml-dsa-44" and r["radio"] == "LoRaWAN DR0"
+          and r["rx_class"].startswith("B-od")]
+    for per, key in (("0.0", "Zero"), ("0.01", "One"), ("0.05", "Five")):
+        r = one(fc, per=per)
+        m(f"Rchg{key}", num(r["battery_pct_at_recommended"], 1),
+          f"freshness_changing.csv: battery_pct_at_recommended [ml-dsa-44, DR0, B-od, per={per}]")
+    m("RchgOccLo", num(min(f(r["rx2_occupancy_pct_at_recommended"]) for r in fc), 1),
+      "freshness_changing.csv: min rx2_occupancy_pct_at_recommended [ml-dsa-44, DR0, B-od]")
+    m("RchgOccHi", num(max(f(r["rx2_occupancy_pct_at_recommended"]) for r in fc), 1),
+      "freshness_changing.csv: max rx2_occupancy_pct_at_recommended [ml-dsa-44, DR0, B-od]")
+    st = max(f(r["stale_fraction_per_round"]) for r in fc)
+    m("RchgStale", sci(st, braces=True), "freshness_changing.csv: max stale_fraction_per_round [ml-dsa-44, DR0, B-od]")
+
+    dq = rows("fleet_deadline_q.csv")
+    for dist, key in (("poisson", "Exp"), ("lognormal", "Log")):
+        r = one(dq, dist=dist, mean_days="7", dormant="0.001")
+        m(f"Rdorm{key}Seven", num(r["lead_999_days"], 1 if dist == "poisson" else 0),
+          f"fleet_deadline_q.csv: lead_999_days [{dist}, mean 7 d, dormant=0.001]")
+
+
 def main() -> None:
+    round4()
     update_check_macros()
     freshness()
     schemes()

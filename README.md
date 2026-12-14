@@ -44,7 +44,7 @@ Optional tools:
 python -m pytest -q
 ```
 
-The suite has 281 tests. 280 pass by default. Six of these need circom, Node or Foundry, and they are skipped when those tools are missing. One test, a six-minute regrind of the A8 forgery, is skipped by default and runs only on demand.
+The suite has 287 tests. 286 pass by default. Six of these need circom, Node or Foundry, and they are skipped when those tools are missing. One test, a six-minute regrind of the A8 forgery, is skipped by default and runs only on demand.
 
 ## Reproducing the results
 

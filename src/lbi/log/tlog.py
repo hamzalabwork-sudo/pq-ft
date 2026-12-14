@@ -432,13 +432,15 @@ class TransparencyLog:
         self.promise_scheme, self.promise_key = scheme, key
 
     def submit(self, entry: bytes, *, mmd: int = 1, censor: bool = False):
-        """Accept an entry: append it and return a signed promise that every checkpoint
-        of epoch >= epoch + mmd contains it. ``censor`` models an operator that issues
-        the promise but never appends (attack A10)."""
+        """Accept an entry: assign it the next index, append it and return a signed promise
+        that every checkpoint of epoch >= epoch + mmd contains it at that index. ``censor``
+        models an operator that issues the promise but never appends (attack A10); the
+        index then goes to the next entry it does append."""
         from .promise import make_promise
         if entry.startswith((ROTATE_HEADER, SUCCEED_HEADER, POLICY_HEADER)):
             raise ValueError("rotation, succession and policy entries are appended by the operator only")
-        p = make_promise(self.origin, entry, self.epoch + mmd, self.promise_scheme, self.promise_key.sk)
+        p = make_promise(self.origin, entry, len(self.entries), self.epoch + mmd, self.promise_scheme,
+                         self.promise_key.sk)
         if not censor:
             self.append(entry)
         return p
