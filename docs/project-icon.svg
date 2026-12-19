@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">PQ-FT · Post-Quantum Firmware Transparency for IoT Fleets</title>
+  <rect width="128" height="128" rx="28" fill="#075B57"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M35 35h58v58H35zM51 23v12M77 23v12M51 93v12M77 93v12M23 51h12M23 77h12M93 51h12M93 77h12" stroke="white" stroke-width="7" />
+    <path d="M49 63l11 11 19-21" stroke="#FEE088" stroke-width="7" />
+  </g>
+</svg>

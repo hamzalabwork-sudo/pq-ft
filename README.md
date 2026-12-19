@@ -1,72 +1,75 @@
-# PQ-FT: Post-Quantum Firmware Transparency for IoT Fleets Without a Blockchain
+<p align="center">
+  <img src="docs/project-icon.svg" alt="PQ-FT · Post-Quantum Firmware Transparency for IoT Fleets" width="120">
+</p>
 
-Research prototype, experiments and paper sources for the paper of the same title (H. Ibrahim, J.-M. Lee, D.-S. Kim).
+<p align="center">
+  <a href="docs/RESEARCH.md"><img src="https://img.shields.io/badge/Research-Guide-2463C5.svg" alt="Research Guide"></a>
+  <a href="src/lbi/"><img src="https://img.shields.io/badge/Source-Code-0B806F.svg" alt="Source Code"></a>
+  <a href="paper/"><img src="https://img.shields.io/badge/Paper-Sources-7247B5.svg" alt="Paper Sources"></a>
+  <a href="results/"><img src="https://img.shields.io/badge/Study-Results-AC521E.svg" alt="Study Results"></a>
+</p>
 
-PQ-FT gives an IoT fleet integrity, an append-only history and non-equivocation for firmware updates without a ledger. It composes three parts:
-- an RFC 9162 Merkle transparency log;
-- post-quantum k-of-n witness cosigning;
-- witness-checked sparse-Merkle revocation.
+# PQ-FT · Post-Quantum Firmware Transparency for IoT Fleets
 
-The operator signs each checkpoint with the stateful hash-based (LMS) one-time key that the checkpoint's epoch selects. The fleet migrates to post-quantum trust anchors through one PQ-cosigned checkpoint.
+> H. Ibrahim · J.-M. Lee · D.-S. Kim
+>
+> **PQ-FT** lets an IoT device check the history and revocation status of a firmware update without following a blockchain. The operator publishes checkpoints, and independent witnesses check and cosign them.
+>
+> - 📜 **History** uses an append-only RFC 9162 Merkle log.
+> - ✍️ **Agreement** requires signatures from a threshold of witnesses.
+> - 🔄 **Migration** moves fleets to post-quantum trust anchors through a cosigned checkpoint.
 
-**This is research code.** The pure-Python LMS and elliptic-curve code is not constant-time and has not been audited. Falcon-512 and SLH-DSA are size-accurate stand-ins that provide no security. Device costs are modelled from published Cortex-M4 benchmarks, not measured on hardware.
+> [!WARNING]
+> **Research prototype only.** The Python LMS and elliptic-curve implementations are unaudited and lack constant-time execution. The Falcon-512 and SLH-DSA stand-ins model sizes only and provide no security.
 
-## Layout
+## 📦 What's included
 
-| Path | Content |
-|---|---|
-| `src/lbi/` | Library: hashing and signature schemes, RFC 8554 LMS, Merkle and sparse Merkle trees, the transparency log, witnesses and device verifier (`log/`), firmware and migration logic (`app/`), the radio and fleet models (`iot/`), the consensus simulator (`consensus/`), baselines and the ZK compliance code (`zk/`) |
-| `tests/` | pytest and Hypothesis tests, including the attack scenarios |
-| `experiments/` | One script per experiment; each writes CSVs to `results/` |
-| `results/` | The raw results (CSV/JSON) that the paper's tables and numbers are generated from |
-| `paper/` | LaTeX sources of the paper and supplement; `results_macros.py` and `supplement_tables.py` generate every result number and supplement table from `results/` |
-| `formal/` | Tamarin model of the core security argument, with prover output (see `formal/README.md`) |
-| `zk/` | circom circuits and snarkjs scripts (Groth16); `zk/stark/` holds the Plonky2 port (Docker) |
-| `eth/` | Solidity contracts for the on-chain baseline and root anchoring (Foundry) |
+- [x] [Transparency log and device verification library](src/lbi/) and [tests](tests/)
+- [x] [Formal model and prover output](formal/) and [proof circuits](zk/)
+- [x] [Experiment code](experiments/), [raw results](results/) and [paper sources](paper/)
 
-## Setup
+[Full research guide](docs/RESEARCH.md)
 
-You need Python 3.11 or later (we used 3.14.6).
+## 🚀 Quick start
 
-```sh
+<details>
+<summary>Clone the repository</summary>
+
+```bash
+git clone https://github.com/hamzalabwork-sudo/pq-ft.git
+cd pq-ft
+```
+
+</details>
+
+Open the [paper and supplement](paper/) and use **Table S33** to trace each result to its experiment. The [CSV and JSON files](results/) are available directly in the repository.
+
+To regenerate the paper's numbers from those files, start at the repository root with Python 3.11 or later.
+
+```bash
 python -m venv .venv
-.venv/bin/pip install -e ".[dev,experiments,eth]"     # Windows: .venv\Scripts\pip
-```
-
-Optional tools:
-- **ZK experiments:** Node.js (v26.1.0), circom 2.2.3, and `npm install` in `zk/`, which installs snarkjs 0.8.0 and circomlib.
-- **On-chain measurements:** Foundry (Anvil 1.10.1).
-- **Docker-based steps:** the Plonky2 prover, liboqs timings, the Tamarin model and circomspect run in Docker.
-
-## Tests
-
-```sh
-python -m pytest -q
-```
-
-The suite has 287 tests. 286 pass by default. Six of these need circom, Node or Foundry, and they are skipped when those tools are missing. One test, a six-minute regrind of the A8 forgery, is skipped by default and runs only on demand.
-
-## Reproducing the results
-
-Each experiment is a module under `experiments/`, for example:
-
-```sh
-python -m experiments.attacks            # attack matrix (Table VI); --regrind for the A8 forgery
-python -m experiments.fleet_migration    # LoRaWAN delivery, commitment-first migration, lead time
-python -m experiments.freshness_budget   # steady-state freshness budget (Table IX, Tables S20-S21)
-python -m experiments.device_energy      # update-check cost (Table X)
-python -m experiments.gateway_agreement  # agreement among gateways (RQ4)
-```
-
-Run these from the repository root. On a plain checkout without `pip install -e .`, first set `PYTHONPATH=src` (on Windows, `PYTHONPATH="src;."`).
-
-Table S33 in the supplement maps every result in the paper to the script that produces it. All randomised experiments use fixed seeds.
-
-To regenerate the paper's numbers and build the PDFs:
-
-```sh
+source .venv/bin/activate
+python -m pip install -e ".[dev,experiments,eth]"
 cd paper
-python results_macros.py && python supplement_tables.py
-pdflatex main && pdflatex supplement && bibtex main && bibtex supplement
-pdflatex main && pdflatex supplement && pdflatex main && pdflatex supplement
+python results_macros.py
+python supplement_tables.py
 ```
+
+## 📊 Reading the experiments
+
+| Question | Where to look |
+|---|---|
+| How often can devices refresh their view of the log? | Table IX and supplementary Tables S20–S21 |
+| What does an update check cost a device? | Table X |
+| How does a fleet migrate over LoRaWAN? | `experiments.fleet_migration` |
+| When do gateways agree? | `experiments.gateway_agreement` |
+
+The device-cost estimates use published Cortex-M4 benchmarks. The study did not measure these costs on physical devices. The [Solidity contracts](eth/) provide a comparison with on-chain anchoring.
+
+## 📝 Research paper
+
+H. Ibrahim, J.-M. Lee and D.-S. Kim. *Post-Quantum Firmware Transparency for IoT Fleets Without a Blockchain* (PQ-FT).
+
+## 📬 Contact
+
+For questions about the study or its implementation, [open an issue](https://github.com/hamzalabwork-sudo/pq-ft/issues).
